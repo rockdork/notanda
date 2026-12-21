@@ -1,4 +1,4 @@
-# Meeting Minutes（会议纪要）for Mira · PRD
+# Voice Recorder（录音笔）for Mira · PRD
 
 ## 背景
 
@@ -44,7 +44,7 @@
 
 | 形态 | 清单位置 | 说明 |
 |---|---|---|
-| 会议纪要面板 | `contributes.apps[id=meeting]`，`ui: pro.mira/ui/app.html`，`scope: session`，`surfaces: [desktop, web]`，`status: true` | 首页（录音 + 历史）/ 详情（转写 + 纪要）；会话内可「发给智能体生成纪要」 |
+| 录音笔面板 | `contributes.apps[id=meeting]`，`ui: pro.mira/ui/app.html`，`scope: session`，`surfaces: [desktop, web]`，`status: true` | 首页（录音 + 历史）/ 详情（转写 + 纪要）；会话内可「发给智能体生成纪要」 |
 | 服务 | `extensions["pro.mira"].services[id=meeting-core]`，`.mcp.json` 里 `node pro.mira/service/server.mjs` | 页面通过 `space.service.call('meeting-core', tool, args)` 调用，服务 idle 600 秒后由宿主回收 |
 
 清单权限：`host:service`、`session:prompt`；`requires: { host: local, os: [darwin] }`。
@@ -103,4 +103,4 @@
 
 ## 变更日志
 
-- **0.1.0**（2026-12-21）：首个版本。录音（双轨/系统/麦克风）、本地转写与说话人区分、说话人改名、纪要编辑保存、发给智能体生成纪要、模型下载与校验、权限检测、访达显示、可恢复删除、中英双语；61 项无头 Chrome 页面回归与端到端服务冒烟通过。
+- **0.1.0**（2026-12-21）：首个版本；插件显示名定为「录音笔」（英文 Voice Recorder），内部平台 id 仍为 `meeting-minutes`、服务 `meeting-core`、会议目录仍为 `~/MeetingMinutes/`。录音（双轨/系统/麦克风）、本地转写与说话人区分、说话人改名、纪要编辑保存、发给智能体生成纪要、模型下载与校验、权限检测、访达显示、可恢复删除、中英双语；61 项无头 Chrome 页面回归与端到端服务冒烟通过。

@@ -1,4 +1,4 @@
-// meeting-core — local MCP service for the Meeting Minutes Mira plugin.
+// meeting-core — local MCP service for the Voice Recorder (录音笔) Mira plugin.
 //
 // Mira starts this process on demand (extensions["pro.mira"].services) and talks
 // MCP over stdio: newline-delimited JSON-RPC. Long work (downloads, transcription)

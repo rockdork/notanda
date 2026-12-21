@@ -13,9 +13,9 @@
 > | 做插件 / 插件命名·版本·发版 | `docs/plugin-standard.md` |
 > | 建新项目 / 自研项目命名·版本·发布·部署 / 新项目接入 | `docs/app-standard.md` |
 
-# AGENTS.md · meeting-minutes-mira（会议纪要）
+# AGENTS.md · meeting-minutes-mira（录音笔）
 
-> Mira 插件：本机录制（麦克风 + 系统声音）→ 本地转写（SenseVoice + 说话人分离）→ 会话智能体写纪要。
+> Mira 插件「录音笔」：本机录制（麦克风 + 系统声音）→ 本地转写（SenseVoice + 说话人分离）→ 会话智能体写纪要。
 > 产品规格 [docs/PRD.md](docs/PRD.md)，使用说明 [README.md](README.md)，通用插件规则见 [plugin-standard](../docs/plugin-standard.md)。
 
 ## 布局

@@ -134,7 +134,7 @@ export function transcriptMarkdown(meta, rows) {
     '',
     `- 日期：${stamp.date} ${stamp.time}`,
     `- 时长：${formatDuration(meta.durationSec)}`,
-    `- 说话人：见各行前缀（可在「会议纪要」插件里改名）`,
+    `- 说话人：见各行前缀（可在「录音笔」插件里改名）`,
     '',
   ];
   if (!rows.length) lines.push('（没有识别到语音内容）');

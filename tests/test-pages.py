@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Headless Chrome regression for the Meeting Minutes page, wired to the real
+"""Headless Chrome regression for the Voice Recorder page, wired to the real
 MCP service process (pro.mira/service/server.mjs) through a small HTTP bridge.
 
 The page runs in headless Chrome; `window.space` is stubbed to mirror Mira's

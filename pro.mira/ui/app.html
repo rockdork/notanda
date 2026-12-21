@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Meeting Minutes</title>
+<title>Voice Recorder</title>
 <style>
 :root {
   --mm-bg: var(--background, #ffffff);
@@ -189,7 +189,7 @@ input, textarea, select { font: inherit; color: inherit; }
     <div class="mm-logo" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
     </div>
-    <div class="mm-title" id="hdr-title">会议纪要</div>
+    <div class="mm-title" id="hdr-title">录音笔</div>
     <div class="mm-spacer"></div>
     <span class="mm-chip" id="hdr-assets"><span class="mm-dot" id="hdr-assets-dot"></span><span id="hdr-assets-text"></span></span>
     <button class="mm-iconbtn" id="btn-refresh" title="刷新">
@@ -645,7 +645,7 @@ input, textarea, select { font: inherit; color: inherit; }
   async function doSendToAgent() {
     if (!S.current) return;
     if (!isSessionBound()) {
-      toast(t('请先在会话里打开「会议纪要」，再从会话右侧栏进入', 'Open Meeting Minutes from a session first'));
+      toast(t('请先在会话里打开「录音笔」，再从会话右侧栏进入', 'Open Voice Recorder from a session first'));
       return;
     }
     if (!S.current.transcript || !S.current.transcript.length) {
@@ -917,7 +917,7 @@ input, textarea, select { font: inherit; color: inherit; }
       var rec = S.status && S.status.recording;
       if (rec && rec.active) {
         var txt = '● ' + formatClock(recordElapsed());
-        space.ui.status(txt, t('会议纪要录音中 · ', 'Meeting Minutes recording · ') + txt);
+        space.ui.status(txt, t('录音笔录音中 · ', 'Voice Recorder recording · ') + txt);
       } else {
         space.ui.status('', '');
       }
@@ -994,7 +994,7 @@ input, textarea, select { font: inherit; color: inherit; }
     $('btn-agent-min').textContent = t('发给智能体生成纪要', 'Send to agent for minutes');
     $('btn-stop').textContent = t('停止录音', 'Stop recording');
     $('btn-home-stop').textContent = t('停止录音', 'Stop recording');
-    try { if (window.space && space.ui && space.ui.title) space.ui.title(t('会议纪要', 'Meeting Minutes')); } catch (e) {}
+    try { if (window.space && space.ui && space.ui.title) space.ui.title(t('录音笔', 'Voice Recorder')); } catch (e) {}
     try { if (window.space && space.ui && space.ui.toast) { /* use local toast */ } } catch (e) {}
 
     await refreshStatus();

@@ -2,7 +2,7 @@
   "name": "meeting-minutes-plugin",
   "version": "0.1.0",
   "private": true,
-  "description": "Meeting Minutes (会议纪要) — local recording, speaker-labeled transcription and minutes drafting for Mira.",
+  "description": "Voice Recorder (录音笔) — local recording, speaker-labeled transcription and minutes drafting for Mira.",
   "license": "MIT",
   "scripts": {
     "build:native": "node scripts/build-native.mjs",

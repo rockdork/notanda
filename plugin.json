@@ -5,8 +5,8 @@
   "extensions": {
     "pro.mira": {
       "apiVersion": 1,
-      "displayName": "Meeting Minutes",
-      "displayNameZh": "会议纪要",
+      "displayName": "Voice Recorder",
+      "displayNameZh": "录音笔",
       "icon": "pro.mira/icon.png",
       "requires": {
         "host": "local",
@@ -29,8 +29,8 @@
         "apps": [
           {
             "id": "meeting",
-            "title": "Meeting Minutes",
-            "titleZh": "会议纪要",
+            "title": "Voice Recorder",
+            "titleZh": "录音笔",
             "ui": "pro.mira/ui/app.html",
             "surfaces": [
               "desktop",
@@ -42,7 +42,7 @@
                 "id": "make-minutes",
                 "title": "Draft minutes",
                 "titleZh": "生成纪要",
-                "prompt": "请根据「会议纪要」插件保存的会议转写稿，整理一份中文会议纪要，并直接覆盖写入会议目录里的 minutes.md。\n\n要求：\n1. 结构：先用 3–5 条要点概括；再写「结论与决策」「待办事项」「未决问题」三个部分。\n2. 待办事项逐条写清做什么、负责人、截止时间；转写里没提到的写「待确认」，不要编造。\n3. 只依据转写内容，保留关键数字与结论；说话人按转写稿里的称呼。\n4. 写完 minutes.md 后，用两三句话告诉我纪要要点即可，不要把全文贴回聊天。\n\n会议信息：\n{selection}"
+                "prompt": "请根据「录音笔」插件保存的会议转写稿，整理一份中文会议纪要，并直接覆盖写入会议目录里的 minutes.md。\n\n要求：\n1. 结构：先用 3–5 条要点概括；再写「结论与决策」「待办事项」「未决问题」三个部分。\n2. 待办事项逐条写清做什么、负责人、截止时间；转写里没提到的写「待确认」，不要编造。\n3. 只依据转写内容，保留关键数字与结论；说话人按转写稿里的称呼。\n4. 写完 minutes.md 后，用两三句话告诉我纪要要点即可，不要把全文贴回聊天。\n\n会议信息：\n{selection}"
               }
             ],
             "status": true
