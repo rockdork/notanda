@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "meeting-core": {
+    "ertanlu-core": {
       "command": "/usr/bin/env",
       "args": ["node", "pro.mira/service/server.mjs"],
       "cwd": "${PLUGIN_ROOT}",

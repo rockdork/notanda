@@ -1,11 +1,11 @@
-// mm-capture — Meeting Minutes capture helper (macOS 14.2+).
+// ertanlu-capture — Meeting Minutes capture helper (macOS 14.2+).
 //
 // Records the microphone (AVAudioEngine) and/or system audio (ScreenCaptureKit)
 // to 16 kHz mono PCM16 WAV files in the given output directory.
 //
 // Usage:
-//   mm-capture --out <dir> [--tracks mic,system] [--seconds N]
-//   mm-capture --check
+//   ertanlu-capture --out <dir> [--tracks mic,system] [--seconds N]
+//   ertanlu-capture --check
 //
 // stdout: one JSON object per line (events). stderr: diagnostics.
 // The process runs until SIGINT/SIGTERM (or --seconds), then finalizes the files.
@@ -42,7 +42,7 @@ final class WavWriter {
         self.url = url
         FileManager.default.createFile(atPath: url.path, contents: nil)
         guard let h = try? FileHandle(forWritingTo: url) else {
-            throw NSError(domain: "mm-capture", code: 1, userInfo: [NSLocalizedDescriptionKey: "cannot write \(url.path)"])
+            throw NSError(domain: "ertanlu-capture", code: 1, userInfo: [NSLocalizedDescriptionKey: "cannot write \(url.path)"])
         }
         self.handle = h
         handle.write(Self.header(dataBytes: 0))
@@ -148,7 +148,7 @@ final class MicCapture {
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
         guard format.sampleRate > 0, let conv = PCM16Converter(inputFormat: format) else {
-            throw NSError(domain: "mm-capture", code: 2, userInfo: [NSLocalizedDescriptionKey: "microphone format unavailable"])
+            throw NSError(domain: "ertanlu-capture", code: 2, userInfo: [NSLocalizedDescriptionKey: "microphone format unavailable"])
         }
         converter = conv
         input.installTap(onBus: 0, bufferSize: 4096, format: format) { [weak self] buf, _ in
@@ -173,7 +173,7 @@ final class MicCapture {
 
 final class SystemCapture: NSObject, SCStreamOutput, SCStreamDelegate {
     private let writer: WavWriter
-    private let queue = DispatchQueue(label: "mm-capture.system-audio")
+    private let queue = DispatchQueue(label: "ertanlu-capture.system-audio")
     private var stream: SCStream?
     private var converter: PCM16Converter?
     private var converterFormat: AVAudioFormat?
@@ -186,7 +186,7 @@ final class SystemCapture: NSObject, SCStreamOutput, SCStreamDelegate {
     func start() async throws {
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
         guard let display = content.displays.first else {
-            throw NSError(domain: "mm-capture", code: 3, userInfo: [NSLocalizedDescriptionKey: "no display available for system audio capture"])
+            throw NSError(domain: "ertanlu-capture", code: 3, userInfo: [NSLocalizedDescriptionKey: "no display available for system audio capture"])
         }
         let filter = SCContentFilter(display: display, excludingWindows: [])
         let cfg = SCStreamConfiguration()

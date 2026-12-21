@@ -3,28 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Voice Recorder</title>
+<title>Ertanlu</title>
 <style>
 :root {
-  --mm-bg: var(--background, #ffffff);
-  --mm-fg: var(--foreground, #1b1b1f);
-  --mm-card: var(--card, #f5f5f6);
-  --mm-border: var(--border, #e3e3e6);
-  --mm-primary: var(--primary, #e36d32);
-  --mm-on-primary: var(--primary-foreground, #ffffff);
-  --mm-muted: var(--muted-foreground, #78787f);
-  --mm-hover: color-mix(in srgb, var(--mm-fg) 7%, transparent);
-  --mm-red: #dc4c4c;
-  --mm-green: #2f9e5b;
-  --mm-yellow: #d19a1e;
-  --mm-font: var(--font-sans, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif);
+  --et-bg: var(--background, #ffffff);
+  --et-fg: var(--foreground, #1b1b1f);
+  --et-card: var(--card, #f5f5f6);
+  --et-border: var(--border, #e3e3e6);
+  --et-primary: var(--primary, #e36d32);
+  --et-on-primary: var(--primary-foreground, #ffffff);
+  --et-muted: var(--muted-foreground, #78787f);
+  --et-hover: color-mix(in srgb, var(--et-fg) 7%, transparent);
+  --et-red: #dc4c4c;
+  --et-green: #2f9e5b;
+  --et-yellow: #d19a1e;
+  --et-font: var(--font-sans, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif);
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 body {
-  background: var(--mm-bg);
-  color: var(--mm-fg);
-  font-family: var(--mm-font);
+  background: var(--et-bg);
+  color: var(--et-fg);
+  font-family: var(--et-font);
   font-size: 14px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
@@ -34,251 +34,251 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 input, textarea, select { font: inherit; color: inherit; }
 #app { height: 100%; display: flex; flex-direction: column; overflow: hidden; }
 
-.mm-header {
+.et-header {
   flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
-  padding: 10px 14px 8px; border-bottom: 1px solid var(--mm-border);
+  padding: 10px 14px 8px; border-bottom: 1px solid var(--et-border);
 }
-.mm-logo {
+.et-logo {
   width: 24px; height: 24px; border-radius: 7px; flex: 0 0 auto;
   background: linear-gradient(135deg, #ff9a4d, #f0564a);
   display: flex; align-items: center; justify-content: center; color: #fff;
 }
-.mm-logo svg { width: 14px; height: 14px; }
-.mm-title { font-weight: 600; font-size: 14.5px; }
-.mm-spacer { flex: 1 1 auto; }
-.mm-chip {
+.et-logo svg { width: 14px; height: 14px; }
+.et-title { font-weight: 600; font-size: 14.5px; }
+.et-spacer { flex: 1 1 auto; }
+.et-chip {
   display: inline-flex; align-items: center; gap: 5px;
   font-size: 12px; padding: 2px 8px; border-radius: 999px;
-  border: 1px solid var(--mm-border); color: var(--mm-muted);
+  border: 1px solid var(--et-border); color: var(--et-muted);
   white-space: nowrap;
 }
-.mm-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mm-muted); }
-.mm-dot.ok { background: var(--mm-green); }
-.mm-dot.warn { background: var(--mm-yellow); }
-.mm-dot.rec { background: var(--mm-red); animation: mm-pulse 1.2s infinite; }
-@keyframes mm-pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
-.mm-iconbtn {
+.et-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--et-muted); }
+.et-dot.ok { background: var(--et-green); }
+.et-dot.warn { background: var(--et-yellow); }
+.et-dot.rec { background: var(--et-red); animation: et-pulse 1.2s infinite; }
+@keyframes et-pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+.et-iconbtn {
   width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
-  color: var(--mm-muted); flex: 0 0 auto;
+  color: var(--et-muted); flex: 0 0 auto;
 }
-.mm-iconbtn:hover { background: var(--mm-hover); color: var(--mm-fg); }
-.mm-iconbtn svg { width: 15px; height: 15px; }
+.et-iconbtn:hover { background: var(--et-hover); color: var(--et-fg); }
+.et-iconbtn svg { width: 15px; height: 15px; }
 
-.mm-main { flex: 1 1 auto; overflow: auto; padding: 14px; }
+.et-main { flex: 1 1 auto; overflow: auto; padding: 14px; }
 [hidden] { display: none !important; }
-.mm-card {
-  background: var(--mm-card); border: 1px solid var(--mm-border); border-radius: 12px; padding: 12px;
+.et-card {
+  background: var(--et-card); border: 1px solid var(--et-border); border-radius: 12px; padding: 12px;
 }
-.mm-banner {
+.et-banner {
   display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px;
-  background: color-mix(in srgb, var(--mm-yellow) 10%, var(--mm-card));
-  border: 1px solid color-mix(in srgb, var(--mm-yellow) 35%, var(--mm-border));
+  background: color-mix(in srgb, var(--et-yellow) 10%, var(--et-card));
+  border: 1px solid color-mix(in srgb, var(--et-yellow) 35%, var(--et-border));
   border-radius: 12px; padding: 10px 12px; font-size: 13px;
 }
-.mm-banner.err { background: color-mix(in srgb, var(--mm-red) 8%, var(--mm-card)); border-color: color-mix(in srgb, var(--mm-red) 35%, var(--mm-border)); }
-.mm-banner .mm-grow { flex: 1 1 auto; min-width: 0; }
-.mm-banner strong { display: block; font-size: 13px; margin-bottom: 2px; }
-.mm-banner p { margin: 0; color: var(--mm-muted); }
+.et-banner.err { background: color-mix(in srgb, var(--et-red) 8%, var(--et-card)); border-color: color-mix(in srgb, var(--et-red) 35%, var(--et-border)); }
+.et-banner .et-grow { flex: 1 1 auto; min-width: 0; }
+.et-banner strong { display: block; font-size: 13px; margin-bottom: 2px; }
+.et-banner p { margin: 0; color: var(--et-muted); }
 
-.mm-btn {
+.et-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   height: 32px; padding: 0 12px; border-radius: 9px; font-size: 13px; font-weight: 500;
-  border: 1px solid var(--mm-border); background: var(--mm-bg); color: var(--mm-fg); white-space: nowrap;
+  border: 1px solid var(--et-border); background: var(--et-bg); color: var(--et-fg); white-space: nowrap;
 }
-.mm-btn:hover { background: var(--mm-hover); }
-.mm-btn.primary { background: var(--mm-primary); border-color: transparent; color: var(--mm-on-primary); }
-.mm-btn.primary:hover { filter: brightness(.95); background: var(--mm-primary); }
-.mm-btn.danger { color: var(--mm-red); }
-.mm-btn.danger:hover { background: color-mix(in srgb, var(--mm-red) 10%, transparent); }
-.mm-btn.sm { height: 26px; padding: 0 9px; font-size: 12px; border-radius: 7px; }
-.mm-btn.ghost { border-color: transparent; background: transparent; color: var(--mm-muted); }
-.mm-btn.ghost:hover { color: var(--mm-fg); background: var(--mm-hover); }
-.mm-btn svg { width: 14px; height: 14px; flex: 0 0 auto; }
+.et-btn:hover { background: var(--et-hover); }
+.et-btn.primary { background: var(--et-primary); border-color: transparent; color: var(--et-on-primary); }
+.et-btn.primary:hover { filter: brightness(.95); background: var(--et-primary); }
+.et-btn.danger { color: var(--et-red); }
+.et-btn.danger:hover { background: color-mix(in srgb, var(--et-red) 10%, transparent); }
+.et-btn.sm { height: 26px; padding: 0 9px; font-size: 12px; border-radius: 7px; }
+.et-btn.ghost { border-color: transparent; background: transparent; color: var(--et-muted); }
+.et-btn.ghost:hover { color: var(--et-fg); background: var(--et-hover); }
+.et-btn svg { width: 14px; height: 14px; flex: 0 0 auto; }
 
 /* ---- home ---- */
-.mm-record { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
-.mm-record-title {
+.et-record { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.et-record-title {
   width: 100%; height: 36px; padding: 0 11px; border-radius: 9px;
-  border: 1px solid var(--mm-border); background: var(--mm-bg); outline: none;
+  border: 1px solid var(--et-border); background: var(--et-bg); outline: none;
 }
-.mm-record-title:focus { border-color: var(--mm-primary); }
-.mm-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.mm-seg { display: inline-flex; border: 1px solid var(--mm-border); border-radius: 9px; overflow: hidden; }
-.mm-seg button { height: 30px; padding: 0 10px; font-size: 12.5px; color: var(--mm-muted); border-right: 1px solid var(--mm-border); }
-.mm-seg button:last-child { border-right: 0; }
-.mm-seg button.on { background: color-mix(in srgb, var(--mm-primary) 14%, transparent); color: var(--mm-primary); font-weight: 600; }
-.mm-hint { font-size: 12px; color: var(--mm-muted); }
-.mm-rec-btn { height: 38px; padding: 0 18px; font-size: 14px; border-radius: 10px; }
-.mm-rec-live {
+.et-record-title:focus { border-color: var(--et-primary); }
+.et-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.et-seg { display: inline-flex; border: 1px solid var(--et-border); border-radius: 9px; overflow: hidden; }
+.et-seg button { height: 30px; padding: 0 10px; font-size: 12.5px; color: var(--et-muted); border-right: 1px solid var(--et-border); }
+.et-seg button:last-child { border-right: 0; }
+.et-seg button.on { background: color-mix(in srgb, var(--et-primary) 14%, transparent); color: var(--et-primary); font-weight: 600; }
+.et-hint { font-size: 12px; color: var(--et-muted); }
+.et-rec-btn { height: 38px; padding: 0 18px; font-size: 14px; border-radius: 10px; }
+.et-rec-live {
   display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px;
-  background: color-mix(in srgb, var(--mm-red) 8%, var(--mm-card));
-  border: 1px solid color-mix(in srgb, var(--mm-red) 35%, var(--mm-border)); margin-bottom: 14px;
+  background: color-mix(in srgb, var(--et-red) 8%, var(--et-card));
+  border: 1px solid color-mix(in srgb, var(--et-red) 35%, var(--et-border)); margin-bottom: 14px;
 }
-.mm-rec-live .mm-time { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 15px; }
-.mm-list-head { display: flex; align-items: center; margin: 4px 0 8px; font-size: 12.5px; color: var(--mm-muted); }
-.mm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.mm-item {
+.et-rec-live .et-time { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 15px; }
+.et-list-head { display: flex; align-items: center; margin: 4px 0 8px; font-size: 12.5px; color: var(--et-muted); }
+.et-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.et-item {
   display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 11px;
-  border: 1px solid var(--mm-border); background: var(--mm-card); cursor: pointer;
+  border: 1px solid var(--et-border); background: var(--et-card); cursor: pointer;
 }
-.mm-item:hover { border-color: color-mix(in srgb, var(--mm-primary) 45%, var(--mm-border)); }
-.mm-item-main { flex: 1 1 auto; min-width: 0; }
-.mm-item-title { font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mm-item-sub { font-size: 12px; color: var(--mm-muted); margin-top: 1px; }
-.mm-badge { font-size: 11.5px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--mm-border); color: var(--mm-muted); white-space: nowrap; }
-.mm-badge.ok { color: var(--mm-green); border-color: color-mix(in srgb, var(--mm-green) 40%, var(--mm-border)); }
-.mm-badge.warn { color: var(--mm-yellow); border-color: color-mix(in srgb, var(--mm-yellow) 40%, var(--mm-border)); }
-.mm-badge.rec { color: var(--mm-red); border-color: color-mix(in srgb, var(--mm-red) 40%, var(--mm-border)); }
-.mm-empty { text-align: center; color: var(--mm-muted); font-size: 13px; padding: 28px 12px; }
+.et-item:hover { border-color: color-mix(in srgb, var(--et-primary) 45%, var(--et-border)); }
+.et-item-main { flex: 1 1 auto; min-width: 0; }
+.et-item-title { font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.et-item-sub { font-size: 12px; color: var(--et-muted); margin-top: 1px; }
+.et-badge { font-size: 11.5px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--et-border); color: var(--et-muted); white-space: nowrap; }
+.et-badge.ok { color: var(--et-green); border-color: color-mix(in srgb, var(--et-green) 40%, var(--et-border)); }
+.et-badge.warn { color: var(--et-yellow); border-color: color-mix(in srgb, var(--et-yellow) 40%, var(--et-border)); }
+.et-badge.rec { color: var(--et-red); border-color: color-mix(in srgb, var(--et-red) 40%, var(--et-border)); }
+.et-empty { text-align: center; color: var(--et-muted); font-size: 13px; padding: 28px 12px; }
 
 /* ---- detail ---- */
-.mm-detail-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
-.mm-detail-title {
+.et-detail-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.et-detail-title {
   flex: 1 1 auto; min-width: 0; height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid transparent;
   background: transparent; font-size: 15.5px; font-weight: 600; outline: none;
 }
-.mm-detail-title:hover { border-color: var(--mm-border); }
-.mm-detail-title:focus { border-color: var(--mm-primary); background: var(--mm-bg); }
-.mm-meta { font-size: 12px; color: var(--mm-muted); margin: 0 0 10px 34px; }
-.mm-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-.mm-job { margin-bottom: 10px; }
-.mm-progress { height: 6px; border-radius: 999px; background: var(--mm-card); overflow: hidden; border: 1px solid var(--mm-border); }
-.mm-progress > i { display: block; height: 100%; background: var(--mm-primary); transition: width .3s; }
-.mm-job-text { font-size: 12px; color: var(--mm-muted); margin-top: 4px; display: flex; justify-content: space-between; gap: 8px; }
-.mm-sect { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--mm-muted); margin: 14px 0 6px; }
-.mm-turns { display: flex; flex-direction: column; gap: 8px; }
-.mm-turn { display: flex; gap: 8px; align-items: flex-start; }
-.mm-turn-time { flex: 0 0 auto; width: 42px; font-size: 11.5px; color: var(--mm-muted); font-variant-numeric: tabular-nums; padding-top: 4px; }
-.mm-turn-body { flex: 1 1 auto; min-width: 0; }
-.mm-spk {
+.et-detail-title:hover { border-color: var(--et-border); }
+.et-detail-title:focus { border-color: var(--et-primary); background: var(--et-bg); }
+.et-meta { font-size: 12px; color: var(--et-muted); margin: 0 0 10px 34px; }
+.et-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.et-job { margin-bottom: 10px; }
+.et-progress { height: 6px; border-radius: 999px; background: var(--et-card); overflow: hidden; border: 1px solid var(--et-border); }
+.et-progress > i { display: block; height: 100%; background: var(--et-primary); transition: width .3s; }
+.et-job-text { font-size: 12px; color: var(--et-muted); margin-top: 4px; display: flex; justify-content: space-between; gap: 8px; }
+.et-sect { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--et-muted); margin: 14px 0 6px; }
+.et-turns { display: flex; flex-direction: column; gap: 8px; }
+.et-turn { display: flex; gap: 8px; align-items: flex-start; }
+.et-turn-time { flex: 0 0 auto; width: 42px; font-size: 11.5px; color: var(--et-muted); font-variant-numeric: tabular-nums; padding-top: 4px; }
+.et-turn-body { flex: 1 1 auto; min-width: 0; }
+.et-spk {
   display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; padding: 1px 7px;
-  border-radius: 999px; background: color-mix(in srgb, var(--mm-primary) 12%, transparent); color: var(--mm-primary);
+  border-radius: 999px; background: color-mix(in srgb, var(--et-primary) 12%, transparent); color: var(--et-primary);
   margin-bottom: 2px;
 }
-.mm-spk:hover { background: color-mix(in srgb, var(--mm-primary) 22%, transparent); }
-.mm-turn-text { font-size: 13.5px; white-space: pre-wrap; word-break: break-word; }
-.mm-transcript-empty { font-size: 13px; color: var(--mm-muted); padding: 14px 0; }
-.mm-minutes {
+.et-spk:hover { background: color-mix(in srgb, var(--et-primary) 22%, transparent); }
+.et-turn-text { font-size: 13.5px; white-space: pre-wrap; word-break: break-word; }
+.et-transcript-empty { font-size: 13px; color: var(--et-muted); padding: 14px 0; }
+.et-minutes {
   width: 100%; min-height: 180px; resize: vertical; padding: 10px 12px; border-radius: 11px;
-  border: 1px solid var(--mm-border); background: var(--mm-card); outline: none; line-height: 1.6;
+  border: 1px solid var(--et-border); background: var(--et-card); outline: none; line-height: 1.6;
 }
-.mm-minutes:focus { border-color: var(--mm-primary); background: var(--mm-bg); }
-.mm-minfoot { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-.mm-minfoot .mm-hint { margin-left: auto; }
+.et-minutes:focus { border-color: var(--et-primary); background: var(--et-bg); }
+.et-minfoot { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.et-minfoot .et-hint { margin-left: auto; }
 
 /* ---- modal ---- */
-.mm-modal-backdrop { position: fixed; inset: 0; z-index: 9000; background: rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; padding: 16px; }
-.mm-modal { width: min(360px, 92vw); background: var(--mm-bg); border: 1px solid var(--mm-border); border-radius: 14px; padding: 14px; box-shadow: 0 16px 48px rgba(0,0,0,.25); }
-.mm-modal h3 { margin: 0 0 8px; font-size: 14.5px; }
-.mm-modal p { margin: 0 0 12px; font-size: 13px; color: var(--mm-muted); }
-.mm-modal input { width: 100%; height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--mm-border); background: var(--mm-card); outline: none; margin-bottom: 12px; }
-.mm-modal input:focus { border-color: var(--mm-primary); }
-.mm-modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
-.mm-toast {
+.et-modal-backdrop { position: fixed; inset: 0; z-index: 9000; background: rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.et-modal { width: min(360px, 92vw); background: var(--et-bg); border: 1px solid var(--et-border); border-radius: 14px; padding: 14px; box-shadow: 0 16px 48px rgba(0,0,0,.25); }
+.et-modal h3 { margin: 0 0 8px; font-size: 14.5px; }
+.et-modal p { margin: 0 0 12px; font-size: 13px; color: var(--et-muted); }
+.et-modal input { width: 100%; height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--et-border); background: var(--et-card); outline: none; margin-bottom: 12px; }
+.et-modal input:focus { border-color: var(--et-primary); }
+.et-modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.et-toast {
   position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 9500;
-  background: color-mix(in srgb, var(--mm-fg) 88%, transparent); color: var(--mm-bg);
+  background: color-mix(in srgb, var(--et-fg) 88%, transparent); color: var(--et-bg);
   padding: 7px 14px; border-radius: 999px; font-size: 12.5px; max-width: 86vw;
   opacity: 0; pointer-events: none; transition: opacity .18s;
 }
-.mm-toast.show { opacity: 1; }
+.et-toast.show { opacity: 1; }
 </style>
 </head>
 <body>
 <div id="app">
-  <header class="mm-header">
-    <div class="mm-logo" aria-hidden="true">
+  <header class="et-header">
+    <div class="et-logo" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
     </div>
-    <div class="mm-title" id="hdr-title">录音笔</div>
-    <div class="mm-spacer"></div>
-    <span class="mm-chip" id="hdr-assets"><span class="mm-dot" id="hdr-assets-dot"></span><span id="hdr-assets-text"></span></span>
-    <button class="mm-iconbtn" id="btn-refresh" title="刷新">
+    <div class="et-title" id="hdr-title">耳谈录</div>
+    <div class="et-spacer"></div>
+    <span class="et-chip" id="hdr-assets"><span class="et-dot" id="hdr-assets-dot"></span><span id="hdr-assets-text"></span></span>
+    <button class="et-iconbtn" id="btn-refresh" title="刷新">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
     </button>
   </header>
 
-  <main class="mm-main">
+  <main class="et-main">
     <!-- home -->
-    <section class="mm-view" id="view-home">
+    <section class="et-view" id="view-home">
       <div id="home-banner"></div>
-      <div class="mm-rec-live" id="home-live" hidden>
-        <span class="mm-dot rec"></span>
-        <span class="mm-time" id="home-live-time">00:00</span>
+      <div class="et-rec-live" id="home-live" hidden>
+        <span class="et-dot rec"></span>
+        <span class="et-time" id="home-live-time">00:00</span>
         <span id="home-live-title" style="flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
-        <button class="mm-btn danger" id="btn-home-stop">停止录音</button>
+        <button class="et-btn danger" id="btn-home-stop">停止录音</button>
       </div>
-      <div class="mm-card mm-record">
-        <input class="mm-record-title" id="rec-title" maxlength="120" autocomplete="off">
-        <div class="mm-row">
-          <div class="mm-seg" id="src-seg" role="group">
+      <div class="et-card et-record">
+        <input class="et-record-title" id="rec-title" maxlength="120" autocomplete="off">
+        <div class="et-row">
+          <div class="et-seg" id="src-seg" role="group">
             <button data-src="both">麦克风 + 系统声音</button>
             <button data-src="system">仅系统声音</button>
             <button data-src="mic">仅麦克风</button>
           </div>
-          <span class="mm-hint" id="perm-hint"></span>
+          <span class="et-hint" id="perm-hint"></span>
         </div>
-        <div class="mm-row">
-          <button class="mm-btn primary mm-rec-btn" id="btn-start">
+        <div class="et-row">
+          <button class="et-btn primary et-rec-btn" id="btn-start">
             <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="7"/></svg>
             <span>开始录音</span>
           </button>
-          <span class="mm-hint" id="rec-hint"></span>
+          <span class="et-hint" id="rec-hint"></span>
         </div>
       </div>
-      <div class="mm-list-head"><span id="list-head-text">历史会议</span></div>
-      <ul class="mm-list" id="meeting-list"></ul>
-      <div class="mm-empty" id="list-empty" hidden></div>
+      <div class="et-list-head"><span id="list-head-text">历史会议</span></div>
+      <ul class="et-list" id="meeting-list"></ul>
+      <div class="et-empty" id="list-empty" hidden></div>
     </section>
 
     <!-- detail -->
-    <section class="mm-view" id="view-detail" hidden>
-      <div class="mm-detail-head">
-        <button class="mm-iconbtn" id="btn-back" title="返回">
+    <section class="et-view" id="view-detail" hidden>
+      <div class="et-detail-head">
+        <button class="et-iconbtn" id="btn-back" title="返回">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
         </button>
-        <input class="mm-detail-title" id="m-title" maxlength="120" autocomplete="off">
+        <input class="et-detail-title" id="m-title" maxlength="120" autocomplete="off">
       </div>
-      <div class="mm-meta" id="m-meta"></div>
-      <div class="mm-toolbar" id="m-toolbar">
-        <button class="mm-btn primary" id="btn-transcribe"></button>
-        <button class="mm-btn danger" id="btn-stop" hidden>停止录音</button>
-        <button class="mm-btn" id="btn-reveal">在访达中显示</button>
-        <button class="mm-btn danger" id="btn-delete">删除</button>
+      <div class="et-meta" id="m-meta"></div>
+      <div class="et-toolbar" id="m-toolbar">
+        <button class="et-btn primary" id="btn-transcribe"></button>
+        <button class="et-btn danger" id="btn-stop" hidden>停止录音</button>
+        <button class="et-btn" id="btn-reveal">在访达中显示</button>
+        <button class="et-btn danger" id="btn-delete">删除</button>
       </div>
-      <div class="mm-job" id="m-job" hidden>
-        <div class="mm-progress"><i id="m-job-bar" style="width:0%"></i></div>
-        <div class="mm-job-text"><span id="m-job-msg"></span><span id="m-job-pct"></span></div>
+      <div class="et-job" id="m-job" hidden>
+        <div class="et-progress"><i id="m-job-bar" style="width:0%"></i></div>
+        <div class="et-job-text"><span id="m-job-msg"></span><span id="m-job-pct"></span></div>
       </div>
-      <div class="mm-sect">转写稿 <span id="m-tcount"></span></div>
-      <div class="mm-turns" id="m-transcript"></div>
-      <div class="mm-sect">纪要</div>
-      <textarea class="mm-minutes" id="m-minutes" placeholder=""></textarea>
-      <div class="mm-minfoot">
-        <button class="mm-btn" id="btn-save-min">保存纪要</button>
-        <button class="mm-btn primary" id="btn-agent-min">发给智能体生成纪要</button>
-        <span class="mm-hint" id="m-save-state"></span>
+      <div class="et-sect">转写稿 <span id="m-tcount"></span></div>
+      <div class="et-turns" id="m-transcript"></div>
+      <div class="et-sect">纪要</div>
+      <textarea class="et-minutes" id="m-minutes" placeholder=""></textarea>
+      <div class="et-minfoot">
+        <button class="et-btn" id="btn-save-min">保存纪要</button>
+        <button class="et-btn primary" id="btn-agent-min">发给智能体生成纪要</button>
+        <span class="et-hint" id="m-save-state"></span>
       </div>
     </section>
   </main>
 </div>
-<div class="mm-modal-backdrop" id="modal-backdrop" hidden>
-  <div class="mm-modal" role="dialog" aria-modal="true">
+<div class="et-modal-backdrop" id="modal-backdrop" hidden>
+  <div class="et-modal" role="dialog" aria-modal="true">
     <h3 id="modal-title"></h3>
     <p id="modal-text"></p>
     <input id="modal-input" hidden>
-    <div class="mm-modal-actions">
-      <button class="mm-btn" id="modal-cancel"></button>
-      <button class="mm-btn primary" id="modal-ok"></button>
+    <div class="et-modal-actions">
+      <button class="et-btn" id="modal-cancel"></button>
+      <button class="et-btn primary" id="modal-ok"></button>
     </div>
   </div>
 </div>
-<div class="mm-toast" id="toast"></div>
+<div class="et-toast" id="toast"></div>
 
 <script>
 (function () {
   'use strict';
 
-  var SERVICE = 'meeting-core';
+  var SERVICE = 'ertanlu-core';
 
   // ---------- i18n ----------
   function isZh() {
@@ -426,7 +426,7 @@ input, textarea, select { font: inherit; color: inherit; }
       applyState(st);
     } catch (e) {
       $('hdr-assets-text').textContent = t('服务未启动', 'Service offline');
-      $('hdr-assets-dot').className = 'mm-dot warn';
+      $('hdr-assets-dot').className = 'et-dot warn';
     }
   }
 
@@ -645,7 +645,7 @@ input, textarea, select { font: inherit; color: inherit; }
   async function doSendToAgent() {
     if (!S.current) return;
     if (!isSessionBound()) {
-      toast(t('请先在会话里打开「录音笔」，再从会话右侧栏进入', 'Open Voice Recorder from a session first'));
+      toast(t('请先在会话里打开「耳谈录」，再从会话右侧栏进入', 'Open Ertanlu from a session first'));
       return;
     }
     if (!S.current.transcript || !S.current.transcript.length) {
@@ -700,7 +700,7 @@ input, textarea, select { font: inherit; color: inherit; }
     if (!S.current) return;
     var ok = await openModal({
       title: t('删除这场会议？', 'Delete this meeting?'),
-      text: t('会议文件夹会移到 ~/MeetingMinutes/.trash，之后仍可手动找回。', 'The meeting folder moves to ~/MeetingMinutes/.trash and can still be recovered by hand.'),
+      text: t('会议文件夹会移到 ~/Ertanlu/.trash，之后仍可手动找回。', 'The meeting folder moves to ~/Ertanlu/.trash and can still be recovered by hand.'),
       okText: t('删除', 'Delete'),
       danger: true,
     });
@@ -731,11 +731,11 @@ input, textarea, select { font: inherit; color: inherit; }
     var a = S.status && S.status.assets;
     var dot = $('hdr-assets-dot');
     var txt = $('hdr-assets-text');
-    if (!a) { dot.className = 'mm-dot'; txt.textContent = ''; return; }
+    if (!a) { dot.className = 'et-dot'; txt.textContent = ''; return; }
     var preparing = S.status.job && S.status.job.kind === 'prepare' && S.status.job.state === 'running';
-    if (preparing) { dot.className = 'mm-dot warn'; txt.textContent = t('模型下载中 ', 'Downloading ') + (S.status.job.percent || 0) + '%'; }
-    else if (a.ready) { dot.className = 'mm-dot ok'; txt.textContent = t('本地模型就绪', 'Models ready'); }
-    else { dot.className = 'mm-dot warn'; txt.textContent = t('模型未下载', 'Models missing'); }
+    if (preparing) { dot.className = 'et-dot warn'; txt.textContent = t('模型下载中 ', 'Downloading ') + (S.status.job.percent || 0) + '%'; }
+    else if (a.ready) { dot.className = 'et-dot ok'; txt.textContent = t('本地模型就绪', 'Models ready'); }
+    else { dot.className = 'et-dot warn'; txt.textContent = t('模型未下载', 'Models missing'); }
   }
 
   function renderHomeBanner() {
@@ -744,21 +744,21 @@ input, textarea, select { font: inherit; color: inherit; }
     var job = S.status.job;
     var preparing = job && job.kind === 'prepare' && job.state === 'running';
     if (preparing) {
-      el.innerHTML = '<div class="mm-banner"><div class="mm-grow"><strong>' + esc(t('正在下载本地语音模型', 'Downloading local speech models')) + '</strong>' +
+      el.innerHTML = '<div class="et-banner"><div class="et-grow"><strong>' + esc(t('正在下载本地语音模型', 'Downloading local speech models')) + '</strong>' +
         '<p>' + esc(job.message || '') + '</p>' +
-        '<div class="mm-progress" style="margin-top:8px"><i style="width:' + (job.percent || 0) + '%"></i></div></div></div>';
+        '<div class="et-progress" style="margin-top:8px"><i style="width:' + (job.percent || 0) + '%"></i></div></div></div>';
       return;
     }
     if (job && job.kind === 'prepare' && job.state === 'error') {
-      el.innerHTML = '<div class="mm-banner err"><div class="mm-grow"><strong>' + esc(t('模型下载失败', 'Model download failed')) + '</strong><p>' + esc(job.error || '') + '</p></div>' +
-        '<button class="mm-btn sm" id="banner-dl">' + esc(t('重试', 'Retry')) + '</button></div>';
+      el.innerHTML = '<div class="et-banner err"><div class="et-grow"><strong>' + esc(t('模型下载失败', 'Model download failed')) + '</strong><p>' + esc(job.error || '') + '</p></div>' +
+        '<button class="et-btn sm" id="banner-dl">' + esc(t('重试', 'Retry')) + '</button></div>';
       var b = $('banner-dl'); if (b) b.addEventListener('click', function () { ensureModelsThen(function () {}); });
       return;
     }
     if (S.status.assets.ready) { el.innerHTML = ''; return; }
-    el.innerHTML = '<div class="mm-banner"><div class="mm-grow"><strong>' + esc(t('首次使用需下载本地语音模型', 'Download local speech models first')) + '</strong>' +
+    el.innerHTML = '<div class="et-banner"><div class="et-grow"><strong>' + esc(t('首次使用需下载本地语音模型', 'Download local speech models first')) + '</strong>' +
       '<p>' + esc(t('约 310 MB，只下载一次；转录全部在本机完成，音频不会上传。录音可以先开始。', 'About 310 MB, once; transcription runs locally and audio never leaves this computer. You can record first.')) + '</p></div>' +
-      '<button class="mm-btn sm primary" id="banner-dl">' + esc(t('下载模型', 'Download')) + '</button></div>';
+      '<button class="et-btn sm primary" id="banner-dl">' + esc(t('下载模型', 'Download')) + '</button></div>';
     var btn = $('banner-dl'); if (btn) btn.addEventListener('click', function () { ensureModelsThen(function () {}); });
   }
 
@@ -787,7 +787,7 @@ input, textarea, select { font: inherit; color: inherit; }
       if (p.mic === 'denied' || p.mic === 'restricted') missing.push(t('麦克风未授权', 'Microphone denied'));
       if (!p.screen) missing.push(t('录屏与系统录音未授权', 'Screen & system audio denied'));
       hint.textContent = missing.length ? missing.join(' · ') : '';
-      hint.style.color = missing.length ? 'var(--mm-red)' : '';
+      hint.style.color = missing.length ? 'var(--et-red)' : '';
     }
   }
 
@@ -805,21 +805,21 @@ input, textarea, select { font: inherit; color: inherit; }
     empty.hidden = true;
     ul.innerHTML = S.list.map(function (m) {
       var badge;
-      if (activeId === m.id) badge = '<span class="mm-badge rec">' + esc(t('录音中', 'Recording')) + '</span>';
-      else if (m.status === 'transcribing') badge = '<span class="mm-badge warn">' + esc(t('转写中', 'Transcribing')) + '</span>';
-      else if (m.hasMinutes) badge = '<span class="mm-badge ok">' + esc(t('有纪要', 'Minutes')) + '</span>';
-      else if (m.hasTranscript) badge = '<span class="mm-badge ok">' + esc(t('已转写', 'Transcribed')) + '</span>';
-      else if (m.status === 'failed') badge = '<span class="mm-badge warn">' + esc(t('失败', 'Failed')) + '</span>';
-      else badge = '<span class="mm-badge">' + esc(t('待转写', 'Not transcribed')) + '</span>';
+      if (activeId === m.id) badge = '<span class="et-badge rec">' + esc(t('录音中', 'Recording')) + '</span>';
+      else if (m.status === 'transcribing') badge = '<span class="et-badge warn">' + esc(t('转写中', 'Transcribing')) + '</span>';
+      else if (m.hasMinutes) badge = '<span class="et-badge ok">' + esc(t('有纪要', 'Minutes')) + '</span>';
+      else if (m.hasTranscript) badge = '<span class="et-badge ok">' + esc(t('已转写', 'Transcribed')) + '</span>';
+      else if (m.status === 'failed') badge = '<span class="et-badge warn">' + esc(t('失败', 'Failed')) + '</span>';
+      else badge = '<span class="et-badge">' + esc(t('待转写', 'Not transcribed')) + '</span>';
       var sub = formatDate(m.createdAt);
       if (m.durationSec > 0) sub += ' · ' + formatDuration(m.durationSec);
       if (m.tracks && m.tracks.length) sub += ' · ' + m.tracks.map(function (x) { return x === 'mic' ? t('麦克风', 'Mic') : t('系统', 'System'); }).join('+');
-      return '<li class="mm-item" data-id="' + esc(m.id) + '"><div class="mm-item-main"><div class="mm-item-title">' + esc(m.title) + '</div>' +
-        '<div class="mm-item-sub">' + esc(sub) + '</div></div>' + badge + '</li>';
+      return '<li class="et-item" data-id="' + esc(m.id) + '"><div class="et-item-main"><div class="et-item-title">' + esc(m.title) + '</div>' +
+        '<div class="et-item-sub">' + esc(sub) + '</div></div>' + badge + '</li>';
     }).join('');
   }
   $('meeting-list').addEventListener('click', function (e) {
-    var li = e.target.closest('.mm-item');
+    var li = e.target.closest('.et-item');
     if (li && li.dataset.id) openMeeting(li.dataset.id);
   });
 
@@ -853,7 +853,7 @@ input, textarea, select { font: inherit; color: inherit; }
     } else if (job && job.state === 'error' && job.meetingId === meta.id) {
       $('m-job').hidden = false;
       $('m-job-bar').style.width = '100%';
-      $('m-job-bar').style.background = 'var(--mm-red)';
+      $('m-job-bar').style.background = 'var(--et-red)';
       $('m-job-msg').textContent = t('转写失败：', 'Failed: ') + (job.error || '');
       $('m-job-pct').textContent = '';
     } else {
@@ -863,7 +863,7 @@ input, textarea, select { font: inherit; color: inherit; }
     if (meta.status === 'failed' && meta.error && !jobHere) {
       $('m-job').hidden = false;
       $('m-job-bar').style.width = '100%';
-      $('m-job-bar').style.background = 'var(--mm-red)';
+      $('m-job-bar').style.background = 'var(--et-red)';
       $('m-job-msg').textContent = meta.error;
       $('m-job-pct').textContent = '';
     }
@@ -897,17 +897,17 @@ input, textarea, select { font: inherit; color: inherit; }
       if (isRec) msg = t('录音进行中，停止后即可转写。', 'Recording in progress — stop to transcribe.');
       else if (m.meta.status === 'failed' && m.meta.error) msg = m.meta.error;
       else msg = t('还没有转写。点上方「开始转写」，音频只在本机处理。', 'Not transcribed yet. Click “Transcribe” above — audio is processed on this machine.');
-      box.innerHTML = '<div class="mm-transcript-empty">' + esc(msg) + '</div>';
+      box.innerHTML = '<div class="et-transcript-empty">' + esc(msg) + '</div>';
       return;
     }
     box.innerHTML = rows.map(function (r) {
-      return '<div class="mm-turn"><div class="mm-turn-time">' + esc(formatClock(r.start)) + '</div><div class="mm-turn-body">' +
-        '<button class="mm-spk" data-spk="' + esc(r.speaker) + '" title="' + esc(t('点击改名', 'Click to rename')) + '">' + esc(speakerName(m.meta, r.speaker)) + '</button>' +
-        '<div class="mm-turn-text">' + esc(r.text) + '</div></div></div>';
+      return '<div class="et-turn"><div class="et-turn-time">' + esc(formatClock(r.start)) + '</div><div class="et-turn-body">' +
+        '<button class="et-spk" data-spk="' + esc(r.speaker) + '" title="' + esc(t('点击改名', 'Click to rename')) + '">' + esc(speakerName(m.meta, r.speaker)) + '</button>' +
+        '<div class="et-turn-text">' + esc(r.text) + '</div></div></div>';
     }).join('');
   }
   $('m-transcript').addEventListener('click', function (e) {
-    var b = e.target.closest('.mm-spk');
+    var b = e.target.closest('.et-spk');
     if (b && b.dataset.spk) doRenameSpeaker(b.dataset.spk);
   });
 
@@ -917,7 +917,7 @@ input, textarea, select { font: inherit; color: inherit; }
       var rec = S.status && S.status.recording;
       if (rec && rec.active) {
         var txt = '● ' + formatClock(recordElapsed());
-        space.ui.status(txt, t('录音笔录音中 · ', 'Voice Recorder recording · ') + txt);
+        space.ui.status(txt, t('耳谈录录音中 · ', 'Ertanlu recording · ') + txt);
       } else {
         space.ui.status('', '');
       }
@@ -994,7 +994,7 @@ input, textarea, select { font: inherit; color: inherit; }
     $('btn-agent-min').textContent = t('发给智能体生成纪要', 'Send to agent for minutes');
     $('btn-stop').textContent = t('停止录音', 'Stop recording');
     $('btn-home-stop').textContent = t('停止录音', 'Stop recording');
-    try { if (window.space && space.ui && space.ui.title) space.ui.title(t('录音笔', 'Voice Recorder')); } catch (e) {}
+    try { if (window.space && space.ui && space.ui.title) space.ui.title(t('耳谈录', 'Ertanlu')); } catch (e) {}
     try { if (window.space && space.ui && space.ui.toast) { /* use local toast */ } } catch (e) {}
 
     await refreshStatus();

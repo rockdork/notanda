@@ -7,19 +7,19 @@ export const PLUGIN_ROOT = process.env.PLUGIN_ROOT
   || path.resolve(import.meta.dirname, '..', '..');
 
 // App-support area: runtime, models, downloads, recording state.
-export const APP_SUPPORT = process.env.MEETING_MINUTES_APP_DIR
-  || path.join(os.homedir(), 'Library', 'Application Support', 'MeetingMinutes');
+export const APP_SUPPORT = process.env.ERTANLU_APP_DIR
+  || path.join(os.homedir(), 'Library', 'Application Support', 'Ertanlu');
 export const RUNTIME_DIR = path.join(APP_SUPPORT, 'runtime');
 export const MODELS_DIR = path.join(APP_SUPPORT, 'models');
 export const DOWNLOADS_DIR = path.join(APP_SUPPORT, 'downloads');
 export const STATE_DIR = path.join(APP_SUPPORT, 'state');
 
 // User-visible meetings folder: plain directories + files, portable to other tools.
-export const MEETINGS_DIR = process.env.MEETING_MINUTES_DIR
-  || path.join(os.homedir(), 'MeetingMinutes');
+export const MEETINGS_DIR = process.env.ERTANLU_DIR
+  || path.join(os.homedir(), 'Ertanlu');
 export const TRASH_DIR = path.join(MEETINGS_DIR, '.trash');
 
-export const CAPTURE_BIN = path.join(PLUGIN_ROOT, 'pro.mira', 'bin', 'mm-capture');
+export const CAPTURE_BIN = path.join(PLUGIN_ROOT, 'pro.mira', 'bin', 'ertanlu-capture');
 
 export const RUNTIME_BIN = path.join(RUNTIME_DIR, 'bin');
 export const RUNTIME_LIB = path.join(RUNTIME_DIR, 'lib');
