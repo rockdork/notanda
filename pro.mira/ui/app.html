@@ -793,7 +793,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     minutesSaving: false,
     detailTab: 'minutes',
     detailSig: '',
-    transcriptSig: '',
+    transcriptSig: null,
     minutesViewSig: '',
     pendingTranscribe: null,
     jobHandledId: null,
@@ -808,6 +808,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     menuId: null,
     exportId: null,
     player: { id: '', url: '', loading: false, ready: false, error: '', errorCode: '', pendingPlay: false, seeking: false, speed: 1, token: 0, raf: 0 },
+    openReq: 0,
   };
 
   function fmtClock(sec) {
@@ -1424,10 +1425,12 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
   $('d-tab-transcript').addEventListener('click', function () { setDetailTab('transcript'); });
 
   async function openMeeting(id, silent) {
+    var req = ++S.openReq;
+    var wasDetail = S.view === 'detail';
     try {
       var m = await svc('get_meeting', { id: id });
+      if (req !== S.openReq) return;
       var sameMeeting = !!(S.current && S.current.meta.id === id);
-      var wasDetail = S.view === 'detail';
       var prevMtime = S.lastMinutesMtime;
       var agentWrote = !!(S.waitingMinutesAt && sameMeeting && m.meta.minutesUpdatedAt && m.meta.minutesUpdatedAt !== prevMtime);
       var keepDraft = sameMeeting && S.minutesDirty;
@@ -1443,7 +1446,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
         S.minutesDirty = false;
         S.minutesDraft = m.minutes || '';
         S.detailTab = (m.minutes || '').trim() ? 'minutes' : 'transcript';
-        S.transcriptSig = '';
+        S.transcriptSig = null;
         S.minutesViewSig = '';
         S.detailSig = '';
         $('min-state').textContent = '';
@@ -1476,6 +1479,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
         preloadAudio(id);
       }
     } catch (e) {
+      if (req !== S.openReq) return;
       if (!silent) toast((e && e.message) || t('打开录音失败', 'Failed to open recording'));
       if (!silent) { S.view = 'home'; setView('home'); }
     }
@@ -1844,6 +1848,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
       var id = S.current.meta.id;
       try {
         var m = await svc('get_meeting', { id: id });
+        if (!S.current || S.current.meta.id !== id) return;
         if (m.meta.minutesUpdatedAt && m.meta.minutesUpdatedAt !== S.lastMinutesMtime) {
           S.current = m;
           S.lastMinutesMtime = m.meta.minutesUpdatedAt;
@@ -1878,6 +1883,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     if (!ok) return;
     try {
       await svc('delete_meeting', { id: S.current.meta.id });
+      S.openReq++;
       resetAudioPlayer();
       S.current = null;
       S.waitingMinutesAt = 0;
@@ -1896,6 +1902,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
       $('min-state').classList.remove('plv-waiting-dots');
       $('min-state').textContent = '';
     }
+    S.openReq++;
     resetAudioPlayer();
     S.current = null;
     setView('home');

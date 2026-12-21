@@ -349,6 +349,41 @@ SUITE_FLOW = r"""
     assert('deleted meeting is gone from service', gone.ok === false && gone.error && gone.error.code === 'not_found', JSON.stringify(gone).slice(0, 140));
 """
 
+SUITE_SWITCH = r"""
+    await waitFor(() => qa('#mlist .plv-mitem').length === 2, 3000);
+    function itemByTitle(title){ return qa('#mlist .plv-mitem').find(el => el.querySelector('.plv-mitem-title').textContent === title); }
+    async function openByTitle(title){ itemByTitle(title).click(); await waitFor(() => q('#v-detail').classList.contains('plv-on') && q('#d-title').value === title, 3000); }
+    async function backHome(){ q('#btn-back').click(); await waitFor(() => q('#v-home').classList.contains('plv-on'), 2000); }
+    await openByTitle('会议 A');
+    await waitFor(() => q('.plv-turn-text'), 3000);
+    assert('meeting A timeline shows its own transcript', q('.plv-turn-text') && q('.plv-turn-text').textContent.indexOf('会议 A 的内容') >= 0, q('.plv-turn-text') && q('.plv-turn-text').textContent);
+    await backHome();
+    await openByTitle('会议 B');
+    await wait(250);
+    assert('meeting B timeline clears previous transcript', qa('#t-list .plv-turn').length === 0 && !q('#tl-empty').hidden, JSON.stringify({ turns: qa('#t-list .plv-turn').length, text: q('#t-list').textContent.slice(0,80), emptyHidden: q('#tl-empty').hidden }));
+    await backHome();
+    await openByTitle('会议 A');
+    await waitFor(() => q('.plv-turn-text'), 3000);
+    assert('reopening meeting A restores its transcript', qa('#t-list .plv-turn').length === 1 && q('.plv-turn-text').textContent.indexOf('会议 A 的内容') >= 0, q('#t-list').textContent.slice(0,80));
+    await backHome();
+    const origCall = window.space.service.call.bind(window.space.service);
+    let delayA = true;
+    window.space.service.call = function(service, tool, args){
+      if (delayA && tool === 'get_meeting' && args && args.id === '20261221-101500') {
+        delayA = false;
+        return new Promise(function(resolve){ setTimeout(function(){ origCall(service, tool, args).then(resolve); }, 500); });
+      }
+      return origCall(service, tool, args);
+    };
+    itemByTitle('会议 A').click();
+    await wait(40);
+    itemByTitle('会议 B').click();
+    await waitFor(() => q('#v-detail').classList.contains('plv-on') && q('#d-title').value === '会议 B', 3000);
+    await wait(800);
+    assert('stale slow meeting response does not overwrite the newer meeting', q('#v-detail').classList.contains('plv-on') && q('#d-title').value === '会议 B' && qa('#t-list .plv-turn').length === 0, JSON.stringify({ title: q('#d-title').value, turns: qa('#t-list .plv-turn').length }));
+    window.space.service.call = origCall;
+"""
+
 SUITE_HISTORY = r"""
     await waitFor(() => q('#mlist .plv-mitem-more'), 3000);
     assert('each meeting has a more button', qa('#mlist .plv-mitem-more').length === 1, qa('#mlist .plv-mitem-more').length);
@@ -611,7 +646,25 @@ def seed_meeting(data_dir, mid, title):
     return mdir
 
 
-def run_suite(httpd, name, app_ready, body, bound=True, listen=False):
+def seed_switch_meetings(data_dir):
+    mdir = seed_meeting(data_dir, "20261221-101500", "会议 A")
+    rows = [{"start": 1.0, "end": 5.0, "speaker": "S1", "text": "这是会议 A 的内容。"}]
+    with open(os.path.join(mdir, "transcript.jsonl"), "w", encoding="utf-8") as f:
+        f.write("\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n")
+    with open(os.path.join(mdir, "transcript.md"), "w", encoding="utf-8") as f:
+        f.write("# 转写稿 · 会议 A\n\n[00:01] 甲：这是会议 A 的内容。\n")
+    meta_path = os.path.join(mdir, "meta.json")
+    with open(meta_path, encoding="utf-8") as f:
+        meta = json.load(f)
+    meta["status"] = "transcribed"
+    meta["speakers"] = {"S1": "甲"}
+    meta["transcribedAt"] = int(time.time() * 1000)
+    with open(meta_path, "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False, indent=2)
+    seed_meeting(data_dir, "20261221-102000", "会议 B")
+
+
+def run_suite(httpd, name, app_ready, body, bound=True, listen=False, seed_fn=None):
     st = httpd.state
     base = os.path.join(TMP, name)
     data_dir = os.path.join(base, "meetings")
@@ -622,7 +675,10 @@ def run_suite(httpd, name, app_ready, body, bound=True, listen=False):
     if not seed_app(app_dir, app_ready):
         print("SKIP %s: real runtime/models not downloaded yet (%s)" % (name, REAL_APP))
         return 0, 0
-    seed_meeting(data_dir, "20261221-101500", "产品周会")
+    if seed_fn:
+        seed_fn(data_dir)
+    else:
+        seed_meeting(data_dir, "20261221-101500", "产品周会")
 
     env = {
         "PATH": "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
@@ -705,13 +761,14 @@ def main():
     total_p, total_f = 0, 0
     try:
         suites = [
-            ("empty-models", False, SUITE_EMPTY_MODELS, True),
-            ("flow", True, SUITE_FLOW, True),
-            ("history", True, SUITE_HISTORY, True),
-            ("unbound", True, SUITE_UNBOUND, False),
+            ("empty-models", False, SUITE_EMPTY_MODELS, True, None),
+            ("flow", True, SUITE_FLOW, True, None),
+            ("history", True, SUITE_HISTORY, True, None),
+            ("switch", True, SUITE_SWITCH, True, seed_switch_meetings),
+            ("unbound", True, SUITE_UNBOUND, False, None),
         ]
-        for name, ready, body, bound in suites:
-            p, f = run_suite(httpd, name, ready, body, bound=bound)
+        for name, ready, body, bound, seed_fn in suites:
+            p, f = run_suite(httpd, name, ready, body, bound=bound, seed_fn=seed_fn)
             total_p += p
             total_f += f
     finally:

@@ -81,7 +81,7 @@ mirasim-publish plugin pack .    # 产出 dist-plugin/
 ```sh
 node scripts/build-native.mjs          # 重新编译 native/capture.swift -> pro.mira/bin/palaver-capture
 node tests/service-smoke.mjs           # 服务冒烟：真实录系统声音 → 暂停/继续（校验计时冻结与电平）→ 转写 → 改名/纪要/删除
-python3 tests/test-pages.py            # 无头 Chrome 页面回归：119 项断言，桥接真实 MCP 服务
+python3 tests/test-pages.py            # 无头 Chrome 页面回归：123 项断言，桥接真实 MCP 服务
 ```
 
 - `tests/service-smoke.mjs` 会优先复用 `~/Library/Application Support/Palaver/` 里已下载的运行时与模型；也可以 `--play <wav>` 指定要播放的测试语音（默认 `tests/fixtures/zh.wav`）。
