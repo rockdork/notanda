@@ -128,7 +128,7 @@ SUITE_EMPTY_MODELS = r"""
     assert('seeded meeting still listed', qa('#mlist .plv-mitem').length === 1 && q('#mempty').hidden, qa('#mlist .plv-mitem').length);
     assert('home has no source picker', !q('#btn-source') && !q('#source-menu') && !q('#source-label'));
     assert('home has no title input', !q('#in-title'));
-    assert('home explains automatic capture', q('#hero-sub').textContent.indexOf('自动录制') >= 0, q('#hero-sub').textContent);
+    assert('home has no hero copy above record button', !q('#hero-title') && !q('#hero-sub') && q('#hero-tip').textContent.indexOf('开始录音') >= 0, q('#hero-tip').textContent);
     q('#banner-dl').click();
     await wait(120);
     assert('download modal opens', !q('#modal').hidden && q('#modal-title').textContent.indexOf('下载本地语音模型') >= 0, q('#modal-title').textContent);
