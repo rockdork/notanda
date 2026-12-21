@@ -127,8 +127,9 @@ if (!st.assets.ready) {
 }
 
 console.log('start recording (system audio)...');
-const rec = await call('start_recording', { title: '冒烟测试会议', source: 'system' });
-console.log('  meeting', rec.meetingId);
+const rec = await call('start_recording', { source: 'system' });
+console.log('  meeting', rec.meetingId, 'title:', rec.title);
+assert.match(rec.title, /^\d{8}录音文件$/, 'default title should be YYYYMMDD录音文件');
 await sleep(1200);
 
 console.log('pause / resume...');

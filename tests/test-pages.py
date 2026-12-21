@@ -126,15 +126,9 @@ SUITE_EMPTY_MODELS = r"""
     assert('download banner shown', !!q('#banner-dl'), q('#banner-dl') && q('#banner-dl').textContent);
     await waitFor(() => q('#mlist .plv-mitem'), 3000);
     assert('seeded meeting still listed', qa('#mlist .plv-mitem').length === 1 && q('#mempty').hidden, qa('#mlist .plv-mitem').length);
-    assert('source default both', q('#source-menu button.plv-on') && q('#source-menu button.plv-on').dataset.src === 'both');
-    assert('source menu hidden initially', q('#source-menu').hidden);
-    q('#btn-source').click();
-    await wait(60);
-    assert('source menu opens', !q('#source-menu').hidden);
-    q('#source-menu button[data-src="mic"]').click();
-    await wait(60);
-    assert('source switch to mic', q('#source-menu button.plv-on') && q('#source-menu button.plv-on').dataset.src === 'mic' && q('#source-label').textContent === '仅麦克风', q('#source-label').textContent);
-    assert('source menu closes after pick', q('#source-menu').hidden);
+    assert('home has no source picker', !q('#btn-source') && !q('#source-menu') && !q('#source-label'));
+    assert('home has no title input', !q('#in-title'));
+    assert('home explains automatic capture', q('#hero-sub').textContent.indexOf('自动录制') >= 0, q('#hero-sub').textContent);
     q('#banner-dl').click();
     await wait(120);
     assert('download modal opens', !q('#modal').hidden && q('#modal-title').textContent.indexOf('下载本地语音模型') >= 0, q('#modal-title').textContent);
@@ -149,7 +143,8 @@ SUITE_EMPTY_MODELS = r"""
     q('#mlist .plv-mitem').click();
     await waitFor(() => q('#v-detail').classList.contains('plv-on'), 3000);
     assert('detail opens from list', q('#v-detail').classList.contains('plv-on') && q('#d-title').value === '产品周会', q('#d-title').value);
-    assert('transcribe button present', q('#transcribe-label').textContent === '开始转写', q('#transcribe-label').textContent);
+    assert('detail defaults to minutes tab', q('#d-tabs').dataset.tab === 'minutes' && q('#pane-minutes').classList.contains('plv-on'));
+    assert('transcribe button present', q('#transcribe-label').textContent === '开始转写' && !q('#btn-transcribe').hidden, q('#transcribe-label').textContent);
     q('#btn-transcribe').click();
     await waitFor(() => !q('#modal').hidden, 2000);
     assert('transcribe asks to download models', !q('#modal').hidden && q('#modal-title').textContent.indexOf('下载本地语音模型') >= 0, q('#modal-title').textContent);
@@ -164,7 +159,7 @@ SUITE_FLOW = r"""
     await wait(500);
     assert('status chip ready', document.getElementById('model-dot').className.indexOf('plv-ok') >= 0 && document.getElementById('model-text').textContent.indexOf('本地模型就绪') >= 0, document.getElementById('model-text').textContent);
     assert('no download banner when ready', !q('#banner-dl'));
-    assert('title placeholder localized', q('#in-title').placeholder.indexOf('起个名字') >= 0, q('#in-title').placeholder);
+    assert('home has no source picker or title input', !q('#btn-source') && !q('#source-menu') && !q('#in-title'));
     assert('views: only home active at boot', q('#v-home').classList.contains('plv-on') && !q('#v-rec').classList.contains('plv-on') && !q('#v-detail').classList.contains('plv-on'));
     await waitFor(() => q('#mlist .plv-mitem'), 3000);
     assert('meeting list renders one item', qa('#mlist .plv-mitem').length === 1, qa('#mlist .plv-mitem').length);
@@ -173,9 +168,18 @@ SUITE_FLOW = r"""
     q('#mlist .plv-mitem').click();
     await waitFor(() => q('#v-detail').classList.contains('plv-on') && q('#d-title').value === '产品周会', 3000);
     assert('detail view opens', q('#v-detail').classList.contains('plv-on') && !q('#v-home').classList.contains('plv-on'));
-    assert('detail meta shows duration and source', q('#d-meta').textContent.indexOf('系统声音') >= 0 && q('#d-meta').textContent.indexOf('4 秒') >= 0, q('#d-meta').textContent);
+    assert('detail header shows date and speaker pill', /^\d{4}\/\d\d\/\d\d \d\d:\d\d$/.test(q('#d-date-text').textContent) && q('#d-spk-count').textContent === '共 1 人', q('#d-date-text').textContent + ' | ' + q('#d-spk-count').textContent);
+    assert('detail defaults to minutes tab', q('#d-tabs').dataset.tab === 'minutes' && q('#pane-minutes').classList.contains('plv-on'));
+    assert('audio card shows duration', q('#p-dur').textContent === '00:04', q('#p-dur').textContent);
+    assert('audio empty says no text yet', !q('#a-empty').hidden && q('#a-empty-text').textContent === '暂未检测到文字内容', q('#a-empty-text').textContent);
     assert('transcribe button idle', q('#transcribe-label').textContent === '开始转写' && !q('#btn-transcribe').disabled, q('#transcribe-label').textContent);
-    assert('transcript empty hint', q('#t-empty') && !q('#t-empty').hidden && q('#t-empty-title').textContent.indexOf('还没有转写') >= 0, q('#t-empty-title') && q('#t-empty-title').textContent);
+    q('#d-tabs .plv-ptab[data-tab="timeline"]').click();
+    await wait(100);
+    assert('timeline tab switches panes', q('#pane-timeline').classList.contains('plv-on') && !q('#pane-minutes').classList.contains('plv-on'));
+    assert('timeline empty hint', q('#tl-empty') && !q('#tl-empty').hidden && q('#tl-empty-title').textContent.indexOf('还没有逐字稿') >= 0, q('#tl-empty-title').textContent);
+    q('#d-tabs .plv-ptab[data-tab="minutes"]').click();
+    await wait(80);
+    assert('minutes tab switches back', q('#pane-minutes').classList.contains('plv-on') && !q('#pane-timeline').classList.contains('plv-on'));
     assert('agent button visible when bound', !q('#btn-agent').hidden);
     q('#btn-agent').click();
     await wait(150);
@@ -192,9 +196,13 @@ SUITE_FLOW = r"""
       assert('transcript text recognized', q('.plv-turn-text').textContent.indexOf('9点') >= 0, q('.plv-turn-text').textContent);
       assert('transcript time shown', /^\d\d:\d\d$/.test(q('.plv-turn-time').textContent), q('.plv-turn-time').textContent);
       assert('speaker chip defaults to S1 label', q('.plv-spk-name').textContent === '发言人 1', q('.plv-spk-name').textContent);
+      assert('audio card renders transcript preview', q('#a-empty').hidden && !q('#a-tx').hidden && qa('#a-tx .plv-a-row').length >= 1, qa('#a-tx .plv-a-row').length);
       assert('retranscribe button shown after transcript', !q('#btn-retranscribe').hidden && q('#retranscribe-label').textContent === '重新转写', q('#retranscribe-label').textContent);
       assert('job bar hides after done', q('#job-card').hidden);
-      // --- rename speaker ---
+      // --- rename speaker (timeline tab) ---
+      q('#d-tabs .plv-ptab[data-tab="timeline"]').click();
+      await wait(120);
+      assert('timeline shows transcript turns', q('#pane-timeline').classList.contains('plv-on') && qa('.plv-turn').length >= 1 && q('#tl-empty').hidden);
       q('.plv-spk-name').click();
       await waitFor(() => !q('#modal').hidden && !q('#modal-input').hidden, 2000);
       assert('rename modal opens with input', !q('#modal').hidden && !q('#modal-input').hidden && q('#modal-title').textContent.indexOf('修改说话人名字') >= 0, q('#modal-title').textContent);
@@ -207,12 +215,14 @@ SUITE_FLOW = r"""
     }
 
     // --- minutes ---
-    q('#d-tabs .plv-tab[data-tab="minutes"]').click();
+    q('#d-tabs .plv-ptab[data-tab="minutes"]').click();
     await wait(120);
-    assert('minutes tab switches panes', q('#pane-minutes').classList.contains('plv-on') && !q('#pane-transcript').classList.contains('plv-on'));
+    assert('minutes tab switches panes', q('#pane-minutes').classList.contains('plv-on') && !q('#pane-timeline').classList.contains('plv-on'));
+    assert('empty minutes box is highlighted', q('#min-box').classList.contains('plv-empty'), q('#min-box').className);
     assert('save button disabled while clean', q('#btn-save-min').disabled);
     typeInto(q('#d-minutes'), '## 摘要\n讨论开放时间。\n');
     await wait(80);
+    assert('minutes box leaves empty state', !q('#min-box').classList.contains('plv-empty'));
     assert('save button enabled after edit', !q('#btn-save-min').disabled);
     assert('unsaved hint shown', q('#min-state').textContent === '未保存', q('#min-state').textContent);
     q('#btn-save-min').click();

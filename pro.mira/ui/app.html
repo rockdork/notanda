@@ -5,370 +5,422 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Palaver</title>
 <style>
-/* ============ new UI ============ */
-.plv-app {
-  --plv-bg: #ffffff;
-  --plv-surface: #f5f6f8;
-  --plv-surface-2: #eceef2;
-  --plv-text: #14161a;
-  --plv-sub: #8b919b;
-  --plv-line: #edeef1;
-  --plv-brand: #3b6cff;
-  --plv-brand-soft: #eef2ff;
-  --plv-rec: #f5484a;
-  --plv-rec-soft: #fff0f0;
-  --plv-ok: #1fb36b;
-  --plv-warn: #e39a1c;
-  position: absolute; inset: 0; background: var(--plv-bg); color: var(--plv-text); font-size: 14px; overflow: hidden;
+:root {
+  --plv-bg: #f5f6f8;
+  --plv-card: #ffffff;
+  --plv-ink: #17191d;
+  --plv-text: #2b2f36;
+  --plv-sub: #8b919a;
+  --plv-line: #eceef1;
+  --plv-blue: #2f6bff;
+  --plv-blue-soft: #eaf2ff;
+  --plv-blue-card: #edf3ff;
+  --plv-red: #f5484a;
+  --plv-red-soft: #fff0f0;
+  --plv-green: #12a15c;
+  --plv-green-soft: #e8f8ef;
+  --plv-warn: #c47a12;
+  --plv-warn-soft: #fff6e6;
+  --plv-lvl: .12;
 }
-.plv-app [hidden] { display: none !important; }
-.plv-app button, .plv-app input, .plv-app textarea { font: inherit; color: inherit; }
-.plv-app button { border: 0; background: transparent; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.plv-app svg { display: block; }
-.plv-app .plv-view { position: absolute; inset: 0; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; opacity: 0; pointer-events: none; transform: translateX(18px); transition: opacity .2s ease, transform .3s cubic-bezier(.22,.8,.26,1); }
-.plv-app .plv-view.plv-on { opacity: 1; pointer-events: auto; transform: none; }
-.plv-app .plv-v-rec { transform: translateY(26px); }
-.plv-app .plv-v-rec.plv-on { transform: none; }
-.plv-app .plv-scroll { flex: 1 1 auto; overflow-y: auto; padding: 4px 18px 24px; scrollbar-width: none; }
-.plv-app .plv-scroll::-webkit-scrollbar { display: none; }
-
-/* topbar */
-.plv-app .plv-topbar { height: 54px; padding: 0 14px 0 18px; display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
-.plv-app .plv-brand { display: flex; align-items: center; gap: 9px; font-weight: 650; font-size: 16px; letter-spacing: .2px; }
-.plv-app .plv-brand-ic { width: 28px; height: 28px; border-radius: 9px; background: linear-gradient(145deg, #5b84ff, #2f5cf5); color: #fff; display: grid; place-items: center; box-shadow: 0 4px 10px -2px rgba(59,108,255,.45); }
-.plv-app .plv-brand-ic svg { width: 15px; height: 15px; }
-.plv-app .plv-grow { flex: 1 1 auto; }
-.plv-app .plv-pill-ghost { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; font-size: 12px; color: #59606b; background: var(--plv-surface); transition: background .15s; }
-.plv-app .plv-pill-ghost:hover { background: var(--plv-surface-2); }
-.plv-app .plv-sdot { width: 7px; height: 7px; border-radius: 50%; background: var(--plv-ok); }
-.plv-app .plv-sdot.plv-warn { background: var(--plv-warn); }
-.plv-app .plv-icon-btn { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #4a5058; transition: background .15s, transform .1s; }
-.plv-app .plv-icon-btn:hover { background: var(--plv-surface); }
-.plv-app .plv-icon-btn:active { transform: scale(.92); }
-.plv-app .plv-icon-btn svg { width: 18px; height: 18px; }
-.plv-app .plv-icon-btn.plv-danger:hover { background: var(--plv-rec-soft); color: var(--plv-rec); }
-
-/* home */
-.plv-app .plv-hero { padding: 18px 0 6px; display: flex; flex-direction: column; align-items: center; }
-.plv-app .plv-rec-orb { position: relative; width: 104px; height: 104px; display: grid; place-items: center; margin: 8px 0 4px; }
-.plv-app .plv-orb-core { position: relative; z-index: 2; width: 76px; height: 76px; border-radius: 50%; background: linear-gradient(150deg, #5d85ff 0%, #2f5cf5 60%, #244ff0 100%); color: #fff; display: grid; place-items: center; box-shadow: 0 12px 26px -8px rgba(47,92,245,.55), inset 0 1px 0 rgba(255,255,255,.35); transition: transform .16s cubic-bezier(.2,.9,.3,1.4), box-shadow .2s; }
-.plv-app .plv-orb-core svg { width: 30px; height: 30px; }
-.plv-app .plv-rec-orb:hover .plv-orb-core { transform: scale(1.04); }
-.plv-app .plv-rec-orb:active .plv-orb-core { transform: scale(.94); }
-.plv-app .plv-orb-ring { position: absolute; inset: 14px; border-radius: 50%; border: 1.5px solid rgba(59,108,255,.42); animation: plv-ring 2.8s cubic-bezier(.2,.6,.3,1) infinite; }
-.plv-app .plv-orb-ring.plv-r2 { animation-delay: 1.4s; }
-@keyframes plv-ring { 0% { transform: scale(.86); opacity: .65; } 70% { transform: scale(1.5); opacity: 0; } 100% { transform: scale(1.5); opacity: 0; } }
-.plv-app .plv-hero-tip { font-size: 12.5px; color: var(--plv-sub); margin-top: 2px; }
-.plv-app .plv-hero-fields { width: 100%; margin-top: 18px; display: flex; flex-direction: column; gap: 10px; position: relative; }
-.plv-app .plv-title-input { width: 100%; height: 44px; border-radius: 13px; border: 1px solid var(--plv-line); background: var(--plv-surface); padding: 0 14px; outline: none; font-size: 14px; transition: border-color .16s, background .16s, box-shadow .16s; }
-.plv-app .plv-title-input::placeholder, .plv-app .plv-rec-live-title::placeholder, .plv-app .plv-d-title::placeholder { color: #a6abb4; }
-.plv-app .plv-title-input:focus { background: #fff; border-color: rgba(59,108,255,.55); box-shadow: 0 0 0 3px rgba(59,108,255,.12); }
-.plv-app .plv-source-btn { height: 38px; align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; padding: 0 12px 0 10px; border-radius: 999px; background: var(--plv-brand-soft); color: #2c50cf; font-size: 12.5px; font-weight: 550; transition: background .15s; }
-.plv-app .plv-source-btn:hover { background: #e3eaff; }
-.plv-app .plv-source-btn svg { width: 14px; height: 14px; }
-.plv-app .plv-source-btn .plv-chev { transition: transform .2s; }
-.plv-app .plv-source-btn.plv-open .plv-chev { transform: rotate(180deg); }
-.plv-app .plv-source-menu { position: absolute; left: 0; right: 0; top: 92px; z-index: 20; background: #fff; border: 1px solid var(--plv-line); border-radius: 15px; padding: 6px; box-shadow: 0 18px 40px -12px rgba(20,30,60,.28); transform-origin: top left; }
-.plv-app .plv-source-menu.plv-enter { animation: plv-pop .2s cubic-bezier(.2,.9,.3,1.2); }
-@keyframes plv-pop { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
-.plv-app .plv-source-menu button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 10px; border-radius: 11px; text-align: left; transition: background .12s; }
-.plv-app .plv-source-menu button:hover { background: var(--plv-surface); }
-.plv-app .plv-source-menu .plv-sm-ic { width: 32px; height: 32px; border-radius: 10px; background: var(--plv-surface); display: grid; place-items: center; color: #5b6470; flex: 0 0 auto; }
-.plv-app .plv-source-menu button.plv-on .plv-sm-ic { background: var(--plv-brand-soft); color: var(--plv-brand); }
-.plv-app .plv-source-menu .plv-sm-ic svg { width: 16px; height: 16px; }
-.plv-app .plv-source-menu .plv-sm-txt { flex: 1 1 auto; min-width: 0; }
-.plv-app .plv-source-menu b { display: block; font-size: 13px; font-weight: 600; }
-.plv-app .plv-source-menu i { display: block; font-style: normal; font-size: 11.5px; color: var(--plv-sub); margin-top: 1px; }
-.plv-app .plv-source-menu .plv-tick { width: 16px; height: 16px; color: var(--plv-brand); opacity: 0; }
-.plv-app .plv-source-menu button.plv-on .plv-tick { opacity: 1; }
-
-.plv-app .plv-sec-head { display: flex; align-items: center; justify-content: space-between; margin: 22px 2px 10px; font-size: 12.5px; color: var(--plv-sub); font-weight: 550; letter-spacing: .3px; }
-.plv-app .plv-sec-head .plv-count { background: var(--plv-surface); border-radius: 999px; padding: 1px 8px; font-size: 11px; }
-.plv-app .plv-mlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.plv-app .plv-mitem { display: flex; align-items: center; gap: 12px; padding: 12px 12px; border-radius: 15px; background: #fff; border: 1px solid var(--plv-line); cursor: pointer; transition: border-color .16s, box-shadow .18s, transform .12s; animation: plv-up .32s both; }
-.plv-app .plv-mitem:hover { border-color: #dfe3ea; box-shadow: 0 8px 20px -12px rgba(20,30,60,.25); transform: translateY(-1px); }
-.plv-app .plv-mitem:active { transform: scale(.985); }
-@keyframes plv-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.plv-app .plv-mic-ic { width: 38px; height: 38px; border-radius: 12px; background: var(--plv-surface); display: grid; place-items: center; color: #6a727e; flex: 0 0 auto; }
-.plv-app .plv-mitem[data-tone="blue"] .plv-mic-ic { background: var(--plv-brand-soft); color: var(--plv-brand); }
-.plv-app .plv-mic-ic svg { width: 17px; height: 17px; }
-.plv-app .plv-mitem-main { flex: 1 1 auto; min-width: 0; }
-.plv-app .plv-mitem-title { font-size: 14px; font-weight: 590; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.plv-app .plv-mitem-sub { font-size: 12px; color: var(--plv-sub); margin-top: 3px; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.plv-app .plv-mitem-sub > span { flex: none; }
-.plv-app .plv-mitem-sub > span:last-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.plv-app .plv-mitem-sub .plv-dot { width: 3px; height: 3px; border-radius: 50%; background: #c3c8d0; }
-.plv-app .plv-chip { font-size: 11px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; font-weight: 550; }
-.plv-app .plv-chip.plv-todo { background: #fff6e6; color: #b8750f; }
-.plv-app .plv-chip.plv-done { background: #e9f8f0; color: #158a52; }
-.plv-app .plv-chip.plv-min { background: var(--plv-brand-soft); color: #2c50cf; }
-.plv-app .plv-mempty { text-align: center; color: var(--plv-sub); font-size: 13px; padding: 40px 10px; line-height: 1.7; }
-.plv-app .plv-mempty b { display: block; color: #4a5058; font-weight: 600; margin-bottom: 2px; }
-
-.plv-app .plv-banner { margin-top: 16px; display: flex; gap: 10px; align-items: flex-start; background: #fff8ea; border: 1px solid #f7e5c1; border-radius: 14px; padding: 11px 12px; font-size: 12.5px; color: #7a5310; }
-
-/* recording view */
-.plv-app .plv-v-rec { background: linear-gradient(180deg, #fbfcff 0%, #ffffff 42%); align-items: center; padding: 0 22px; }
-.plv-app .plv-rec-top { height: 58px; width: 100%; display: flex; align-items: center; justify-content: center; }
-.plv-app .plv-rec-src { font-size: 12px; color: var(--plv-sub); background: var(--plv-surface); border-radius: 999px; padding: 3px 10px; }
-.plv-app .plv-rec-live-title { width: 100%; margin-top: 22px; text-align: center; border: 0; outline: none; background: transparent; font-size: 18px; font-weight: 640; padding: 4px 6px; border-radius: 10px; transition: background .15s; }
-.plv-app .plv-rec-live-title:hover, .plv-app .plv-rec-live-title:focus { background: var(--plv-surface); }
-.plv-app .plv-rec-clock { margin-top: 26px; font-size: 52px; font-weight: 300; letter-spacing: 1px; font-variant-numeric: tabular-nums; line-height: 1; }
-.plv-app .plv-rec-clock.plv-paused { color: #9aa0aa; }
-.plv-app .plv-rec-status { margin-top: 14px; display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--plv-rec); font-weight: 550; }
-.plv-app .plv-rec-status.plv-paused { color: #9aa0aa; }
-.plv-app .plv-live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--plv-rec); animation: plv-blink 1.2s ease-in-out infinite; }
-.plv-app .plv-rec-status.plv-paused .plv-live-dot { animation: none; background: #b4b9c1; }
-@keyframes plv-blink { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.78); } }
-.plv-app .plv-wave { width: 100%; height: 96px; margin-top: 26px; display: flex; align-items: center; justify-content: center; gap: 4px; }
-.plv-app .plv-wave i { flex: 1 1 0; max-width: 5px; height: 100%; border-radius: 999px; background: linear-gradient(180deg, #5b84ff, #3b6cff); transform-origin: center; transform: scaleY(calc(.1 + var(--plv-lvl, .12) * var(--plv-k, 1) * 1.15)); transition: transform .11s ease-out, opacity .25s; opacity: .9; }
-.plv-app .plv-v-rec.plv-paused .plv-wave i { opacity: .32; }
-.plv-app .plv-rec-meter { width: 64%; height: 2px; border-radius: 999px; background: var(--plv-surface-2); margin-top: 24px; overflow: hidden; position: relative; }
-.plv-app .plv-rec-meter i { position: absolute; inset: 0; width: 38%; border-radius: 999px; background: linear-gradient(90deg, transparent, rgba(59,108,255,.7), transparent); animation: plv-slide 2.2s linear infinite; }
-.plv-app .plv-v-rec.plv-paused .plv-rec-meter i { animation-play-state: paused; opacity: .3; }
-@keyframes plv-slide { from { transform: translateX(-110%); } to { transform: translateX(290%); } }
-.plv-app .plv-rec-controls { margin-top: 54px; display: flex; align-items: center; gap: 44px; }
-.plv-app .plv-ctrl { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; color: #666d78; }
-.plv-app .plv-ctrl.plv-pause { width: 58px; height: 58px; border-radius: 50%; background: var(--plv-surface); display: grid; place-items: center; color: #3a4049; position: relative; transition: transform .12s, background .15s; }
-.plv-app .plv-ctrl.plv-pause:hover { background: var(--plv-surface-2); }
-.plv-app .plv-ctrl.plv-pause:active { transform: scale(.93); }
-.plv-app .plv-ctrl.plv-pause svg { width: 20px; height: 20px; }
-.plv-app .plv-ctrl.plv-pause span { position: absolute; top: 66px; white-space: nowrap; }
-.plv-app .plv-ctrl.plv-stop { position: relative; width: 76px; height: 76px; border-radius: 50%; background: linear-gradient(150deg, #ff6668, #ef3e41); color: #fff; display: grid; place-items: center; box-shadow: 0 14px 28px -10px rgba(239,62,65,.55); transition: transform .12s; }
-.plv-app .plv-ctrl.plv-stop::before { content: ""; position: absolute; inset: -7px; border-radius: 50%; border: 1.5px solid rgba(245,72,74,.35); animation: plv-orb 2s ease-out infinite; }
-@keyframes plv-orb { 0% { transform: scale(.92); opacity: .8; } 100% { transform: scale(1.28); opacity: 0; } }
-.plv-app .plv-ctrl.plv-stop:hover { transform: scale(1.03); }
-.plv-app .plv-ctrl.plv-stop:active { transform: scale(.94); }
-.plv-app .plv-stop-sq { width: 22px; height: 22px; border-radius: 6px; background: #fff; }
-.plv-app .plv-ctrl.plv-stop span { position: absolute; top: 86px; color: #666d78; font-size: 12px; white-space: nowrap; }
-.plv-app .plv-rec-foot { position: absolute; bottom: 26px; font-size: 11.5px; color: #a3a9b2; }
-
-/* detail */
-.plv-app .plv-d-top { justify-content: flex-start; }
-.plv-app .plv-d-top-title { flex: 1 1 auto; font-size: 14.5px; font-weight: 600; }
-.plv-app .plv-v-detail .plv-scroll { padding-top: 0; }
-.plv-app .plv-d-title { width: 100%; border: 0; outline: none; background: transparent; font-size: 20px; font-weight: 660; padding: 4px 0; border-radius: 8px; transition: background .15s; }
-.plv-app .plv-d-title:focus { background: var(--plv-surface); padding-left: 8px; padding-right: 8px; }
-.plv-app .plv-d-meta { font-size: 12px; color: var(--plv-sub); margin-top: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.plv-app .plv-d-meta .plv-dot { width: 3px; height: 3px; border-radius: 50%; background: #c3c8d0; }
-.plv-app .plv-player-strip { margin-top: 14px; display: flex; align-items: center; gap: 12px; background: var(--plv-surface); border-radius: 15px; padding: 12px 14px; }
-.plv-app .plv-p-wave { flex: 1 1 auto; height: 26px; display: flex; align-items: center; gap: 2.5px; overflow: hidden; }
-.plv-app .plv-p-wave i { flex: 1 1 0; border-radius: 999px; background: #c8d3f5; min-height: 2px; }
-.plv-app .plv-p-dur { font-size: 12px; color: #6d7480; font-variant-numeric: tabular-nums; font-weight: 550; }
-.plv-app .plv-tabs { position: relative; display: flex; gap: 4px; margin-top: 16px; padding: 3px; background: var(--plv-surface); border-radius: 12px; }
-.plv-app .plv-tabs .plv-tab { flex: 1 1 0; height: 34px; border-radius: 9px; font-size: 13px; font-weight: 550; color: #6a717d; display: inline-flex; align-items: center; justify-content: center; gap: 6px; position: relative; z-index: 2; transition: color .2s; }
-.plv-app .plv-tabs .plv-tab.plv-on { color: var(--plv-text); }
-.plv-app .plv-tabs .plv-ind { position: absolute; z-index: 1; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); background: #fff; border-radius: 9px; box-shadow: 0 2px 6px -1px rgba(20,30,60,.14); transition: transform .28s cubic-bezier(.3,.8,.3,1); }
-.plv-app .plv-tabs[data-tab="minutes"] .plv-ind { transform: translateX(calc(100% + 4px)); }
-.plv-app .plv-tab-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--plv-brand); }
-.plv-app .plv-pane { display: none; padding-top: 14px; }
-.plv-app .plv-pane.plv-on { display: block; animation: plv-pane .24s ease both; }
-@keyframes plv-pane { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.plv-app .plv-t-empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 30px 10px 12px; }
-.plv-app .plv-t-empty-ic { width: 62px; height: 62px; border-radius: 20px; background: var(--plv-brand-soft); color: var(--plv-brand); display: grid; place-items: center; margin-bottom: 14px; }
-.plv-app .plv-t-empty-ic svg { width: 28px; height: 28px; }
-.plv-app .plv-t-empty-title { font-size: 14.5px; font-weight: 620; }
-.plv-app .plv-t-empty-sub { font-size: 12.5px; color: var(--plv-sub); margin: 4px 0 16px; }
-.plv-app .plv-cta { height: 40px; padding: 0 18px; border-radius: 12px; background: linear-gradient(150deg, #5b84ff, #2f5cf5); color: #fff; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 7px; box-shadow: 0 8px 18px -8px rgba(47,92,245,.55); transition: transform .12s, box-shadow .2s, opacity .2s; }
-.plv-app .plv-cta:hover { transform: translateY(-1px); box-shadow: 0 10px 22px -8px rgba(47,92,245,.6); }
-.plv-app .plv-cta:active { transform: scale(.97); }
-.plv-app .plv-cta svg { width: 15px; height: 15px; }
-.plv-app .plv-cta:disabled { opacity: .45; pointer-events: none; box-shadow: none; }
-.plv-app .plv-job-card { background: #fff; border: 1px solid var(--plv-line); border-radius: 15px; padding: 13px 14px 12px; margin-bottom: 12px; animation: plv-up .3s both; box-shadow: 0 10px 22px -18px rgba(20,30,60,.3); }
-.plv-app .plv-job-row { display: flex; justify-content: space-between; font-size: 12.5px; color: #555c66; font-weight: 550; }
-.plv-app .plv-job-pct { font-variant-numeric: tabular-nums; color: var(--plv-brand); }
-.plv-app .plv-job-bar { position: relative; height: 6px; border-radius: 999px; background: var(--plv-surface-2); margin-top: 9px; overflow: hidden; }
-.plv-app .plv-job-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 999px; background: linear-gradient(90deg, #5b84ff, #2f5cf5); transition: width .45s cubic-bezier(.25,.8,.3,1); }
-.plv-app .plv-job-bar i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); transform: translateX(-100%); animation: plv-sheen 1.4s linear infinite; }
-@keyframes plv-sheen { to { transform: translateX(100%); } }
-.plv-app .plv-job-steps { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 11.5px; color: #a0a6af; }
-.plv-app .plv-job-steps i { flex: 1 1 auto; height: 1px; background: var(--plv-line); }
-.plv-app .plv-job-steps span.plv-done { color: #48505a; }
-.plv-app .plv-job-steps span.plv-cur { color: var(--plv-brand); font-weight: 600; }
-.plv-app .plv-t-list { display: flex; flex-direction: column; gap: 12px; padding-top: 2px; }
-.plv-app .plv-turn { display: flex; gap: 10px; animation: plv-up .3s both; }
-.plv-app .plv-spk-av { width: 28px; height: 28px; border-radius: 50%; flex: 0 0 auto; display: grid; place-items: center; font-size: 11.5px; font-weight: 650; color: #fff; margin-top: 1px; }
-.plv-app .plv-turn-body { flex: 1 1 auto; min-width: 0; }
-.plv-app .plv-turn-head { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
-.plv-app .plv-spk-name { font-size: 12.5px; font-weight: 600; padding: 1px 7px; margin: -1px -0px 0 -7px; border-radius: 7px; transition: background .12s; }
-.plv-app .plv-spk-name:hover { background: var(--plv-surface); }
-.plv-app .plv-turn-time { font-size: 11.5px; color: #a3a9b2; font-variant-numeric: tabular-nums; }
-.plv-app .plv-turn-text { font-size: 13.5px; line-height: 1.65; color: #2a2f36; word-break: break-word; }
-.plv-app .plv-text-btn { display: inline-flex; align-items: center; gap: 5px; margin-top: 16px; font-size: 12.5px; color: #7a818c; padding: 4px 6px; border-radius: 8px; }
-.plv-app .plv-text-btn:hover { background: var(--plv-surface); color: #4a5058; }
-.plv-app .plv-text-btn svg { width: 13px; height: 13px; }
-.plv-app .plv-min-ta { width: 100%; min-height: 300px; border: 1px solid var(--plv-line); border-radius: 15px; background: #fff; padding: 14px 14px; font-size: 13.5px; line-height: 1.7; resize: vertical; outline: none; transition: border-color .16s, box-shadow .16s, background .3s; }
-.plv-app .plv-min-ta:focus { border-color: rgba(59,108,255,.5); box-shadow: 0 0 0 3px rgba(59,108,255,.1); }
-.plv-app .plv-min-ta.plv-flash { animation: plv-flash .9s ease; }
-@keyframes plv-flash { 0% { background: #eaf0ff; } 100% { background: #fff; } }
-.plv-app .plv-min-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
-.plv-app .plv-min-state { font-size: 12px; color: var(--plv-sub); }
-.plv-app .plv-min-actions { display: inline-flex; gap: 8px; align-items: center; margin-left: auto; }
-.plv-app .plv-ghost { height: 40px; padding: 0 14px; border-radius: 12px; font-size: 13px; font-weight: 550; color: #4a5058; background: var(--plv-surface); transition: background .15s; }
-.plv-app .plv-ghost:hover { background: var(--plv-surface-2); }
-.plv-app .plv-ghost:disabled { opacity: .45; pointer-events: none; }
-.plv-app .plv-waiting-dots::after { content: ""; display: inline-block; width: 1.2em; text-align: left; animation: plv-dots 1.4s steps(4, end) infinite; }
-@keyframes plv-dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
-
-/* modal + toast */
-.plv-app .plv-modal-mask { position: absolute; inset: 0; z-index: 60; background: rgba(16,20,28,.42); display: flex; align-items: center; justify-content: center; padding: 24px; backdrop-filter: blur(2px); animation: plv-mask .18s ease both; }
-@keyframes plv-mask { from { opacity: 0; } to { opacity: 1; } }
-.plv-app .plv-modal-card { width: 100%; max-width: 310px; background: #fff; border-radius: 18px; padding: 18px 16px 14px; box-shadow: 0 24px 60px -16px rgba(10,15,30,.4); animation: plv-modal .22s cubic-bezier(.2,.9,.3,1.15) both; }
-@keyframes plv-modal { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
-.plv-app .plv-modal-card h3 { margin: 0 0 6px; font-size: 15px; font-weight: 640; }
-.plv-app .plv-modal-card p { margin: 0 0 12px; font-size: 12.5px; color: var(--plv-sub); line-height: 1.55; }
-.plv-app .plv-modal-card input { width: 100%; height: 38px; border-radius: 10px; border: 1px solid var(--plv-line); background: var(--plv-surface); padding: 0 11px; outline: none; font-size: 13.5px; margin-bottom: 12px; }
-.plv-app .plv-modal-card input:focus { border-color: rgba(59,108,255,.55); background: #fff; }
-.plv-app .plv-modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
-.plv-app .plv-modal-actions .plv-cta { height: 36px; padding: 0 16px; font-size: 13px; }
-.plv-app .plv-modal-actions .plv-cta.plv-danger { background: linear-gradient(150deg, #ff6668, #ef3e41); box-shadow: 0 8px 18px -8px rgba(239,62,65,.5); }
-.plv-app .plv-toast { position: absolute; left: 50%; bottom: 34px; z-index: 70; transform: translate(-50%, 16px); opacity: 0; pointer-events: none; background: rgba(20,24,32,.9); color: #fff; font-size: 12.5px; padding: 9px 15px; border-radius: 999px; white-space: nowrap; max-width: 86%; overflow: hidden; text-overflow: ellipsis; transition: opacity .22s, transform .26s cubic-bezier(.2,.9,.3,1.1); }
-.plv-app .plv-toast.plv-show { opacity: 1; transform: translate(-50%, 0); }
-
-@media (prefers-reduced-motion: reduce) {
-  .plv-app *, .plv-app *::before, .plv-app *::after { animation: none !important; transition: none !important; }
-}
-
-/* ============ page-level ============ */
-html, body { height: 100%; margin: 0; overflow: hidden; background: #fff; }
-body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; color: #14161a; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: var(--plv-bg); }
+body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; color: var(--plv-ink); }
 .plv-app, .plv-app *, .plv-app *::before, .plv-app *::after { box-sizing: border-box; }
-.plv-app { position: absolute; inset: 0; display: block; }
+.plv-app { position: absolute; inset: 0; background: var(--plv-bg); color: var(--plv-text); font-size: 14px; overflow: hidden; }
+.plv-app [hidden] { display: none !important; }
+.plv-app :where(button, input, textarea) { font: inherit; color: inherit; }
+.plv-app :where(button) { border: 0; background: transparent; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.plv-app :where(svg) { display: block; }
+.plv-app :where(button):disabled { opacity: .45; cursor: not-allowed; }
+.plv-grow { flex: 1 1 auto; min-width: 0; }
+
+/* ---------- views ---------- */
+.plv-view { position: absolute; inset: 0; display: flex; flex-direction: column; opacity: 0; pointer-events: none; transform: translateX(14px); transition: opacity .18s ease, transform .26s cubic-bezier(.22,.8,.26,1); }
+.plv-view.plv-on { opacity: 1; pointer-events: auto; transform: none; }
+.plv-scroll { flex: 1 1 auto; overflow-y: auto; padding: 4px 18px 28px; scrollbar-width: none; }
+.plv-scroll::-webkit-scrollbar, .plv-d-body::-webkit-scrollbar, .plv-v-rec::-webkit-scrollbar { display: none; }
+
+/* ---------- shared bits ---------- */
+.plv-topbar { height: 56px; padding: 0 16px 0 18px; display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.plv-brand { display: flex; align-items: center; gap: 9px; font-weight: 650; font-size: 16px; letter-spacing: .2px; color: var(--plv-ink); }
+.plv-brand-ic { width: 28px; height: 28px; border-radius: 9px; background: linear-gradient(145deg, #5b84ff, #2f5cf5); color: #fff; display: grid; place-items: center; box-shadow: 0 4px 10px -2px rgba(47,108,255,.42); }
+.plv-brand-ic svg { width: 15px; height: 15px; }
+.plv-pill-ghost { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; font-size: 12px; color: #59606b; background: var(--plv-card); border: 1px solid var(--plv-line); transition: background .15s; }
+.plv-pill-ghost:hover { background: #f8f9fb; }
+.plv-sdot { width: 7px; height: 7px; border-radius: 50%; background: var(--plv-green); }
+.plv-sdot.plv-warn { background: #e39a1c; }
+.plv-chip { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; white-space: nowrap; font-weight: 550; flex: 0 0 auto; }
+.plv-chip.plv-todo { background: var(--plv-warn-soft); color: var(--plv-warn); }
+.plv-chip.plv-done { background: var(--plv-green-soft); color: var(--plv-green); }
+.plv-chip.plv-min { background: var(--plv-blue-soft); color: var(--plv-blue); }
+.plv-chip.plv-live { background: var(--plv-red-soft); color: var(--plv-red); }
+.plv-cta { height: 36px; padding: 0 15px; border-radius: 10px; background: var(--plv-blue); color: #fff; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: transform .12s, filter .15s, opacity .2s; box-shadow: 0 6px 14px -8px rgba(47,107,255,.6); }
+.plv-cta:hover { filter: brightness(1.03); }
+.plv-cta:active { transform: scale(.97); }
+.plv-cta svg { width: 14px; height: 14px; }
+.plv-cta:disabled { opacity: .45; pointer-events: none; box-shadow: none; }
+.plv-cta.plv-black { background: #1b1e23; box-shadow: none; }
+.plv-ghost { height: 36px; padding: 0 14px; border-radius: 10px; background: #fff; border: 1px solid #e3e6ea; color: #30343a; font-size: 13px; font-weight: 550; transition: background .15s; }
+.plv-ghost:hover { background: #f7f8fa; }
+.plv-banner { margin-top: 14px; display: flex; gap: 10px; align-items: flex-start; background: #fff8ea; border: 1px solid #f7e5c1; border-radius: 14px; padding: 11px 12px; font-size: 12.5px; color: #7a5310; }
 .plv-banner .plv-grow { flex: 1 1 auto; min-width: 0; }
 .plv-banner b { display: block; font-size: 13px; margin-bottom: 2px; }
 .plv-banner i { display: block; font-style: normal; font-size: 12px; opacity: .85; word-break: break-word; }
 .plv-banner .plv-job-bar { margin-top: 8px; height: 5px; background: rgba(0,0,0,.07); }
 .plv-banner.plv-err { background: #fff2f2; border-color: #fbcfcf; color: #8d2a2a; }
 .plv-cta.plv-sm { height: 32px; padding: 0 12px; font-size: 12px; flex: 0 0 auto; align-self: center; box-shadow: none; }
-.plv-chip.plv-live { background: var(--plv-rec-soft); color: var(--plv-rec); }
-.plv-app button:disabled { opacity: .45; cursor: not-allowed; }
-.plv-tab { background: transparent; }
+.plv-job-bar { height: 4px; border-radius: 999px; background: #dce6ff; overflow: hidden; }
+.plv-job-bar i { display: block; height: 100%; width: 0%; border-radius: inherit; background: var(--plv-blue); transition: width .25s ease; }
+
+/* ---------- home ---------- */
+.plv-v-home { max-width: 560px; margin: 0 auto; }
+.plv-home-hero { display: flex; flex-direction: column; align-items: center; padding: 20px 0 8px; }
+.plv-home-rec { position: relative; width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(150deg, #5c86ff, #2f5cf5); color: #fff; box-shadow: 0 14px 30px -12px rgba(47,92,245,.7); transition: transform .15s ease, box-shadow .2s; }
+.plv-home-rec::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; background: rgba(47,108,255,.10); z-index: -1; animation: plv-breathe 2.6s ease-in-out infinite; }
+.plv-home-rec:hover { transform: translateY(-1px) scale(1.03); }
+.plv-home-rec:active { transform: scale(.95); }
+.plv-home-rec svg { width: 34px; height: 34px; }
+.plv-home-hint { margin-top: 18px; font-size: 15px; font-weight: 600; color: var(--plv-ink); }
+.plv-home-sub { margin-top: 6px; font-size: 12.5px; color: var(--plv-sub); text-align: center; }
+.plv-sec-head { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #606772; font-weight: 550; margin: 22px 2px 10px; }
+.plv-count { margin-left: auto; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #e9ebef; color: #5f6672; font-size: 11.5px; display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+.plv-mlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.plv-mitem { display: flex; align-items: center; gap: 10px; padding: 13px 14px; background: var(--plv-card); border: 1px solid #eef0f3; border-radius: 15px; cursor: pointer; transition: background .15s, transform .12s, box-shadow .2s; animation: plv-in .26s ease both; }
+.plv-mitem:hover { background: #fbfcfd; box-shadow: 0 4px 14px -8px rgba(16,24,40,.18); }
+.plv-mitem:active { transform: scale(.995); }
+.plv-mitem-main { flex: 1 1 auto; min-width: 0; }
+.plv-mitem-title { font-size: 14.5px; font-weight: 600; color: var(--plv-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plv-mitem-sub { margin-top: 4px; font-size: 12px; color: var(--plv-sub); display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plv-dot { width: 3px; height: 3px; border-radius: 50%; background: #c6cbd2; flex: 0 0 auto; }
+.plv-mempty { text-align: center; padding: 34px 12px; color: var(--plv-sub); font-size: 13px; display: flex; flex-direction: column; gap: 5px; }
+.plv-mempty b { color: #4b525c; font-size: 14px; font-weight: 600; }
+
+/* ---------- recording ---------- */
+.plv-v-rec { max-width: 640px; margin: 0 auto; overflow-y: auto; padding: 0 24px 34px; }
+.plv-rec-topbar { height: 56px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: var(--plv-ink); }
+.plv-rec-head { margin-top: 26px; }
+.plv-rec-title { margin: 0; font-size: 26px; line-height: 1.28; font-weight: 700; letter-spacing: -.2px; color: var(--plv-ink); word-break: break-word; }
+.plv-rec-date { margin-top: 8px; font-size: 13px; color: var(--plv-sub); font-variant-numeric: tabular-nums; }
+.plv-rec-card { margin-top: 22px; background: var(--plv-card); border-radius: 22px; border: 1px solid #eef0f3; box-shadow: 0 6px 20px -14px rgba(16,24,40,.28); padding: 22px 20px; display: flex; align-items: center; gap: 14px; min-height: 104px; }
+.plv-rec-dots { flex: 1 1 auto; min-width: 30px; height: 10px; color: var(--plv-blue); background-image: radial-gradient(circle, currentColor 1.25px, transparent 1.7px); background-size: 10px 10px; background-position: 0 50%; background-repeat: repeat-x; animation: plv-march 1.1s linear infinite; opacity: calc(.55 + var(--plv-lvl) * .45); transition: opacity .12s linear; }
+.plv-v-rec.plv-paused .plv-rec-dots { animation-play-state: paused; color: #a9b8db; }
+.plv-rec-clock { flex: 0 0 auto; min-width: 60px; text-align: center; font-size: 21px; font-weight: 600; letter-spacing: .3px; color: #23272d; font-variant-numeric: tabular-nums; }
+.plv-v-rec.plv-paused .plv-rec-clock { color: #9aa0aa; }
+.plv-round-btn { flex: 0 0 auto; border-radius: 50%; display: grid; place-items: center; transition: transform .12s ease, box-shadow .2s, background .15s; }
+.plv-round-btn:active { transform: scale(.93); }
+.plv-round-btn.plv-pause { width: 46px; height: 46px; background: #fff; color: #2b2f36; box-shadow: 0 4px 12px -4px rgba(16,24,40,.22), 0 0 0 1px #eef0f3; }
+.plv-round-btn.plv-pause:hover { background: #fafbfc; }
+.plv-round-btn.plv-pause svg { width: 18px; height: 18px; }
+.plv-round-btn.plv-stop { width: 50px; height: 50px; background: var(--plv-red); box-shadow: 0 8px 18px -10px rgba(245,72,74,.8); }
+.plv-round-btn.plv-stop:hover { filter: brightness(1.03); }
+.plv-stop-sq { width: 15px; height: 15px; border-radius: 4px; background: #fff; }
+.plv-rec-tabs { display: flex; align-items: center; gap: 10px; margin-top: 24px; }
+.plv-ptab { height: 36px; padding: 0 17px; border-radius: 10px; font-size: 15px; font-weight: 500; color: #23272d; display: inline-flex; align-items: center; gap: 6px; transition: background .15s, color .15s; }
+.plv-ptab:hover { background: #eceef1; }
+.plv-ptab.plv-on { background: #e9ebef; color: var(--plv-ink); font-weight: 600; }
+.plv-rec-pane { display: none; }
+.plv-rec-pane.plv-on { display: block; }
+.plv-rec-note { margin-top: 20px; display: flex; align-items: flex-start; gap: 7px; font-size: 13px; line-height: 1.5; color: #7d838d; }
+.plv-rec-note svg { width: 15px; height: 15px; color: var(--plv-blue); flex: 0 0 auto; margin-top: 1px; }
+.plv-rec-live { margin-top: 24px; padding: 2px 4px; }
+.plv-live-time { font-size: 13.5px; font-weight: 550; color: #333840; font-variant-numeric: tabular-nums; }
+.plv-typing { display: flex; gap: 4px; margin-top: 10px; height: 8px; align-items: center; }
+.plv-typing i { width: 4px; height: 4px; border-radius: 50%; background: #8f959e; animation: plv-blink 1.2s ease-in-out infinite; }
+.plv-typing i:nth-child(2) { animation-delay: .18s; }
+.plv-typing i:nth-child(3) { animation-delay: .36s; }
+.plv-v-rec.plv-paused .plv-typing i { animation-play-state: paused; opacity: .45; }
+.plv-live-hint { margin-top: 8px; font-size: 13.5px; color: #a2a8b0; }
+.plv-blue-empty { display: flex; align-items: center; gap: 10px; background: var(--plv-blue-card); color: var(--plv-blue); border-radius: 14px; padding: 18px 20px; font-size: 14.5px; font-weight: 550; min-height: 76px; }
+.plv-blue-empty svg { width: 19px; height: 19px; flex: 0 0 auto; }
+.plv-rec-pane .plv-blue-empty { margin-top: 24px; }
+
+/* ---------- detail ---------- */
+.plv-v-detail { max-width: 1180px; margin: 0 auto; padding: 18px 24px 20px; }
+.plv-d-head { flex: 0 0 auto; display: flex; align-items: flex-start; gap: 12px; padding-bottom: 16px; }
+.plv-circle-btn { width: 34px; height: 34px; border-radius: 50%; background: var(--plv-card); border: 1px solid #eef0f3; display: grid; place-items: center; color: #30343a; box-shadow: 0 2px 6px -4px rgba(16,24,40,.25); flex: 0 0 auto; transition: background .15s; }
+.plv-circle-btn:hover { background: #f9fafb; }
+.plv-circle-btn svg { width: 17px; height: 17px; }
+.plv-circle-btn.plv-danger:hover { background: var(--plv-red-soft); color: var(--plv-red); border-color: #fbdede; }
+.plv-d-headmain { flex: 1 1 auto; min-width: 0; }
+.plv-d-title { display: block; width: 100%; border: 0; outline: none; background: transparent; padding: 0 4px; margin-left: -4px; border-radius: 8px; font-size: 24px; line-height: 1.3; font-weight: 700; letter-spacing: -.2px; color: var(--plv-ink); transition: background .15s; }
+.plv-d-title:hover, .plv-d-title:focus { background: #e9ebef; }
+.plv-d-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 7px; font-size: 12.5px; color: var(--plv-sub); font-variant-numeric: tabular-nums; }
+.plv-d-date { display: inline-flex; align-items: center; gap: 5px; }
+.plv-d-date svg { width: 14px; height: 14px; }
+.plv-d-spk-pill { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 999px; background: var(--plv-card); border: 1px solid #eef0f3; color: #4b5563; font-size: 12px; }
+.plv-d-spk-pill svg { width: 13px; height: 13px; }
+.plv-d-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+.plv-black-pill { height: 36px; padding: 0 16px; border-radius: 999px; background: #1b1e23; color: #fff; font-size: 13px; font-weight: 550; display: inline-flex; align-items: center; gap: 6px; transition: filter .15s, transform .12s; }
+.plv-black-pill:hover { filter: brightness(1.15); }
+.plv-black-pill:active { transform: scale(.97); }
+.plv-black-pill svg { width: 15px; height: 15px; }
+.plv-d-body { flex: 1 1 auto; overflow-y: auto; padding-bottom: 6px; }
+.plv-d-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 16px; align-items: start; }
+.plv-card { background: var(--plv-card); border: 1px solid #eef0f3; border-radius: 18px; box-shadow: 0 4px 18px -14px rgba(16,24,40,.22); padding: 18px 20px 20px; }
+.plv-d-left { min-height: 420px; display: flex; flex-direction: column; }
+.plv-d-tabs { display: flex; align-items: center; gap: 6px; }
+.plv-d-tabs .plv-ptab { height: 32px; padding: 0 14px; border-radius: 9px; font-size: 13.5px; color: #59606b; }
+.plv-d-tabs .plv-ptab.plv-on { background: var(--plv-blue-soft); color: var(--plv-blue); font-weight: 600; }
+.plv-tab-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--plv-blue); display: inline-block; margin-left: 2px; }
+.plv-pane { display: none; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+.plv-pane.plv-on { display: flex; }
+#pane-minutes { margin-top: 16px; }
+#pane-timeline { margin-top: 14px; }
+.plv-min-box { position: relative; border-radius: 14px; background: #f7f8fa; transition: background .2s; }
+.plv-min-box.plv-empty { background: var(--plv-blue-card); }
+.plv-min-spark { display: none; position: absolute; left: 18px; top: 20px; width: 19px; height: 19px; color: var(--plv-blue); pointer-events: none; }
+.plv-min-box.plv-empty .plv-min-spark { display: block; }
+.plv-min-ta { display: block; width: 100%; min-height: 286px; padding: 18px; border: 0; outline: none; resize: none; background: transparent; font-size: 14px; line-height: 1.78; color: var(--plv-ink); border-radius: 14px; }
+.plv-min-ta::placeholder { color: #a5abb4; }
+.plv-min-box.plv-empty .plv-min-ta { padding-left: 46px; }
+.plv-min-box.plv-empty .plv-min-ta::placeholder { color: var(--plv-blue); font-weight: 550; opacity: 1; }
+.plv-min-ta.plv-flash { animation: plv-flash 1.1s ease; }
+.plv-min-bar { margin-top: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.plv-min-state { font-size: 12px; color: var(--plv-sub); }
+.plv-min-state.plv-waiting-dots::after { content: ""; animation: plv-dots 1.2s steps(4, end) infinite; }
+.plv-min-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.plv-t-empty { text-align: center; padding: 52px 16px 40px; }
+.plv-t-empty-title { font-size: 15px; font-weight: 600; color: #333840; }
+.plv-t-empty-sub { margin-top: 6px; font-size: 12.5px; color: var(--plv-sub); line-height: 1.6; }
+.plv-t-empty .plv-cta { margin-top: 16px; }
+.plv-t-list { margin-top: 4px; }
+.plv-turn { display: flex; gap: 10px; padding: 12px 2px; border-bottom: 1px solid #f2f3f5; animation: plv-in .26s ease both; }
+.plv-turn:last-child { border-bottom: 0; }
+.plv-spk-av { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; color: #fff; font-size: 12px; font-weight: 600; display: grid; place-items: center; margin-top: 1px; }
+.plv-turn-body { flex: 1 1 auto; min-width: 0; }
+.plv-turn-head { display: flex; align-items: center; gap: 8px; }
+.plv-spk-name { font-size: 12.5px; font-weight: 600; color: var(--plv-blue); padding: 1px 4px; margin-left: -4px; border-radius: 5px; }
+.plv-spk-name:hover { background: var(--plv-blue-soft); }
+.plv-turn-time { font-size: 11.5px; color: #9aa0a8; font-variant-numeric: tabular-nums; }
+.plv-turn-text { margin-top: 5px; font-size: 14px; line-height: 1.66; color: var(--plv-ink); word-break: break-word; }
+.plv-text-btn { margin-top: 12px; display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #8b919a; padding: 4px 2px; }
+.plv-text-btn:hover { color: var(--plv-blue); }
+.plv-text-btn svg { width: 13px; height: 13px; }
+.plv-job-card { background: #f5f8ff; border: 1px solid #e3ebff; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+.plv-job-row { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: #315db8; margin-bottom: 8px; }
+.plv-job-pct { font-variant-numeric: tabular-nums; color: var(--plv-blue); font-weight: 600; }
+.plv-job-steps { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 11.5px; color: #a0a6af; }
+.plv-job-steps i { flex: 1 1 auto; height: 1px; background: #dfe6f5; }
+.plv-job-steps span.plv-done { color: #48505a; }
+.plv-job-steps span.plv-cur { color: var(--plv-blue); font-weight: 600; }
+.plv-audio-head { font-size: 19px; font-weight: 650; color: var(--plv-ink); }
+.plv-audio-slider { position: relative; height: 20px; margin-top: 16px; }
+.plv-audio-slider::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; border-radius: 999px; background: #dfe3ec; }
+.plv-audio-knob { position: absolute; left: 0; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; background: #fff; border: 3px solid var(--plv-blue); box-shadow: 0 1px 4px rgba(16,24,40,.18); }
+.plv-audio-ctrl { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.plv-audio-play { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #2f343c; display: grid; place-items: center; color: #2f343c; flex: 0 0 auto; }
+.plv-audio-play:hover { background: #f3f4f6; }
+.plv-audio-play svg { width: 13px; height: 13px; margin-left: 1px; }
+.plv-audio-vol { color: #59606b; display: grid; place-items: center; }
+.plv-audio-vol svg { width: 16px; height: 16px; }
+.plv-audio-time { font-size: 13px; color: #6b7280; font-variant-numeric: tabular-nums; }
+.plv-audio-time b { font-weight: 400; color: #9aa0a8; }
+.plv-audio-speed { font-size: 13.5px; color: #30343a; padding: 4px 6px; border-radius: 6px; }
+.plv-audio-divider { height: 1px; background: #eef0f3; margin: 16px 0 14px; }
+.plv-a-empty { display: flex; align-items: center; gap: 8px; color: #8b919a; font-size: 13.5px; min-height: 34px; flex-wrap: wrap; }
+.plv-a-info { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #9aa0a8; display: inline-grid; place-items: center; font-size: 10px; font-style: italic; font-weight: 600; flex: 0 0 auto; }
+.plv-a-empty .plv-cta { margin-left: auto; }
+.plv-a-tx { display: flex; flex-direction: column; gap: 10px; }
+.plv-a-row { display: flex; gap: 10px; font-size: 13px; line-height: 1.6; }
+.plv-a-t { flex: 0 0 auto; color: #9aa0a8; font-size: 12px; font-variant-numeric: tabular-nums; padding-top: 1px; }
+.plv-a-body { color: #30343a; min-width: 0; }
+.plv-a-body b { display: block; font-size: 12px; font-weight: 600; color: var(--plv-blue); margin-bottom: 1px; }
+.plv-a-more { align-self: flex-start; font-size: 12.5px; color: var(--plv-blue); padding: 4px 0; }
+.plv-a-status-ok { font-size: 13px; color: #8b919a; display: flex; align-items: center; gap: 6px; }
+.plv-a-status-ok svg { width: 14px; height: 14px; color: var(--plv-green); }
+
+/* ---------- modal / toast ---------- */
+.plv-modal-mask { position: absolute; inset: 0; background: rgba(16,20,28,.32); display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 50; animation: plv-fade .15s ease; }
+.plv-modal-card { width: 100%; max-width: 360px; background: #fff; border-radius: 18px; padding: 22px 20px 18px; box-shadow: 0 24px 60px -24px rgba(0,0,0,.4); animation: plv-pop .2s cubic-bezier(.22,.8,.26,1); }
+.plv-modal-card h3 { margin: 0 0 8px; font-size: 16.5px; font-weight: 650; color: var(--plv-ink); }
+.plv-modal-card p { margin: 0; font-size: 13px; line-height: 1.65; color: #6b7280; white-space: pre-wrap; }
+.plv-modal-card #modal-input { margin-top: 12px; width: 100%; height: 38px; border: 1px solid #dfe3e8; border-radius: 10px; padding: 0 12px; font-size: 14px; outline: none; background: #fff; }
+.plv-modal-card #modal-input:focus { border-color: var(--plv-blue); box-shadow: 0 0 0 3px rgba(47,107,255,.12); }
+.plv-modal-actions { margin-top: 18px; display: flex; justify-content: flex-end; gap: 8px; }
+.plv-toast { position: absolute; left: 50%; bottom: 24px; transform: translate(-50%, 10px); max-width: calc(100% - 40px); padding: 10px 16px; border-radius: 12px; background: rgba(27,30,35,.92); color: #fff; font-size: 13px; line-height: 1.4; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 60; text-align: center; }
+.plv-toast.plv-show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- animation ---------- */
+@keyframes plv-breathe { 0%,100% { transform: scale(.96); opacity: .8; } 50% { transform: scale(1.06); opacity: .35; } }
+@keyframes plv-march { from { background-position-x: 0; } to { background-position-x: -10px; } }
+@keyframes plv-blink { 0%,80%,100% { opacity: .25; } 40% { opacity: 1; } }
+@keyframes plv-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes plv-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes plv-pop { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes plv-flash { 0% { background: rgba(47,107,255,.18); } 100% { background: transparent; } }
+@keyframes plv-dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+
+@media (max-width: 780px) {
+  .plv-v-detail { padding: 12px 14px 16px; }
+  .plv-d-grid { grid-template-columns: 1fr; }
+  .plv-d-left { min-height: 0; }
+  .plv-d-title { font-size: 21px; }
+  .plv-min-ta { min-height: 190px; }
+}
+@media (max-width: 480px) {
+  .plv-black-pill { padding: 0 11px; }
+  .plv-black-pill span { display: none; }
+  .plv-v-rec { padding: 0 18px 28px; }
+  .plv-rec-title { font-size: 23px; }
+  .plv-rec-card { gap: 10px; padding: 18px 14px; }
+  .plv-rec-clock { min-width: 54px; font-size: 19px; }
+  .plv-d-actions { gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plv-app *, .plv-app *::before, .plv-app *::after { animation-duration: .001ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
-  <symbol id="i-spk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
-  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
-  <symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M6.5 7l1 12.5h9L17.5 7M10 11v5M14 11v5"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-spark" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9L12 2.5zM19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9L19 15z"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.4"/><rect x="13.5" y="5" width="4" height="14" rx="1.4"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></symbol>
-  <symbol id="i-wave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c0-3.1 2.7-5.2 6-5.2s6 2.1 6 5.2z"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.6c2.8.2 5 1.9 5 4.9h-3.2c0-1.9-.7-3.5-1.8-4.9z"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5l4.5 3.5v-12L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
 </svg>
 <div class="plv-app" id="app" data-view="home">
-<section class="plv-view plv-v-home plv-on" id="v-home">
-          <header class="plv-topbar">
-            <div class="plv-brand"><span class="plv-brand-ic"><svg><use href="#i-mic"/></svg></span><span id="brand-name">录音笔</span></div>
-            <div class="plv-grow"></div>
-            <button class="plv-pill-ghost" id="btn-model-status" title="本地模型状态"><span class="plv-sdot plv-ok" id="model-dot"></span><span id="model-text">本地模型就绪</span></button>
-          </header>
-          <div class="plv-scroll">
-            <div class="plv-hero">
-              <button class="plv-rec-orb" id="btn-record" aria-label="开始录音">
-                <span class="plv-orb-ring plv-r1"></span><span class="plv-orb-ring plv-r2"></span>
-                <span class="plv-orb-core"><svg><use href="#i-mic"/></svg></span>
-              </button>
-              <div class="plv-hero-tip" id="hero-tip">轻点开始录音</div>
-              <div class="plv-hero-fields">
-                <input class="plv-title-input" id="in-title" maxlength="120" placeholder="给这次录音起个名字（可选）" autocomplete="off">
-                <button class="plv-source-btn" id="btn-source" aria-haspopup="listbox" aria-expanded="false">
-                  <svg><use href="#i-spk"/></svg><span id="source-label">麦克风 + 系统声音</span><svg class="plv-chev"><use href="#i-chev"/></svg>
-                </button>
-                <div class="plv-source-menu" id="source-menu" role="listbox" hidden>
-                  <button data-src="both" class="plv-on"><span class="plv-sm-ic"><svg><use href="#i-spk"/></svg></span><span class="plv-sm-txt"><b>麦克风 + 系统声音</b><i>线上会议、视频、通话都录进去</i></span><svg class="plv-tick"><use href="#i-check"/></svg></button>
-                  <button data-src="system"><span class="plv-sm-ic"><svg><use href="#i-spk"/></svg></span><span class="plv-sm-txt"><b>仅系统声音</b><i>只录电脑播放的声音，不录周围环境</i></span><svg class="plv-tick"><use href="#i-check"/></svg></button>
-                  <button data-src="mic"><span class="plv-sm-ic"><svg><use href="#i-mic"/></svg></span><span class="plv-sm-txt"><b>仅麦克风</b><i>面对面交谈、口述笔记</i></span><svg class="plv-tick"><use href="#i-check"/></svg></button>
-                </div>
-              </div>
-            </div>
-            <div class="plv-banner" id="model-banner" hidden></div>
-            <div class="plv-sec-head"><span id="recent-label">最近录音</span><span class="plv-count" id="meet-count">0</span></div>
-            <ul class="plv-mlist" id="mlist"></ul>
-            <div class="plv-mempty" id="mempty" hidden><b>还没有录音</b>点上面的按钮，记下第一段声音</div>
-          </div>
-        </section>
 
-        <!-- ============ RECORDING ============ -->
-        <section class="plv-view plv-v-rec" id="v-rec">
-          <div class="plv-rec-top"><span class="plv-rec-src" id="rec-src">麦克风 + 系统声音</span></div>
-          <input class="plv-rec-live-title" id="rec-live-title" maxlength="120" placeholder="未命名录音" autocomplete="off">
-          <div class="plv-rec-clock" id="rec-clock">00:00</div>
-          <div class="plv-rec-status" id="rec-status"><span class="plv-live-dot"></span><span id="rec-status-text">正在录音</span></div>
-          <div class="plv-wave" id="rec-wave" aria-hidden="true"></div>
-          <div class="plv-rec-meter"><i></i></div>
-          <div class="plv-rec-controls">
-            <button class="plv-ctrl plv-pause" id="btn-pause" aria-label="暂停"><svg id="pause-ic"><use href="#i-pause"/></svg><span id="pause-label">暂停</span></button>
-            <button class="plv-ctrl plv-stop" id="btn-stop" aria-label="停止"><span class="plv-stop-sq"></span><span id="stop-label">结束</span></button>
-          </div>
-          <div class="plv-rec-foot" id="rec-foot">录音只保存在本机 · 停止后可转写为文字</div>
-        </section>
+  <!-- ============ HOME ============ -->
+  <section class="plv-view plv-v-home plv-on" id="v-home">
+    <header class="plv-topbar">
+      <div class="plv-brand"><span class="plv-brand-ic"><svg><use href="#i-mic"/></svg></span><span id="brand-name">录音笔</span></div>
+      <div class="plv-grow"></div>
+      <button class="plv-pill-ghost" id="btn-model-status" title="本地模型状态"><span class="plv-sdot plv-ok" id="model-dot"></span><span id="model-text">本地模型就绪</span></button>
+    </header>
+    <div class="plv-scroll">
+      <div class="plv-home-hero">
+        <button class="plv-home-rec" id="btn-record" aria-label="开始录音"><svg><use href="#i-mic"/></svg></button>
+        <div class="plv-home-hint" id="hero-tip">开始录音</div>
+        <div class="plv-home-sub" id="hero-sub">自动录制麦克风与电脑声音 · 录音保存在本机</div>
+      </div>
+      <div class="plv-banner" id="model-banner" hidden></div>
+      <div class="plv-sec-head"><span id="recent-label">最近录音</span><span class="plv-count" id="meet-count">0</span></div>
+      <ul class="plv-mlist" id="mlist"></ul>
+      <div class="plv-mempty" id="mempty" hidden><b>还没有录音</b>点上面的按钮，记下第一段声音</div>
+    </div>
+  </section>
 
-        <!-- ============ DETAIL ============ -->
-        <section class="plv-view plv-v-detail" id="v-detail">
-          <header class="plv-topbar plv-d-top">
-            <button class="plv-icon-btn" id="btn-back" aria-label="返回"><svg><use href="#i-left"/></svg></button>
-            <div class="plv-d-top-title" id="d-top-title">录音详情</div>
-            <button class="plv-icon-btn" id="btn-reveal" title="在访达中显示"><svg><use href="#i-folder"/></svg></button>
-            <button class="plv-icon-btn plv-danger" id="btn-delete" title="删除"><svg><use href="#i-trash"/></svg></button>
-          </header>
-          <div class="plv-scroll">
-            <input class="plv-d-title" id="d-title" maxlength="120" autocomplete="off">
-            <div class="plv-d-meta" id="d-meta"></div>
-            <div class="plv-player-strip">
-              <div class="plv-p-wave" id="p-wave" aria-hidden="true"></div>
-              <div class="plv-p-dur" id="p-dur">00:00</div>
-            </div>
-            <div class="plv-tabs" id="d-tabs" data-tab="transcript" role="tablist">
-              <button class="plv-tab plv-on" data-tab="transcript" role="tab"><span id="tab-transcript-label">转写</span></button>
-              <button class="plv-tab" data-tab="minutes" role="tab"><span id="tab-minutes-label">纪要</span><span class="plv-tab-dot" id="tab-min-dot" hidden></span></button>
-              <span class="plv-ind"></span>
-            </div>
-            <div class="plv-pane plv-on" id="pane-transcript">
-              <div class="plv-job-card" id="job-card" hidden>
-                <div class="plv-job-row"><span id="job-phase">区分说话人</span><span class="plv-job-pct" id="job-pct">0%</span></div>
-                <div class="plv-job-bar"><i id="job-fill"></i></div>
-                <div class="plv-job-steps" id="job-steps"><span data-step="diarize" id="step-diarize">区分说话人</span><i></i><span data-step="asr" id="step-asr">识别文字</span><i></i><span data-step="done" id="step-organize">整理稿子</span></div>
-              </div>
-              <div class="plv-t-empty" id="t-empty">
-                <div class="plv-t-empty-ic"><svg><use href="#i-wave"/></svg></div>
-                <div class="plv-t-empty-title" id="t-empty-title">这段录音还没有转写</div>
-                <div class="plv-t-empty-sub" id="t-empty-sub">全部在本机处理，只需几分钟</div>
-                <button class="plv-cta" id="btn-transcribe"><svg><use href="#i-spark"/></svg><span id="transcribe-label">开始转写</span></button>
-              </div>
-              <div class="plv-t-list" id="t-list"></div>
-              <button class="plv-text-btn" id="btn-retranscribe" hidden><svg><use href="#i-refresh"/></svg><span id="retranscribe-label">重新转写</span></button>
-            </div>
-            <div class="plv-pane" id="pane-minutes">
-              <textarea class="plv-min-ta" id="d-minutes" placeholder="写完或发给智能体后，纪要会出现在这里…"></textarea>
-              <div class="plv-min-bar">
-                <span class="plv-min-state" id="min-state"></span>
-                <div class="plv-min-actions">
-                  <button class="plv-ghost" id="btn-save-min" disabled>保存</button>
-                  <button class="plv-cta" id="btn-agent"><svg><use href="#i-spark"/></svg><span id="agent-label">发给智能体生成纪要</span></button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+  <!-- ============ RECORDING ============ -->
+  <section class="plv-view plv-v-rec" id="v-rec">
+    <header class="plv-rec-topbar"><span id="rec-brand">录音笔</span></header>
+    <div class="plv-rec-head">
+      <h1 class="plv-rec-title" id="rec-title-text">录音文件</h1>
+      <div class="plv-rec-date" id="rec-date"></div>
+    </div>
+    <div class="plv-rec-card">
+      <div class="plv-rec-dots" id="rec-dots" aria-hidden="true"></div>
+      <div class="plv-rec-clock" id="rec-clock">00:00</div>
+      <button class="plv-round-btn plv-pause" id="btn-pause" aria-label="暂停"><svg id="pause-ic"><use href="#i-pause"/></svg></button>
+      <button class="plv-round-btn plv-stop" id="btn-stop" aria-label="停止"><span class="plv-stop-sq"></span></button>
+    </div>
+    <div class="plv-rec-tabs" id="rec-tabs" data-tab="transcript" role="tablist">
+      <button class="plv-ptab" data-tab="minutes" role="tab" id="rec-tab-minutes"><span id="rec-tab-minutes-label">纪要</span></button>
+      <button class="plv-ptab plv-on" data-tab="transcript" role="tab" id="rec-tab-transcript"><span id="rec-tab-transcript-label">逐字稿</span></button>
+    </div>
+    <div class="plv-rec-pane plv-on" id="rec-pane-transcript">
+      <div class="plv-rec-note"><svg><use href="#i-spark"/></svg><span id="rec-note-text">录音结束后自动转写，保存在本机</span></div>
+      <div class="plv-rec-live">
+        <div class="plv-live-time" id="rec-live-time">00:00</div>
+        <div class="plv-typing" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="plv-live-hint" id="rec-live-hint">正在录音…结束后自动转写为逐字稿</div>
+      </div>
+    </div>
+    <div class="plv-rec-pane" id="rec-pane-minutes">
+      <div class="plv-blue-empty"><svg><use href="#i-spark"/></svg><span id="rec-min-empty">录音结束后可生成纪要</span></div>
+    </div>
+  </section>
 
-        <!-- modal -->
-        <div class="plv-modal-mask" id="modal" hidden>
-          <div class="plv-modal-card" role="dialog" aria-modal="true">
-            <h3 id="modal-title"></h3>
-            <p id="modal-text"></p>
-            <input id="modal-input" hidden autocomplete="off">
-            <div class="plv-modal-actions">
-              <button class="plv-ghost" id="modal-cancel"></button>
-              <button class="plv-cta" id="modal-ok"></button>
-            </div>
-          </div>
+  <!-- ============ DETAIL ============ -->
+  <section class="plv-view plv-v-detail" id="v-detail">
+    <header class="plv-d-head">
+      <button class="plv-circle-btn" id="btn-back" aria-label="返回"><svg><use href="#i-left"/></svg></button>
+      <div class="plv-d-headmain">
+        <input class="plv-d-title" id="d-title" maxlength="120" autocomplete="off" placeholder="录音文件">
+        <div class="plv-d-meta">
+          <span class="plv-d-date"><svg><use href="#i-cal"/></svg><span id="d-date-text"></span></span>
+          <span class="plv-d-spk-pill"><svg><use href="#i-users"/></svg><span id="d-spk-count">共1人</span></span>
         </div>
-        <div class="plv-toast" id="toast"></div>
+      </div>
+      <div class="plv-d-actions">
+        <button class="plv-black-pill" id="btn-reveal" title="在访达中显示"><svg><use href="#i-folder"/></svg><span id="reveal-label">在访达中显示</span></button>
+        <button class="plv-circle-btn plv-danger" id="btn-delete" title="删除"><svg><use href="#i-trash"/></svg></button>
+      </div>
+    </header>
+    <div class="plv-d-body">
+      <div class="plv-d-grid">
+        <section class="plv-card plv-d-left">
+          <div class="plv-d-tabs" id="d-tabs" data-tab="minutes" role="tablist">
+            <button class="plv-ptab plv-on" data-tab="minutes" role="tab"><span id="tab-minutes-label">纪要</span><span class="plv-tab-dot" id="tab-min-dot" hidden></span></button>
+            <button class="plv-ptab" data-tab="timeline" role="tab"><span id="tab-timeline-label">时间轴</span></button>
+          </div>
+          <div class="plv-pane plv-on" id="pane-minutes">
+            <div class="plv-min-box plv-empty" id="min-box">
+              <svg class="plv-min-spark"><use href="#i-spark"/></svg>
+              <textarea class="plv-min-ta" id="d-minutes" placeholder="内容不足，暂未生成总结"></textarea>
+            </div>
+            <div class="plv-min-bar">
+              <span class="plv-min-state" id="min-state"></span>
+              <div class="plv-min-actions">
+                <button class="plv-ghost" id="btn-save-min" disabled><span id="save-label">保存</span></button>
+                <button class="plv-cta" id="btn-agent"><svg><use href="#i-spark"/></svg><span id="agent-label">发给智能体生成纪要</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="plv-pane" id="pane-timeline">
+            <div class="plv-t-empty" id="tl-empty">
+              <div class="plv-t-empty-title" id="tl-empty-title">还没有逐字稿</div>
+              <div class="plv-t-empty-sub" id="tl-empty-sub">在右侧点「开始转写」，转写完成后会按时间显示在这里</div>
+            </div>
+            <div class="plv-t-list" id="t-list"></div>
+            <button class="plv-text-btn" id="btn-retranscribe" hidden><svg><use href="#i-refresh"/></svg><span id="retranscribe-label">重新转写</span></button>
+          </div>
+        </section>
+        <section class="plv-card plv-d-right">
+          <div class="plv-audio-head" id="audio-title">音频</div>
+          <div class="plv-audio-slider" aria-hidden="true"><span class="plv-audio-knob"></span></div>
+          <div class="plv-audio-ctrl">
+            <button class="plv-audio-play" id="btn-audio-play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+            <span class="plv-audio-vol" aria-hidden="true"><svg><use href="#i-vol"/></svg></span>
+            <span class="plv-audio-time"><span id="p-cur">00:00</span> / <span id="p-dur">00:00</span></span>
+            <span class="plv-grow"></span>
+            <span class="plv-audio-speed" id="audio-speed">倍速</span>
+          </div>
+          <div class="plv-audio-divider"></div>
+          <div class="plv-job-card" id="job-card" hidden>
+            <div class="plv-job-row"><span id="job-phase">区分说话人</span><span class="plv-job-pct" id="job-pct">0%</span></div>
+            <div class="plv-job-bar"><i id="job-fill"></i></div>
+            <div class="plv-job-steps" id="job-steps"><span data-step="diarize" id="step-diarize">区分说话人</span><i></i><span data-step="asr" id="step-asr">识别文字</span><i></i><span data-step="done" id="step-organize">整理稿子</span></div>
+          </div>
+          <div class="plv-a-empty" id="a-empty">
+            <span class="plv-a-info">i</span><span id="a-empty-text">暂未检测到文字内容</span>
+            <button class="plv-cta plv-sm" id="btn-transcribe"><svg><use href="#i-spark"/></svg><span id="transcribe-label">开始转写</span></button>
+          </div>
+          <div class="plv-a-tx" id="a-tx"></div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <div class="plv-modal-mask" id="modal" hidden>
+    <div class="plv-modal-card" role="dialog" aria-modal="true">
+      <h3 id="modal-title"></h3>
+      <p id="modal-text"></p>
+      <input id="modal-input" hidden autocomplete="off">
+      <div class="plv-modal-actions">
+        <button class="plv-ghost" id="modal-cancel"></button>
+        <button class="plv-cta" id="modal-ok"></button>
+      </div>
+    </div>
+  </div>
+  <div class="plv-toast" id="toast"></div>
 </div>
 <script>
 (function () {
@@ -473,9 +525,9 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     list: [],
     current: null,
     bound: false,
-    source: 'both',
     starting: false,
-    tab: 'transcript',
+    tab: 'minutes',
+    recTab: 'transcript',
     minutesDirty: false,
     minutesDraft: '',
     minutesSaving: false,
@@ -486,20 +538,10 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     lastMinutesMtime: null,
     renderKey: '',
     recMeetingId: null,
+    recTitle: '',
+    recStartedAt: 0,
   };
 
-  function srcLabel(src) {
-    if (src === 'both') return t('麦克风 + 系统声音', 'Mic + system audio');
-    if (src === 'system') return t('仅系统声音', 'System audio only');
-    if (src === 'mic') return t('仅麦克风', 'Microphone only');
-    return t('系统声音', 'System audio');
-  }
-  function srcShort(src) {
-    if (src === 'both') return t('双轨', 'Both');
-    if (src === 'mic') return t('麦克风', 'Mic');
-    return t('系统', 'System');
-  }
-  function srcText(src) { return srcLabel(src); }
   function fmtClock(sec) {
     var s = Math.max(0, Math.floor(Number(sec) || 0));
     var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
@@ -518,23 +560,10 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     }
     return t(s + ' 秒', s + 's');
   }
-  function fmtDate(ms) {
-    var d = new Date(ms);
+  function fmtDateTime(ms) {
+    var d = new Date(Number(ms) || Date.now());
     function pad(n) { return (n < 10 ? '0' : '') + n; }
-    var hm = pad(d.getHours()) + ':' + pad(d.getMinutes());
-    var today = new Date();
-    var sameDay = d.toDateString() === today.toDateString();
-    var y = new Date(today); y.setDate(today.getDate() - 1);
-    var yest = d.toDateString() === y.toDateString();
-    if (isZh()) {
-      if (sameDay) return '今天 ' + hm;
-      if (yest) return '昨天 ' + hm;
-      return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + hm;
-    }
-    if (sameDay) return 'Today ' + hm;
-    if (yest) return 'Yesterday ' + hm;
-    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return months[d.getMonth()] + ' ' + d.getDate() + ' ' + hm;
+    return d.getFullYear() + '/' + pad(d.getMonth() + 1) + '/' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
   }
   function speakerName(meta, spk) {
     var named = meta && meta.speakers && meta.speakers[spk];
@@ -552,6 +581,15 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     var n = m ? parseInt(m[1], 10) : 1;
     return AV_COLORS[(Math.max(1, n) - 1) % AV_COLORS.length];
   }
+  function speakerCount(rows) {
+    var seen = {};
+    var n = 0;
+    (rows || []).forEach(function (r) {
+      var k = r.speaker || 'S1';
+      if (!seen[k]) { seen[k] = 1; n++; }
+    });
+    return Math.max(1, n);
+  }
   function isSessionBound() {
     try {
       return !!(window.space && space.session && typeof space.session.bound === 'function' && space.session.bound());
@@ -561,65 +599,38 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
   // ---------- static language ----------
   function applyStaticLang() {
     $('brand-name').textContent = t('录音笔', 'Palaver');
-    $('hero-tip').textContent = t('轻点开始录音', 'Tap to start recording');
-    $('in-title').placeholder = t('给这次录音起个名字（可选）', 'Name this recording (optional)');
-    $('btn-model-status').title = t('本地模型状态', 'Local model status');
+    $('rec-brand').textContent = t('录音笔', 'Palaver');
+    $('hero-tip').textContent = t('开始录音', 'Start recording');
+    $('hero-sub').textContent = t('自动录制麦克风与电脑声音 · 录音保存在本机', 'Records mic and computer audio automatically · saved on this device');
     $('recent-label').textContent = t('最近录音', 'Recent recordings');
-    $('rec-live-title').placeholder = t('未命名录音', 'Untitled recording');
-    $('rec-foot').textContent = t('录音只保存在本机 · 停止后可转写为文字', 'Saved on this computer only · Transcribe after stopping');
-    $('stop-label').textContent = t('结束', 'Stop');
+    $('rec-tab-minutes-label').textContent = t('纪要', 'Minutes');
+    $('rec-tab-transcript-label').textContent = t('逐字稿', 'Transcript');
+    $('rec-note-text').textContent = t('录音结束后自动转写，保存在本机', 'Transcribed automatically after you stop; saved on this device');
+    $('rec-live-hint').textContent = t('正在录音…结束后自动转写为逐字稿', 'Recording… transcript is generated after you stop');
+    $('rec-min-empty').textContent = t('录音结束后可生成纪要', 'Minutes can be generated after you stop');
+    $('reveal-label').textContent = t('在访达中显示', 'Reveal in Finder');
+    $('tab-minutes-label').textContent = t('纪要', 'Minutes');
+    $('tab-timeline-label').textContent = t('时间轴', 'Timeline');
+    $('save-label').textContent = t('保存', 'Save');
+    $('agent-label').textContent = t('发给智能体生成纪要', 'Send to agent for minutes');
+    $('tl-empty-title').textContent = t('还没有逐字稿', 'No transcript yet');
+    $('tl-empty-sub').textContent = t('在右侧点「开始转写」，转写完成后会按时间显示在这里', 'Click “Transcribe” on the right; segments appear here in order');
+    $('retranscribe-label').textContent = t('重新转写', 'Transcribe again');
+    $('audio-title').textContent = t('音频', 'Audio');
+    $('audio-speed').textContent = t('倍速', 'Speed');
+    $('a-empty-text').textContent = t('暂未检测到文字内容', 'No text detected yet');
+    $('transcribe-label').textContent = t('开始转写', 'Transcribe');
+    $('step-diarize').textContent = t('区分说话人', 'Diarize');
+    $('step-asr').textContent = t('识别文字', 'Transcribe');
+    $('step-organize').textContent = t('整理稿子', 'Assemble');
     $('btn-pause').setAttribute('aria-label', t('暂停', 'Pause'));
     $('btn-stop').setAttribute('aria-label', t('停止', 'Stop'));
     $('btn-record').setAttribute('aria-label', t('开始录音', 'Start recording'));
     $('btn-back').setAttribute('aria-label', t('返回', 'Back'));
-    $('btn-reveal').title = t('在访达中显示', 'Reveal in Finder');
     $('btn-delete').title = t('删除', 'Delete');
-    $('d-top-title').textContent = t('录音详情', 'Recording details');
-    $('tab-transcript-label').textContent = t('转写', 'Transcript');
-    $('tab-minutes-label').textContent = t('纪要', 'Minutes');
-    $('step-diarize').textContent = t('区分说话人', 'Diarize');
-    $('step-asr').textContent = t('识别文字', 'Transcribe');
-    $('step-organize').textContent = t('整理稿子', 'Assemble');
-    $('retranscribe-label').textContent = t('重新转写', 'Transcribe again');
-    $('agent-label').textContent = t('发给智能体生成纪要', 'Send to agent for minutes');
-    $('d-minutes').placeholder = t('写完或发给智能体后，纪要会出现在这里…', 'Minutes appear here after you write them or send them to the agent…');
-    $('source-label').textContent = srcLabel(S.source);
-    var menu = $('source-menu');
-    var items = [
-      ['both', '麦克风 + 系统声音', 'Mic + system audio', '线上会议、视频、通话都录进去', 'Meetings, videos and calls'],
-      ['system', '仅系统声音', 'System audio only', '只录电脑播放的声音，不录周围环境', 'Only what this computer plays'],
-      ['mic', '仅麦克风', 'Microphone only', '面对面交谈、口述笔记', 'In-person talks and voice notes'],
-    ];
-    items.forEach(function (it) {
-      var b = menu.querySelector('button[data-src="' + it[0] + '"]');
-      if (!b) return;
-      b.querySelector('b').textContent = t(it[1], it[2]);
-      b.querySelector('i').textContent = t(it[3], it[4]);
-    });
+    $('btn-reveal').title = t('在访达中显示', 'Reveal in Finder');
+    $('btn-audio-play').setAttribute('aria-label', t('播放', 'Play'));
     $('mempty').innerHTML = '<b>' + esc(t('还没有录音', 'No recordings yet')) + '</b>' + esc(t('点上面的按钮，记下第一段声音', 'Tap the button above to capture your first one'));
-  }
-
-  // ---------- waveforms ----------
-  function buildWave(el, n, kind) {
-    el.innerHTML = '';
-    for (var i = 0; i < n; i++) {
-      var bar = document.createElement('i');
-      if (kind === 'rec') {
-        var x = (i - (n - 1) / 2) / ((n - 1) / 2);
-        bar.style.setProperty('--plv-k', (0.55 + 0.55 * Math.cos(x * Math.PI / 2)).toFixed(2));
-      }
-      el.appendChild(bar);
-    }
-  }
-  buildWave($('rec-wave'), 34, 'rec');
-  buildWave($('p-wave'), 46, 'static');
-
-  function renderPlayerWave(seed, hasTranscript) {
-    var bars = $('p-wave').children;
-    for (var i = 0; i < bars.length; i++) {
-      var a = Math.abs(Math.sin((i + seed) * 0.55) * Math.cos((i + seed) * 0.21));
-      bars[i].style.height = Math.max(3, Math.round((hasTranscript ? 7 : 4) + a * (hasTranscript ? 17 : 10))) + 'px';
-    }
   }
 
   // ---------- views ----------
@@ -640,32 +651,55 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     if (rec && rec.active && S.view === 'rec') {
       var target = rec.paused ? 0.04 : (rec.level != null ? rec.level : 0.08);
       smoothLevel += (target - smoothLevel) * 0.32;
-      $('rec-wave').style.setProperty('--plv-lvl', smoothLevel.toFixed(3));
+      $('rec-dots').style.setProperty('--plv-lvl', smoothLevel.toFixed(3));
     }
     requestAnimationFrame(waveLoop);
   }
   function startWaveLoop() { if (!rafOn) { rafOn = true; requestAnimationFrame(waveLoop); } }
 
+  function applyRecMeta(rec) {
+    if (!rec) return;
+    if (rec.meetingId && S.recMeetingId !== rec.meetingId) {
+      S.recMeetingId = rec.meetingId;
+      S.recTitle = '';
+      S.recStartedAt = rec.startedAt || 0;
+    }
+    if (rec.startedAt) S.recStartedAt = rec.startedAt;
+    if (!S.recTitle) {
+      for (var i = 0; i < S.list.length; i++) if (S.list[i].id === rec.meetingId) S.recTitle = S.list[i].title;
+      if (!S.recTitle && S.current && S.current.meta.id === rec.meetingId) S.recTitle = S.current.meta.title;
+    }
+    if (S.recTitle) $('rec-title-text').textContent = S.recTitle;
+    if (S.recStartedAt) $('rec-date').textContent = fmtDateTime(S.recStartedAt);
+  }
+
   function updateRecordingUI() {
     var rec = S.status && S.status.recording;
     if (!rec || !rec.active) return;
+    applyRecMeta(rec);
     var paused = !!rec.paused;
     var elapsed = rec.elapsedSec + (paused ? 0 : (Date.now() - S.statusFetchedAt) / 1000);
-    $('rec-clock').textContent = fmtClock(elapsed);
+    var clock = fmtClock(elapsed);
+    $('rec-clock').textContent = clock;
+    $('rec-live-time').textContent = clock;
     $('v-rec').classList.toggle('plv-paused', paused);
-    $('rec-status').classList.toggle('plv-paused', paused);
-    $('rec-status-text').textContent = paused ? t('已暂停', 'Paused') : t('正在录音', 'Recording');
     $('pause-ic').innerHTML = '<use href="#i-' + (paused ? 'play' : 'pause') + '"/>';
-    $('pause-label').textContent = paused ? t('继续', 'Resume') : t('暂停', 'Pause');
-    $('rec-src').textContent = srcLabel(rec.source || 'both');
-    if (S.recMeetingId !== rec.meetingId) {
-      S.recMeetingId = rec.meetingId;
-      var title = '';
-      for (var i = 0; i < S.list.length; i++) if (S.list[i].id === rec.meetingId) title = S.list[i].title;
-      if (!title && S.current && S.current.meta.id === rec.meetingId) title = S.current.meta.title;
-      $('rec-live-title').value = title || t('未命名录音', 'Untitled recording');
-    }
+    $('btn-pause').setAttribute('aria-label', paused ? t('继续', 'Resume') : t('暂停', 'Pause'));
+    $('rec-live-hint').textContent = paused ? t('已暂停，点击左侧按钮继续录音', 'Paused — tap the button on the left to resume') : t('正在录音…结束后自动转写为逐字稿', 'Recording… transcript is generated after you stop');
   }
+
+  function setRecTab(tab) {
+    S.recTab = tab;
+    $('rec-tabs').dataset.tab = tab;
+    Array.prototype.forEach.call($('rec-tabs').querySelectorAll('.plv-ptab'), function (b) {
+      b.classList.toggle('plv-on', b.dataset.tab === tab);
+    });
+    $('rec-pane-transcript').classList.toggle('plv-on', tab === 'transcript');
+    $('rec-pane-minutes').classList.toggle('plv-on', tab === 'minutes');
+  }
+  Array.prototype.forEach.call($('rec-tabs').querySelectorAll('.plv-ptab'), function (b) {
+    b.addEventListener('click', function () { setRecTab(b.dataset.tab); });
+  });
 
   // ---------- header / banner ----------
   function renderHeaderStatus() {
@@ -733,12 +767,10 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     $('meet-count').textContent = String(list.length);
     $('mempty').hidden = list.length > 0;
     ul.innerHTML = list.map(function (m, i) {
-      var parts = [fmtDate(m.createdAt)];
+      var parts = [fmtDateTime(m.createdAt)];
       if (m.durationSec > 0) parts.push(fmtDur(m.durationSec));
-      if (m.source) parts.push(srcShort(m.source));
       var sub = parts.map(function (p) { return '<span>' + esc(p) + '</span>'; }).join('<span class="plv-dot"></span>');
-      return '<li class="plv-mitem" data-id="' + esc(m.id) + '" data-tone="' + (m.hasTranscript ? 'blue' : 'gray') + '" style="animation-delay:' + Math.min(i * 40, 240) + 'ms">' +
-        '<span class="plv-mic-ic">' + ic(m.hasTranscript ? 'wave' : 'mic') + '</span>' +
+      return '<li class="plv-mitem" data-id="' + esc(m.id) + '" style="animation-delay:' + Math.min(i * 36, 216) + 'ms">' +
         '<div class="plv-mitem-main"><div class="plv-mitem-title">' + esc(m.title) + '</div>' +
         '<div class="plv-mitem-sub">' + sub + '</div></div>' + statusChip(m) + '</li>';
     }).join('');
@@ -775,13 +807,11 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     S.status = st;
     S.statusFetchedAt = Date.now();
 
-    // recording ended?
     if (prev && prev.recording && prev.recording.active && st.recording && !st.recording.active) {
       refreshList();
-      if (S.view === 'rec') { S.recMeetingId = null; setView('home'); }
+      if (S.view === 'rec') { S.recMeetingId = null; S.recTitle = ''; S.recStartedAt = 0; setView('home'); }
       if (S.current && S.current.meta.id === prev.recording.meetingId) reloadCurrent(true);
     }
-    // job transitions
     if (st.job && st.job.state !== 'running' && S.jobHandledId !== st.job.id) {
       S.jobHandledId = st.job.id;
       onJobFinished(st.job);
@@ -825,34 +855,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     }
   }
 
-  // ---------- source menu ----------
-  function closeSourceMenu() {
-    var menu = $('source-menu');
-    if (menu.hidden) return;
-    menu.hidden = true; menu.classList.remove('plv-enter');
-    $('btn-source').classList.remove('plv-open');
-    $('btn-source').setAttribute('aria-expanded', 'false');
-  }
-  $('btn-source').addEventListener('click', function (e) {
-    e.stopPropagation();
-    var menu = $('source-menu');
-    if (menu.hidden) {
-      menu.hidden = false; menu.classList.add('plv-enter');
-      $('btn-source').classList.add('plv-open');
-      $('btn-source').setAttribute('aria-expanded', 'true');
-    } else closeSourceMenu();
-  });
-  $('source-menu').addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-src]');
-    if (!b) return;
-    e.stopPropagation();
-    S.source = b.dataset.src;
-    $('source-label').textContent = srcLabel(S.source);
-    Array.prototype.forEach.call($('source-menu').querySelectorAll('button'), function (x) { x.classList.toggle('plv-on', x === b); });
-    closeSourceMenu();
-  });
-  document.addEventListener('click', closeSourceMenu);
-
   // ---------- actions ----------
   function handleActionError(e) {
     var code = e && e.code;
@@ -872,20 +874,20 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
   }
 
   async function doStartRecording() {
-    closeSourceMenu();
     var rec = S.status && S.status.recording;
     if (rec && rec.active) { setView('rec'); updateRecordingUI(); return; }
     if (S.starting) return;
     S.starting = true;
     try {
-      var title = $('in-title').value.trim();
-      var res = await svc('start_recording', { title: title, source: S.source });
-      $('in-title').value = '';
+      var res = await svc('start_recording', {});
       S.recMeetingId = res.meetingId;
-      $('rec-live-title').value = res.title && res.title !== t('未命名录音', 'Untitled recording') && res.title !== '未命名录音' ? res.title : t('未命名录音', 'Untitled recording');
-      $('rec-src').textContent = srcLabel(S.source);
+      S.recTitle = res.title || '';
+      S.recStartedAt = res.startedAt || Date.now();
+      $('rec-title-text').textContent = S.recTitle || t('录音文件', 'Recording');
+      $('rec-date').textContent = fmtDateTime(S.recStartedAt);
       smoothLevel = 0.12;
-      $('rec-wave').style.setProperty('--plv-lvl', '0.12');
+      $('rec-dots').style.setProperty('--plv-lvl', '0.12');
+      setRecTab('transcript');
       setView('rec');
       startWaveLoop();
       await refreshStatus();
@@ -903,6 +905,8 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
       await refreshStatus();
       await refreshList();
       S.recMeetingId = null;
+      S.recTitle = '';
+      S.recStartedAt = 0;
       if (res && res.meetingId) await openMeeting(res.meetingId);
       else setView('home');
       if (res && res.durationSec > 0 && res.durationSec < 1) toast(t('录音太短，已保存但可能没有内容', 'Very short recording — saved, but it may have no content'));
@@ -912,7 +916,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
   }
 
   $('btn-record').addEventListener('click', doStartRecording);
-  $('in-title').addEventListener('keydown', function (e) { if (e.key === 'Enter') doStartRecording(); });
   $('btn-stop').addEventListener('click', doStopRecording);
   $('btn-pause').addEventListener('click', async function () {
     var rec = S.status && S.status.recording;
@@ -922,23 +925,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
       await refreshStatus();
       updateRecordingUI();
     } catch (e) { toast((e && e.message) || t('操作失败', 'Operation failed')); }
-  });
-  $('rec-live-title').addEventListener('change', async function () {
-    var rec = S.status && S.status.recording;
-    if (!rec || !rec.active) return;
-    var v = $('rec-live-title').value.trim();
-    if (!v) {
-      var item = null;
-      for (var i = 0; i < S.list.length; i++) if (S.list[i].id === rec.meetingId) item = S.list[i];
-      $('rec-live-title').value = item ? item.title : '';
-      return;
-    }
-    try {
-      var r = await svc('update_meeting', { id: rec.meetingId, title: v });
-      for (var j = 0; j < S.list.length; j++) if (S.list[j].id === rec.meetingId) S.list[j].title = r.meta.title;
-      if (S.current && S.current.meta.id === rec.meetingId) { S.current.meta = r.meta; }
-      renderList();
-    } catch (e) { toast((e && e.message) || t('保存失败', 'Save failed')); }
   });
 
   // ---------- models ----------
@@ -979,7 +965,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
       var sameMeeting = S.current && S.current.meta.id === id;
       S.current = m;
       if (!sameMeeting) {
-        S.tab = 'transcript';
+        S.tab = 'minutes';
         $('min-state').textContent = '';
         $('min-state').classList.remove('plv-waiting-dots');
       }
@@ -1015,22 +1001,18 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     if (!m) return;
     var meta = m.meta;
     if (document.activeElement !== $('d-title')) $('d-title').value = meta.title || '';
-    var metaParts = [fmtDate(meta.createdAt)];
-    if (meta.durationSec > 0) metaParts.push(fmtDur(meta.durationSec));
-    if (meta.source) metaParts.push(srcLabel(meta.source));
-    $('d-meta').innerHTML = metaParts.map(function (p) { return '<span>' + esc(p) + '</span>'; }).join('<span class="plv-dot"></span>');
+    $('d-date-text').textContent = fmtDateTime(meta.createdAt);
+    var rows = m.transcript || [];
+    var hasRows = rows.length > 0;
+    $('d-spk-count').textContent = t('共 ' + speakerCount(rows) + ' 人', speakerCount(rows) + ' speaker' + (speakerCount(rows) > 1 ? 's' : ''));
+    $('p-cur').textContent = '00:00';
     $('p-dur').textContent = fmtClock(meta.durationSec || 0);
-    var seed = (String(meta.id) || '3').split('').reduce(function (a, c) { return a + c.charCodeAt(0); }, 0) % 97;
-    renderPlayerWave(seed % 47, (m.transcript && m.transcript.length > 0) || false);
 
     var rec = S.status && S.status.recording;
     var isRecThis = !!(rec && rec.active && rec.meetingId === meta.id);
     var job = S.status && S.status.job;
     var jobHere = !!(job && job.kind === 'transcribe' && job.state === 'running' && job.meetingId === meta.id);
-    var rows = m.transcript || [];
-    var hasRows = rows.length > 0;
 
-    // job card
     var jc = $('job-card');
     jc.hidden = !jobHere;
     if (jobHere) {
@@ -1048,33 +1030,32 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
       });
     }
 
-    // empty state
-    var empty = $('t-empty');
-    var showEmpty = !hasRows && !jobHere;
-    empty.hidden = !showEmpty;
+    $('a-empty').hidden = hasRows || jobHere;
+    $('a-tx').hidden = !hasRows || jobHere;
     $('btn-transcribe').hidden = false;
     $('btn-transcribe').disabled = false;
-    if (showEmpty) {
+    if (!hasRows && !jobHere) {
       if (isRecThis) {
-        $('t-empty-title').textContent = t('正在录音', 'Recording in progress');
-        $('t-empty-sub').textContent = t('停止后即可转写为文字', 'Stop recording to transcribe');
+        $('a-empty-text').textContent = t('正在录音', 'Recording in progress');
         $('btn-transcribe').hidden = true;
       } else if (meta.status === 'failed' && meta.error) {
-        $('t-empty-title').textContent = t('转写失败', 'Transcription failed');
-        $('t-empty-sub').textContent = meta.error;
+        $('a-empty-text').textContent = t('转写失败：', 'Transcription failed: ') + meta.error;
         $('transcribe-label').textContent = t('重新转写', 'Transcribe again');
       } else {
-        $('t-empty-title').textContent = t('这段录音还没有转写', 'This recording is not transcribed yet');
-        $('t-empty-sub').textContent = t('全部在本机处理，只需几分钟', 'Runs entirely on this computer — a few minutes');
+        $('a-empty-text').textContent = t('暂未检测到文字内容', 'No text detected yet');
         $('transcribe-label').textContent = t('开始转写', 'Transcribe');
       }
     }
+    $('tl-empty').hidden = hasRows || jobHere;
     $('btn-retranscribe').hidden = !hasRows || jobHere;
     renderTranscript();
 
-    // minutes pane
     var ta = $('d-minutes');
     if (!S.minutesDirty && document.activeElement !== ta) ta.value = S.minutesDraft;
+    ta.placeholder = hasRows
+      ? t('还没有纪要，可以直接在这里写，或点下方发给智能体生成', 'No minutes yet — write here or send to the agent below')
+      : t('内容不足，暂未生成总结', 'Not enough content to summarize yet');
+    $('min-box').classList.toggle('plv-empty', !ta.value.trim());
     $('btn-save-min').disabled = !S.minutesDirty;
     $('btn-agent').hidden = !S.bound;
     $('tab-min-dot').hidden = !((m.minutes || '').trim());
@@ -1092,15 +1073,25 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     var m = S.current;
     if (!m) return;
     var rows = m.transcript || [];
-    var box = $('t-list');
-    box.innerHTML = rows.map(function (r, i) {
-      return '<div class="plv-turn" style="animation-delay:' + Math.min(i * 45, 300) + 'ms">' +
+    $('t-list').innerHTML = rows.map(function (r, i) {
+      return '<div class="plv-turn" style="animation-delay:' + Math.min(i * 40, 260) + 'ms">' +
         '<span class="plv-spk-av" style="background:' + speakerColor(r.speaker) + '">' + esc(spkLabel(r.speaker)) + '</span>' +
         '<div class="plv-turn-body"><div class="plv-turn-head">' +
         '<button class="plv-spk-name" data-spk="' + esc(r.speaker) + '" title="' + esc(t('点击改名', 'Click to rename')) + '">' + esc(speakerName(m.meta, r.speaker)) + '</button>' +
         '<span class="plv-turn-time">' + esc(fmtClock(r.start)) + '</span></div>' +
         '<div class="plv-turn-text">' + esc(r.text) + '</div></div></div>';
     }).join('');
+
+    var preview = rows.slice(0, 4).map(function (r) {
+      return '<div class="plv-a-row"><span class="plv-a-t">' + esc(fmtClock(r.start)) + '</span>' +
+        '<div class="plv-a-body"><b>' + esc(speakerName(m.meta, r.speaker)) + '</b>' + esc(r.text) + '</div></div>';
+    }).join('');
+    if (rows.length > 4) {
+      preview += '<button class="plv-a-more" id="btn-a-more">' + esc(t('查看完整时间轴（共 ' + rows.length + ' 段）', 'View full timeline (' + rows.length + ' segments)')) + '</button>';
+    }
+    $('a-tx').innerHTML = preview;
+    var more = $('btn-a-more');
+    if (more) more.addEventListener('click', function () { setTab('timeline'); });
   }
   $('t-list').addEventListener('click', function (e) {
     var b = e.target.closest('.plv-spk-name');
@@ -1110,11 +1101,11 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
   function setTab(tab, silent) {
     S.tab = tab;
     $('d-tabs').dataset.tab = tab;
-    Array.prototype.forEach.call($('d-tabs').querySelectorAll('.plv-tab'), function (b) { b.classList.toggle('plv-on', b.dataset.tab === tab); });
-    $('pane-transcript').classList.toggle('plv-on', tab === 'transcript');
+    Array.prototype.forEach.call($('d-tabs').querySelectorAll('.plv-ptab'), function (b) { b.classList.toggle('plv-on', b.dataset.tab === tab); });
     $('pane-minutes').classList.toggle('plv-on', tab === 'minutes');
+    $('pane-timeline').classList.toggle('plv-on', tab === 'timeline');
   }
-  Array.prototype.forEach.call($('d-tabs').querySelectorAll('.plv-tab'), function (b) {
+  Array.prototype.forEach.call($('d-tabs').querySelectorAll('.plv-ptab'), function (b) {
     b.addEventListener('click', function () { setTab(b.dataset.tab); });
   });
 
@@ -1163,6 +1154,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
       $('min-state').textContent = t('已保存', 'Saved');
       $('btn-save-min').disabled = true;
       $('tab-min-dot').hidden = !md.trim();
+      $('min-box').classList.toggle('plv-empty', !md.trim());
       if (showToast) toast(t('纪要已保存', 'Minutes saved'));
     } catch (e) { toast((e && e.message) || t('保存失败', 'Save failed')); }
     S.minutesSaving = false;
@@ -1172,6 +1164,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     S.minutesDirty = true;
     S.minutesDraft = $('d-minutes').value;
     $('btn-save-min').disabled = false;
+    $('min-box').classList.toggle('plv-empty', !S.minutesDraft.trim());
     $('min-state').classList.remove('plv-waiting-dots');
     $('min-state').textContent = t('未保存', 'Unsaved');
   });
@@ -1246,6 +1239,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
           S.minutesDirty = false;
           S.minutesDraft = m.minutes || '';
           $('d-minutes').value = S.minutesDraft;
+          $('min-box').classList.toggle('plv-empty', !S.minutesDraft.trim());
           S.waitingMinutesAt = 0;
           $('min-state').classList.remove('plv-waiting-dots');
           $('min-state').textContent = t('纪要已更新', 'Minutes updated');
@@ -1297,6 +1291,9 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
       toast(t('已在访达中打开', 'Revealed in Finder'));
     }).catch(function (e) { toast((e && e.message) || ''); });
   });
+  $('btn-audio-play').addEventListener('click', function () {
+    if (S.current) toast(t('试听暂未接入，可在访达中打开音频文件', 'In-panel playback is not wired yet — open the audio file in Finder'));
+  });
   $('d-title').addEventListener('change', async function () {
     if (!S.current) return;
     var v = $('d-title').value.trim();
@@ -1334,7 +1331,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     } catch (e) { /* optional */ }
   }
 
-  // ---------- ticking ----------
   function oneTick() {
     if (S.view === 'rec') {
       var rec = S.status && S.status.recording;
@@ -1357,12 +1353,16 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     var rec = S.status && S.status.recording;
     if (rec && rec.active) {
       S.recMeetingId = null;
+      S.recTitle = '';
       setView('rec');
+      applyRecMeta(rec);
       updateRecordingUI();
-      if (!$('rec-live-title').value) {
+      if (!S.recTitle) {
         try {
           var m = await svc('get_meeting', { id: rec.meetingId });
-          $('rec-live-title').value = m.meta.title || '';
+          S.recTitle = m.meta.title || '';
+          $('rec-title-text').textContent = S.recTitle || t('录音文件', 'Recording');
+          $('rec-date').textContent = fmtDateTime(m.meta.createdAt || rec.startedAt);
         } catch (e) { /* ignore */ }
       }
     } else {
@@ -1393,6 +1393,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
-})();</script>
+})();
+</script>
 </body>
 </html>

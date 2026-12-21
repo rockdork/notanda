@@ -53,15 +53,16 @@ export function ensureMeetingsDir() {
 export function createMeeting({ title, source, tracks }) {
   ensureMeetingsDir();
   const now = Date.now();
-  let id = localDateStamp(now).id;
+  const stamp = localDateStamp(now);
+  let id = stamp.id;
   // Two recordings started in the same second: add a suffix.
   let n = 2;
-  while (fs.existsSync(path.join(MEETINGS_DIR, id))) id = `${localDateStamp(now).id}-${n++}`;
+  while (fs.existsSync(path.join(MEETINGS_DIR, id))) id = `${stamp.id}-${n++}`;
   const dir = path.join(MEETINGS_DIR, id);
   ensureDir(path.join(dir, 'audio'));
   const meta = {
     id,
-    title: (title || '').trim() || `会议 ${localDateStamp(now).date} ${localDateStamp(now).time}`,
+    title: (title || '').trim() || `${stamp.id.split('-')[0]}录音文件`,
     createdAt: now,
     durationSec: 0,
     source,
