@@ -70,7 +70,7 @@ const CURL = '/usr/bin/curl';
 
 function proxyArgs() {
   const env = process.env;
-  if (env.ERTANLU_PROXY) return ['-x', env.ERTANLU_PROXY];
+  if (env.PALAVER_PROXY) return ['-x', env.PALAVER_PROXY];
   if (env.HTTPS_PROXY || env.https_proxy || env.HTTP_PROXY || env.http_proxy || env.ALL_PROXY || env.all_proxy) {
     return []; // curl reads these itself
   }

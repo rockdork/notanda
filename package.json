@@ -1,8 +1,8 @@
 {
-  "name": "ertanlu-plugin",
+  "name": "palaver-plugin",
   "version": "0.1.0",
   "private": true,
-  "description": "Ertanlu (耳谈录) — local recording, speaker-labeled transcription and minutes drafting for Mira.",
+  "description": "Palaver (录音笔) — local recording, speaker-labeled transcription and minutes drafting for Mira.",
   "license": "MIT",
   "scripts": {
     "build:native": "node scripts/build-native.mjs",

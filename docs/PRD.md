@@ -1,4 +1,4 @@
-# Ertanlu（耳谈录）for Mira · PRD
+# Palaver（录音笔）for Mira · PRD
 
 ## 背景
 
@@ -16,7 +16,7 @@
 
 | 能力 | 状态 | 说明 |
 |---|---|---|
-| 录音（双轨 / 仅系统 / 仅麦克风） | ✅ | Swift helper `ertanlu-capture`：ScreenCaptureKit 系统音频 + CoreAudio 麦克风，16 kHz 单声道 WAV；经 `service-smoke` 实测系统声音录制并转写 |
+| 录音（双轨 / 仅系统 / 仅麦克风） | ✅ | Swift helper `palaver-capture`：ScreenCaptureKit 系统音频 + CoreAudio 麦克风，16 kHz 单声道 WAV；经 `service-smoke` 实测系统声音录制并转写 |
 | 录音中状态与计时 | ✅ | 状态推送 `recording`，面板实时计时、`space.ui.status` 同步 |
 | 历史会议列表 | ✅ | 倒序、状态徽标、空态 |
 | 本地转写（时间戳 + 说话人） | ✅ | 任务队列 + 进度推送；输出 `transcript.jsonl` / `transcript.md`；用 `zh.wav` 实测通过 |
@@ -44,14 +44,14 @@
 
 | 形态 | 清单位置 | 说明 |
 |---|---|---|
-| 耳谈录面板 | `contributes.apps[id=ertanlu]`，`ui: pro.mira/ui/app.html`，`scope: session`，`surfaces: [desktop, web]`，`status: true` | 首页（录音 + 历史）/ 详情（转写 + 纪要）；会话内可「发给智能体生成纪要」 |
-| 服务 | `extensions["pro.mira"].services[id=ertanlu-core]`，`.mcp.json` 里 `node pro.mira/service/server.mjs` | 页面通过 `space.service.call('ertanlu-core', tool, args)` 调用，服务 idle 600 秒后由宿主回收 |
+| 录音笔面板 | `contributes.apps[id=palaver]`，`ui: pro.mira/ui/app.html`，`scope: session`，`surfaces: [desktop, web]`，`status: true` | 首页（录音 + 历史）/ 详情（转写 + 纪要）；会话内可「发给智能体生成纪要」 |
+| 服务 | `extensions["pro.mira"].services[id=palaver-core]`，`.mcp.json` 里 `node pro.mira/service/server.mjs` | 页面通过 `space.service.call('palaver-core', tool, args)` 调用，服务 idle 600 秒后由宿主回收 |
 
 清单权限：`host:service`、`session:prompt`；`requires: { host: local, os: [darwin] }`。
 
 ## 数据模型
 
-会议根目录 `~/Ertanlu/<id>/`（env `ERTANLU_DIR` 可覆盖），`id` 为 `YYYYMMDD-HHmmss`（同秒重复加 `-2`）：
+会议根目录 `~/Palaver/<id>/`（env `PALAVER_DIR` 可覆盖），`id` 为 `YYYYMMDD-HHmmss`（同秒重复加 `-2`）：
 
 ```text
 <id>/
@@ -68,17 +68,17 @@
 
 - `meta.status`：`recording` → `recorded` → `transcribed`（失败为 `failed` + `error`）。
 - `meta.speakers`：`{"S1": "张三"}` 显示名映射；改名不改 `transcript.jsonl` 里的稳定标签，仅影响展示与 `transcript.md`。
-- 删除：整个会议目录移到 `~/Ertanlu/.trash/`。
-- 应用支持目录 `~/Library/Application Support/Ertanlu/`（env `ERTANLU_APP_DIR` 可覆盖）：`runtime/`（sherpa-onnx bin/lib）、`models/`（`model.int8.onnx`、`tokens.txt`、`pyannote/model.int8.onnx`、`campplus.onnx`）、`downloads/`（.part 与归档缓存）、`state/`（录音进程状态）。
+- 删除：整个会议目录移到 `~/Palaver/.trash/`。
+- 应用支持目录 `~/Library/Application Support/Palaver/`（env `PALAVER_APP_DIR` 可覆盖）：`runtime/`（sherpa-onnx bin/lib）、`models/`（`model.int8.onnx`、`tokens.txt`、`pyannote/model.int8.onnx`、`campplus.onnx`）、`downloads/`（.part 与归档缓存）、`state/`（录音进程状态）。
 
-## 服务接口（MCP `ertanlu-core`）
+## 服务接口（MCP `palaver-core`）
 
 所有工具返回 `{ content: [{ type: 'text', text: '{"ok":true,"data":...}' }] }`，失败为 `{"ok":false,"error":{"code","message"}}`。服务主动推送 `meeting/state` 通知，`params.state = { assets, job, recording, permissions }`。
 
 | 工具 | 入参 | 返回 / 作用 |
 |---|---|---|
 | `status` | — | 当前 `assets` / `job` / `recording` / `permissions` |
-| `start_recording` | `{ title?, source?: both\|mic\|system }` | 创建会议目录并启动 `ertanlu-capture`；返回 `{ meetingId, title, tracks, startedAt }` |
+| `start_recording` | `{ title?, source?: both\|mic\|system }` | 创建会议目录并启动 `palaver-capture`；返回 `{ meetingId, title, tracks, startedAt }` |
 | `stop_recording` | — | 结束录制并收敛音频、时长、状态 |
 | `list_meetings` | — | 会议摘要列表（含 `hasTranscript` / `hasMinutes` / `status` 等） |
 | `get_meeting` | `{ id }` | `{ meta, dir, transcript, transcriptMarkdown, minutes }` |
@@ -93,14 +93,14 @@
 ## 技术约束
 
 - **零 npm 依赖**：`pro.mira/service/*.mjs` 只用 Node 标准库；页面是自包含单文件 HTML（内联 CSS/JS），无构建步骤、无外链资源。
-- **服务与宿主解耦**：服务只认 `PLUGIN_ROOT`、`ERTANLU_DIR`、`ERTANLU_APP_DIR`、`ERTANLU_PROXY` 四个 env；不读 Mira 路径。日后做 DSH / Obsidian 壳时复用同一服务与数据布局。
-- **页面沙箱**：禁止 `localStorage` / `alert` / 外链 / 直接网络；唯一通道是 `space.service.call('ertanlu-core', ...)`；推送用 `space.service.onStream('ertanlu-core', cb)`（事件取 `evt.state || evt.params.state`），失败靠定时轮询兜底；`space.ui.status(short, line)` 只在录音时输出计时。所有 `hidden` 元素依赖全局 `[hidden]{display:none !important}` 保证生效。
+- **服务与宿主解耦**：服务只认 `PLUGIN_ROOT`、`PALAVER_DIR`、`PALAVER_APP_DIR`、`PALAVER_PROXY` 四个 env；不读 Mira 路径。日后做 DSH / Obsidian 壳时复用同一服务与数据布局。
+- **页面沙箱**：禁止 `localStorage` / `alert` / 外链 / 直接网络；唯一通道是 `space.service.call('palaver-core', ...)`；推送用 `space.service.onStream('palaver-core', cb)`（事件取 `evt.state || evt.params.state`），失败靠定时轮询兜底；`space.ui.status(short, line)` 只在录音时输出计时。所有 `hidden` 元素依赖全局 `[hidden]{display:none !important}` 保证生效。
 - **状态轮询**：首页历史每 8 秒刷新；详情每 6 秒 `reloadCurrent`（聚焦中的标题输入框不回写；等待智能体写纪要时若 `minutesUpdatedAt` 变化则提示「纪要已更新」）；任务运行中或等待写入时每 1.5 秒拉 `status`。
 - **音频参数**：16 kHz 单声道 16-bit PCM WAV；双轨先混音再转写；pyannote 分割 → 段内 CAM++ 声纹余弦聚类（阈值 0.5）→ 每段 SenseVoice（语言 auto）。
-- **模型下载**：`curl -f -L --connect-timeout 20 --speed-limit 2000 --speed-time 30`，有 `.part` 时 `-C -` 续传；每个 URL 最多试 2 次；先校验大小与 SHA-256 再原子改名；归档用 `tar -xjf` 解出目标文件并二次校验。代理优先级：`ERTANLU_PROXY` → 环境变量 → `scutil --proxy`。资产清单与固定校验值在 `assets.mjs`（sherpa-onnx v1.12.14 universal2、SenseVoice 2024-07-17 int8、pyannote segmentation 3.0、CAM++ zh-cn 16k）。
-- **原生采集**：`native/capture.swift` 由 `scripts/build-native.mjs` 编译为 `pro.mira/bin/ertanlu-capture`；`--check` 返回麦克风授权状态与屏幕录制是否开启，`--out` + `--tracks` + `--watch-stdin` 录音，stdin 关闭即收敛文件退出。
+- **模型下载**：`curl -f -L --connect-timeout 20 --speed-limit 2000 --speed-time 30`，有 `.part` 时 `-C -` 续传；每个 URL 最多试 2 次；先校验大小与 SHA-256 再原子改名；归档用 `tar -xjf` 解出目标文件并二次校验。代理优先级：`PALAVER_PROXY` → 环境变量 → `scutil --proxy`。资产清单与固定校验值在 `assets.mjs`（sherpa-onnx v1.12.14 universal2、SenseVoice 2024-07-17 int8、pyannote segmentation 3.0、CAM++ zh-cn 16k）。
+- **原生采集**：`native/capture.swift` 由 `scripts/build-native.mjs` 编译为 `pro.mira/bin/palaver-capture`；`--check` 返回麦克风授权状态与屏幕录制是否开启，`--out` + `--tracks` + `--watch-stdin` 录音，stdin 关闭即收敛文件退出。
 - **模型下载代理/网络限制**：本机实测 Node `fetch` 直连 GitHub 超时，因此下载统一走系统 curl；Mira 启动服务的 env 里没有代理变量，所以必须自己解析系统代理。
 
 ## 变更日志
 
-- **0.1.0**（2026-12-21）：首个版本；插件名定为「耳谈录」（英文 Ertanlu），平台 id `ertanlu`、服务 `ertanlu-core`、会议目录 `~/Ertanlu/`、应用支持目录 `~/Library/Application Support/Ertanlu/`、采集 helper `ertanlu-capture`。录音（双轨/系统/麦克风）、本地转写与说话人区分、说话人改名、纪要编辑保存、发给智能体生成纪要、模型下载与校验、权限检测、访达显示、可恢复删除、中英双语；61 项无头 Chrome 页面回归与端到端服务冒烟通过。。
+- **0.1.0**（2026-12-21）：首个版本；中文名「录音笔」，英文名 Palaver；平台 id `palaver`、服务 `palaver-core`、会议目录 `~/Palaver/`、应用支持目录 `~/Library/Application Support/Palaver/`、采集 helper `palaver-capture`。录音（双轨/系统/麦克风）、本地转写与说话人区分、说话人改名、纪要编辑保存、发给智能体生成纪要、模型下载与校验、权限检测、访达显示、可恢复删除、中英双语；61 项无头 Chrome 页面回归与端到端服务冒烟通过。。

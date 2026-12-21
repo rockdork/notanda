@@ -1,4 +1,4 @@
-# Ertanlu（耳谈录）for Mira
+# Palaver（录音笔）for Mira
 
 Mira 插件：**本机录制（麦克风 + 系统声音）→ 本地转写（带时间戳、区分说话人）→ 会话里的智能体写纪要**。录音、转写稿、纪要全部落在普通文件夹里，不锁在插件内部，换工具也能直接带走。
 
@@ -8,7 +8,7 @@ Mira 插件：**本机录制（麦克风 + 系统声音）→ 本地转写（带
 - **历史会议**：按时间倒序列出全部会议，标注「待转写 / 已转写 / 有纪要」。点进去看标题、时长、来源。
 - **本地转写**：SenseVoice（中英日韩粤，int8 量化）+ pyannote 说话人分割 + CAM++ 声纹聚类。自动给每段标上时间戳和「发言人 1 / 2 …」，多说话人自动区分；点说话人标签可以改名，改名后转写稿 Markdown 同步更新。
 - **纪要**：转写完成后点「发给智能体生成纪要」，把会议目录、标题、时长、`transcript.md` 和 `minutes.md` 路径发给当前会话的智能体；智能体写完 `minutes.md` 后面板会自动刷新显示。也可以直接在文本框里手写、点「保存纪要」。
-- **文件可见**：每场会议一个文件夹，「在访达中显示」一键打开；删除会移到 `~/Ertanlu/.trash/`，可找回。
+- **文件可见**：每场会议一个文件夹，「在访达中显示」一键打开；删除会移到 `~/Palaver/.trash/`，可找回。
 - **模型下载**：首次使用在面板里一键下载本地运行时和模型（共约 316 MB，逐文件校验 SHA-256）。走系统 curl 与系统代理，GitHub 直连失败自动走 `gh-proxy.com` 镜像，Hugging Face 优先 `hf-mirror.com`；支持断点续传。
 
 ## 安装
@@ -23,7 +23,7 @@ mirasim-publish plugin dev .     # 热挂载到本机 Mira（重启 Mira 后需�
 mirasim-publish plugin dev --off # 卸载
 ```
 
-挂载后在会话右侧栏打开「耳谈录」页面。
+挂载后在会话右侧栏打开「录音笔」页面。
 
 ### 打包后安装
 
@@ -36,7 +36,7 @@ mirasim-publish plugin pack .    # 产出 dist-plugin/
 
 | 权限 | 用途 |
 |---|---|
-| `host:service` | 让页面通过 `space.service.call` 调用本插件自己的 MCP 服务 `ertanlu-core`（唯一的数据通道） |
+| `host:service` | 让页面通过 `space.service.call` 调用本插件自己的 MCP 服务 `palaver-core`（唯一的数据通道） |
 | `session:prompt` | 点「发给智能体生成纪要」时向当前会话发送固定 prompt 和会议路径 |
 
 另外首次录音时 macOS 会要求两项系统权限：**麦克风**和**屏幕录制**（系统音频采集用）。面板顶部会提示当前权限状态，并可一键打开对应的系统设置页（`mic` / `screen`）。
@@ -45,17 +45,17 @@ mirasim-publish plugin pack .    # 产出 dist-plugin/
 
 ## 怎么用
 
-1. 打开 Mira 会话右侧栏的「耳谈录」。顶部状态标签显示「本地模型就绪」；若是「模型未下载」，点页面上的下载提示，等进度条走完（约 316 MB，视网速几分钟）。
+1. 打开 Mira 会话右侧栏的「录音笔」。顶部状态标签显示「本地模型就绪」；若是「模型未下载」，点页面上的下载提示，等进度条走完（约 316 MB，视网速几分钟）。
 2. 选录音来源，填主题（可选），点「开始录音」。开会期间可最小化，首页实时显示时长。
 3. 结束后点「停止录音」。会议出现在「历史会议」里，点进去点「开始转写」。进度条会依次显示「区分说话人」「识别文字」。
 4. 转写完成后：点说话人标签改成真实姓名；检查转写稿。
 5. 点「发给智能体生成纪要」——当前会话的智能体会读取 `transcript.md`，把纪要写进 `minutes.md`，面板自动刷新。也可以自己写、点「保存纪要」。
-6. 需要归档或迁移时，直接拿 `~/Ertanlu/` 里的文件夹走（纯文本 + WAV）。
+6. 需要归档或迁移时，直接拿 `~/Palaver/` 里的文件夹走（纯文本 + WAV）。
 
 ## 数据在哪
 
 ```text
-~/Ertanlu/
+~/Palaver/
 ├── <YYYYMMDD-HHmmss>/
 │   ├── meta.json          标题、时间、时长、来源、状态、说话人名字
 │   ├── audio/             mic.wav / system.wav / mixed.wav / segs/
@@ -64,24 +64,24 @@ mirasim-publish plugin pack .    # 产出 dist-plugin/
 │   └── minutes.md         纪要（用户或智能体写入）
 └── .trash/                删除的会议移到这里，可手动找回
 
-~/Library/Application Support/Ertanlu/
+~/Library/Application Support/Palaver/
 ├── runtime/               sherpa-onnx 运行时（bin / lib）
 ├── models/                SenseVoice / pyannote / CAM++
 ├── downloads/             下载缓存（.part 断点文件与归档）
 └── state/                 录音进程状态（崩溃恢复用）
 ```
 
-测试隔离可用环境变量 `ERTANLU_DIR` 和 `ERTANLU_APP_DIR` 覆盖上述两个目录；下载代理可用 `ERTANLU_PROXY` 指定，未设置时依次读环境变量和 `scutil --proxy`。
+测试隔离可用环境变量 `PALAVER_DIR` 和 `PALAVER_APP_DIR` 覆盖上述两个目录；下载代理可用 `PALAVER_PROXY` 指定，未设置时依次读环境变量和 `scutil --proxy`。
 
 ## 开发与测试
 
 ```sh
-node scripts/build-native.mjs          # 重新编译 native/capture.swift -> pro.mira/bin/ertanlu-capture
+node scripts/build-native.mjs          # 重新编译 native/capture.swift -> pro.mira/bin/palaver-capture
 node tests/service-smoke.mjs           # 服务冒烟：真实录 1 秒系统声音 → 转写 → 改名/纪要/删除
 python3 tests/test-pages.py            # 无头 Chrome 页面回归：61 项断言，桥接真实 MCP 服务
 ```
 
-- `tests/service-smoke.mjs` 会优先复用 `~/Library/Application Support/Ertanlu/` 里已下载的运行时与模型；也可以 `--play <wav>` 指定要播放的测试语音（默认 `tests/fixtures/zh.wav`）。
+- `tests/service-smoke.mjs` 会优先复用 `~/Library/Application Support/Palaver/` 里已下载的运行时与模型；也可以 `--play <wav>` 指定要播放的测试语音（默认 `tests/fixtures/zh.wav`）。
 - `tests/test-pages.py` 需要本机已安装 Google Chrome；临时数据全部写在仓根 `.tmp/` 下。未下载模型时显示「模型未下载」的用例仍然会跑，依赖模型的转写用例会自动跳过。
 - 服务通过 stdio 讲 MCP JSON-RPC，工具列表见 `docs/PRD.md`。
 

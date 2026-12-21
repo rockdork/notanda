@@ -1,4 +1,4 @@
-// ertanlu-core — local MCP service for the Ertanlu (耳谈录) Mira plugin.
+// palaver-core — local MCP service for the Palaver (录音笔) Mira plugin.
 //
 // Mira starts this process on demand (extensions["pro.mira"].services) and talks
 // MCP over stdio: newline-delimited JSON-RPC. Long work (downloads, transcription)
@@ -20,7 +20,7 @@ import {
 const VERSION = '0.1.0';
 
 function log(...args) {
-  process.stderr.write(`[ertanlu-core] ${args.map(String).join(' ')}\n`);
+  process.stderr.write(`[palaver-core] ${args.map(String).join(' ')}\n`);
 }
 
 // ---------------------------------------------------------------- JSON-RPC I/O
@@ -340,7 +340,7 @@ async function handle(msg) {
     return {
       protocolVersion,
       capabilities: { tools: { listChanged: false } },
-      serverInfo: { name: 'ertanlu', version: VERSION },
+      serverInfo: { name: 'palaver', version: VERSION },
     };
   }
   if (method === 'notifications/initialized' || method === 'notifications/cancelled') return undefined;

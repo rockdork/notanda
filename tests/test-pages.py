@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Headless Chrome regression for the Ertanlu page, wired to the real
+"""Headless Chrome regression for the Palaver page, wired to the real
 MCP service process (pro.mira/service/server.mjs) through a small HTTP bridge.
 
 The page runs in headless Chrome; `window.space` is stubbed to mirror Mira's
@@ -8,7 +8,7 @@ records what the page tried to send). Every service call goes to the real
 service with throwaway data dirs under .tmp/page-test.
 
 Usage: python3 tests/test-pages.py       (needs Google Chrome + models under
-~/Library/Application Support/Ertanlu, or previously downloaded ones)
+~/Library/Application Support/Palaver, or previously downloaded ones)
 """
 import http.server
 import json
@@ -33,8 +33,8 @@ CHROME = os.environ.get(
 )
 TMP = os.path.join(ROOT, ".tmp", "page-test")
 HOME = os.path.expanduser("~")
-REAL_APP = os.path.join(HOME, "Library", "Application Support", "Ertanlu")
-TEST_WAV = os.environ.get("ERTANLU_TEST_WAV") or os.path.join(ROOT, "tests", "fixtures", "zh.wav")
+REAL_APP = os.path.join(HOME, "Library", "Application Support", "Palaver")
+TEST_WAV = os.environ.get("PALAVER_TEST_WAV") or os.path.join(ROOT, "tests", "fixtures", "zh.wav")
 
 STUB = r"""
 <script>
@@ -94,7 +94,7 @@ window.addEventListener('load', async function(){
     }
   }
   function typeInto(el, text){ el.value = text; el.dispatchEvent(new Event('input', { bubbles: true })); }
-  const call = (tool, args) => window.space.service.call('ertanlu-core', tool, args || {});
+  const call = (tool, args) => window.space.service.call('palaver-core', tool, args || {});
   window.__tlog = [];
   const toastEl = q('#toast');
   if (toastEl) {
@@ -124,8 +124,8 @@ SUITE_EMPTY_MODELS = r"""
     assert('status chip is yellow (models missing)', document.getElementById('hdr-assets-dot').className.indexOf('warn') >= 0, document.getElementById('hdr-assets-text').textContent);
     assert('status chip says models missing', document.getElementById('hdr-assets-text').textContent.indexOf('模型未下载') >= 0, document.getElementById('hdr-assets-text').textContent);
     assert('download banner shown', !!q('#banner-dl'), q('#banner-dl') && q('#banner-dl').textContent);
-    await waitFor(() => q('#meeting-list .et-item'), 3000);
-    assert('seeded meeting still listed', qa('#meeting-list .et-item').length === 1 && q('#list-empty').hidden, qa('#meeting-list .et-item').length);
+    await waitFor(() => q('#meeting-list .plv-item'), 3000);
+    assert('seeded meeting still listed', qa('#meeting-list .plv-item').length === 1 && q('#list-empty').hidden, qa('#meeting-list .plv-item').length);
     assert('source default both', q('#src-seg button.on') && q('#src-seg button.on').dataset.src === 'both');
     q('#src-seg button[data-src="mic"]').click();
     await wait(60);
@@ -140,8 +140,8 @@ SUITE_EMPTY_MODELS = r"""
     const r = await call('list_meetings');
     const list = JSON.parse(r.content[0].text).data.meetings;
     assert('seeded meeting listed', list.length === 1 && list[0].title === '产品周会', JSON.stringify(list.map ? list.map(x => x.title) : list));
-    await waitFor(() => q('#meeting-list .et-item'), 3000);
-    q('#meeting-list .et-item').click();
+    await waitFor(() => q('#meeting-list .plv-item'), 3000);
+    q('#meeting-list .plv-item').click();
     await waitFor(() => !q('#view-detail').hidden, 3000);
     assert('detail opens from list', !q('#view-detail').hidden && q('#m-title').value === '产品周会', q('#m-title').value);
     assert('transcribe button present', q('#btn-transcribe').textContent === '开始转写', q('#btn-transcribe').textContent);
@@ -160,16 +160,16 @@ SUITE_FLOW = r"""
     assert('status chip ready', document.getElementById('hdr-assets-dot').className.indexOf('ok') >= 0 && document.getElementById('hdr-assets-text').textContent.indexOf('本地模型就绪') >= 0, document.getElementById('hdr-assets-text').textContent);
     assert('no download banner when ready', !q('#banner-dl'));
     assert('title placeholder localized', q('#rec-title').placeholder.indexOf('会议主题') >= 0, q('#rec-title').placeholder);
-    await waitFor(() => q('#meeting-list .et-item'), 3000);
-    assert('meeting list renders one item', qa('#meeting-list .et-item').length === 1, qa('#meeting-list .et-item').length);
-    assert('list item title', q('#meeting-list .et-item-title').textContent === '产品周会', q('#meeting-list .et-item-title').textContent);
-    assert('list item badge not transcribed', q('#meeting-list .et-badge').textContent === '待转写', q('#meeting-list .et-badge').textContent);
-    q('#meeting-list .et-item').click();
+    await waitFor(() => q('#meeting-list .plv-item'), 3000);
+    assert('meeting list renders one item', qa('#meeting-list .plv-item').length === 1, qa('#meeting-list .plv-item').length);
+    assert('list item title', q('#meeting-list .plv-item-title').textContent === '产品周会', q('#meeting-list .plv-item-title').textContent);
+    assert('list item badge not transcribed', q('#meeting-list .plv-badge').textContent === '待转写', q('#meeting-list .plv-badge').textContent);
+    q('#meeting-list .plv-item').click();
     await waitFor(() => !q('#view-detail').hidden && q('#m-title').value === '产品周会', 3000);
     assert('detail view opens', !q('#view-detail').hidden && q('#view-home').hidden);
     assert('detail meta shows duration and source', q('#m-meta').textContent.indexOf('系统声音') >= 0, q('#m-meta').textContent);
     assert('transcribe button idle', q('#btn-transcribe').textContent === '开始转写' && !q('#btn-transcribe').disabled, q('#btn-transcribe').textContent);
-    assert('transcript empty hint', q('.et-transcript-empty') && q('.et-transcript-empty').textContent.indexOf('还没有转写') >= 0, q('.et-transcript-empty') && q('.et-transcript-empty').textContent);
+    assert('transcript empty hint', q('.plv-transcript-empty') && q('.plv-transcript-empty').textContent.indexOf('还没有转写') >= 0, q('.plv-transcript-empty') && q('.plv-transcript-empty').textContent);
     assert('agent button visible when bound', !q('#btn-agent-min').hidden);
     assert('send without transcript blocked', true);
     q('#btn-agent-min').click();
@@ -179,25 +179,25 @@ SUITE_FLOW = r"""
 
     // --- transcribe ---
     q('#btn-transcribe').click();
-    const sawJob = await waitFor(() => !q('#m-job').hidden || q('.et-turn'), 8000, 100);
+    const sawJob = await waitFor(() => !q('#m-job').hidden || q('.plv-turn'), 8000, 100);
     assert('job bar shows while transcribing', !!sawJob, JSON.stringify({ jobHidden: q('#m-job').hidden, msg: q('#m-job-msg').textContent }));
-    const turn = await waitFor(() => q('.et-turn'), 90000, 300);
+    const turn = await waitFor(() => q('.plv-turn'), 90000, 300);
     assert('transcript renders after job', !!turn, JSON.stringify({ job: q('#m-job-msg').textContent, toast: window.__tlog }));
     if (turn) {
-      assert('transcript text recognized', q('.et-turn-text').textContent.indexOf('9点') >= 0, q('.et-turn-text').textContent);
-      assert('transcript time shown', /^\d\d:\d\d$/.test(q('.et-turn-time').textContent), q('.et-turn-time').textContent);
-      assert('speaker chip defaults to S1 label', q('.et-spk').textContent === '发言人 1', q('.et-spk').textContent);
+      assert('transcript text recognized', q('.plv-turn-text').textContent.indexOf('9点') >= 0, q('.plv-turn-text').textContent);
+      assert('transcript time shown', /^\d\d:\d\d$/.test(q('.plv-turn-time').textContent), q('.plv-turn-time').textContent);
+      assert('speaker chip defaults to S1 label', q('.plv-spk').textContent === '发言人 1', q('.plv-spk').textContent);
       assert('transcript count shown', q('#m-tcount').textContent.indexOf('段') >= 0, q('#m-tcount').textContent);
       assert('transcribe button becomes retry label', q('#btn-transcribe').textContent === '重新转写', q('#btn-transcribe').textContent);
       assert('job bar hides after done', q('#m-job').hidden);
       // --- rename speaker ---
-      q('.et-spk').click();
+      q('.plv-spk').click();
       await waitFor(() => !q('#modal-backdrop').hidden && !q('#modal-input').hidden, 2000);
       assert('rename modal opens with input', !q('#modal-backdrop').hidden && !q('#modal-input').hidden && q('#modal-title').textContent.indexOf('修改说话人名字') >= 0, q('#modal-title').textContent);
       q('#modal-input').value = '张三';
       q('#modal-ok').click();
-      await waitFor(() => q('.et-spk') && q('.et-spk').textContent === '张三', 3000);
-      assert('speaker chip renamed', q('.et-spk').textContent === '张三', q('.et-spk').textContent);
+      await waitFor(() => q('.plv-spk') && q('.plv-spk').textContent === '张三', 3000);
+      assert('speaker chip renamed', q('.plv-spk').textContent === '张三', q('.plv-spk').textContent);
       const g1 = JSON.parse((await call('get_meeting', { id: '20261221-101500' })).content[0].text).data;
       assert('speaker rename persisted in meta', g1.meta.speakers && g1.meta.speakers.S1 === '张三', JSON.stringify(g1.meta.speakers));
     }
@@ -244,15 +244,15 @@ SUITE_FLOW = r"""
     q('#btn-back').click();
     await waitFor(() => !q('#view-home').hidden, 2000);
     await waitFor(() => {
-      const b = q('#meeting-list .et-badge');
+      const b = q('#meeting-list .plv-badge');
       return b && b.textContent === '有纪要';
     }, 4000);
-    assert('back to home shows minutes badge', q('#meeting-list .et-badge') && q('#meeting-list .et-badge').textContent === '有纪要', q('#meeting-list .et-badge').textContent);
-    await waitFor(() => q('#meeting-list .et-item-title').textContent === '产品周会（改）', 3000);
-    assert('list title refreshed', q('#meeting-list .et-item-title').textContent === '产品周会（改）', q('#meeting-list .et-item-title').textContent);
+    assert('back to home shows minutes badge', q('#meeting-list .plv-badge') && q('#meeting-list .plv-badge').textContent === '有纪要', q('#meeting-list .plv-badge').textContent);
+    await waitFor(() => q('#meeting-list .plv-item-title').textContent === '产品周会（改）', 3000);
+    assert('list title refreshed', q('#meeting-list .plv-item-title').textContent === '产品周会（改）', q('#meeting-list .plv-item-title').textContent);
 
     // --- delete ---
-    q('#meeting-list .et-item').click();
+    q('#meeting-list .plv-item').click();
     await waitFor(() => !q('#view-detail').hidden, 3000);
     await wait(200);
     q('#btn-delete').click();
@@ -262,15 +262,15 @@ SUITE_FLOW = r"""
     await waitFor(() => !q('#view-home').hidden, 4000);
     assert('deleted meeting returns home', !q('#view-home').hidden && q('#view-detail').hidden);
     await waitFor(() => !q('#list-empty').hidden, 3000);
-    assert('list empty after delete', qa('#meeting-list .et-item').length === 0 && !q('#list-empty').hidden);
+    assert('list empty after delete', qa('#meeting-list .plv-item').length === 0 && !q('#list-empty').hidden);
     const gone = JSON.parse((await call('get_meeting', { id: '20261221-101500' })).content[0].text);
     assert('deleted meeting is gone from service', gone.ok === false && gone.error && gone.error.code === 'not_found', JSON.stringify(gone).slice(0, 140));
 """
 
 SUITE_UNBOUND = r"""
     await wait(500);
-    await waitFor(() => q('#meeting-list .et-item'), 3000);
-    q('#meeting-list .et-item').click();
+    await waitFor(() => q('#meeting-list .plv-item'), 3000);
+    q('#meeting-list .plv-item').click();
     await waitFor(() => !q('#view-detail').hidden, 3000);
     assert('agent button hidden when no session bound', q('#btn-agent-min').hidden, q('#btn-agent-min').hidden);
     assert('save button still available', !q('#btn-save-min').hidden);
@@ -380,7 +380,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
-        if os.environ.get("ERTANLU_TEST_DEBUG"):
+        if os.environ.get("PALAVER_TEST_DEBUG"):
             print("GET", self.path, flush=True)
         if self.path.startswith("/app.html"):
             self._send(200, self.server.state.suite_html, "text/html")
@@ -393,7 +393,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if self.path == "/call":
             try:
                 req = json.loads(raw)
-                if req.get("service") != "ertanlu-core":
+                if req.get("service") != "palaver-core":
                     self._send(200, json.dumps({"content": [{"type": "text", "text": json.dumps({"ok": False, "error": {"code": "service_not_found", "message": "unknown service"}})}]}))
                     return
                 res = st.rpc.call(req.get("tool"), req.get("args") or {})
@@ -469,8 +469,8 @@ def run_suite(httpd, name, app_ready, body, bound=True, listen=False):
         "HOME": HOME,
         "TMPDIR": tempfile.gettempdir(),
         "PLUGIN_ROOT": ROOT,
-        "ERTANLU_DIR": data_dir,
-        "ERTANLU_APP_DIR": app_dir,
+        "PALAVER_DIR": data_dir,
+        "PALAVER_APP_DIR": app_dir,
     }
     st.rpc = Rpc(env)
     st.sent = []
@@ -485,7 +485,7 @@ def run_suite(httpd, name, app_ready, body, bound=True, listen=False):
     st.suite_html = harness
 
     port = httpd.server_address[1]
-    profile = tempfile.mkdtemp(prefix="et-chrome-", dir=TMP)
+    profile = tempfile.mkdtemp(prefix="plv-chrome-", dir=TMP)
     url = "http://127.0.0.1:%d/app.html" % port
     args = [CHROME, "--headless=new", "--disable-gpu", "--no-sandbox", "--disable-extensions",
             "--no-first-run", "--disable-background-networking", "--mute-audio",
@@ -496,7 +496,7 @@ def run_suite(httpd, name, app_ready, body, bound=True, listen=False):
     log_path = os.path.join(TMP, "chrome-%s.log" % name)
     log_f = open(log_path, "w")
     proc = subprocess.Popen(args, stdout=log_f, stderr=log_f)
-    ok = st.result_evt.wait(int(os.environ.get("ERTANLU_TEST_TIMEOUT", "150")))
+    ok = st.result_evt.wait(int(os.environ.get("PALAVER_TEST_TIMEOUT", "150")))
     log_f.close()
     proc.terminate()
     try:

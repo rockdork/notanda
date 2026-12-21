@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Compile native/capture.swift into pro.mira/bin/ertanlu-capture (macOS host only).
+// Compile native/capture.swift into pro.mira/bin/palaver-capture (macOS host only).
 // Usage: node scripts/build-native.mjs [--out <path>]
 
 import { execFileSync } from 'node:child_process';
@@ -12,7 +12,7 @@ const src = path.join(root, 'native', 'capture.swift');
 const outArgIndex = process.argv.indexOf('--out');
 const out = outArgIndex > 0 && process.argv[outArgIndex + 1]
   ? path.resolve(process.argv[outArgIndex + 1])
-  : path.join(root, 'pro.mira', 'bin', 'ertanlu-capture');
+  : path.join(root, 'pro.mira', 'bin', 'palaver-capture');
 
 if (process.platform !== 'darwin') {
   console.error('build-native: only macOS is supported');
