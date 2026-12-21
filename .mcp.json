@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "meeting-core": {
+      "command": "/usr/bin/env",
+      "args": ["node", "pro.mira/service/server.mjs"],
+      "cwd": "${PLUGIN_ROOT}",
+      "env": {
+        "PATH": "/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+      }
+    }
+  }
+}

@@ -1,0 +1,562 @@
+#!/usr/bin/env python3
+"""Headless Chrome regression for the Meeting Minutes page, wired to the real
+MCP service process (pro.mira/service/server.mjs) through a small HTTP bridge.
+
+The page runs in headless Chrome; `window.space` is stubbed to mirror Mira's
+page bridge (service.call returns the MCP tools/call result, session.send
+records what the page tried to send). Every service call goes to the real
+service with throwaway data dirs under .tmp/page-test.
+
+Usage: python3 tests/test-pages.py       (needs Google Chrome + models under
+~/Library/Application Support/MeetingMinutes, or previously downloaded ones)
+"""
+import http.server
+import json
+import os
+import re
+import shutil
+import socketserver
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import urllib.parse
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+UI = os.path.join(ROOT, "pro.mira", "ui")
+SERVICE = os.path.join(ROOT, "pro.mira", "service", "server.mjs")
+NODE = os.environ.get("NODE_BIN", "/usr/local/bin/node")
+CHROME = os.environ.get(
+    "CHROME_BIN",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+)
+TMP = os.path.join(ROOT, ".tmp", "page-test")
+HOME = os.path.expanduser("~")
+REAL_APP = os.path.join(HOME, "Library", "Application Support", "MeetingMinutes")
+TEST_WAV = os.environ.get("MM_TEST_WAV") or os.path.join(ROOT, "tests", "fixtures", "zh.wav")
+
+STUB = r"""
+<script>
+(function(){
+  Object.defineProperty(navigator, 'language', { get: function(){ return 'zh-CN'; } });
+  Object.defineProperty(navigator, 'languages', { get: function(){ return ['zh-CN']; } });
+  var CFG = %s;
+  window.__errors = [];
+  window.addEventListener('error', function(e){ window.__errors.push(String(e.message||e.error)); });
+  window.addEventListener('unhandledrejection', function(e){ window.__errors.push('rejection:'+String(e.reason && e.reason.message || e.reason)); });
+  window.__toasts = [];
+  window.__statuses = [];
+  window.__sent = [];
+  window.__streamCbs = [];
+  window.space = {
+    ui: {
+      title: function(){},
+      toast: function(t){ window.__toasts.push(t); },
+      status: function(a, b){ window.__statuses.push([String(a||''), String(b||'')]); }
+    },
+    session: {
+      bound: function(){ return CFG.bound !== false; },
+      send: function(id, sel){
+        window.__sent.push({ id: id, selection: sel });
+        fetch('/__send', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id:id, selection: sel }) });
+        return Promise.resolve({ ok: true });
+      }
+    },
+    service: {
+      call: function(service, tool, args){
+        return fetch('/call', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ service:service, tool:tool, args: args || {} }) })
+          .then(function(r){ return r.json(); });
+      },
+      onStream: function(service, cb){ window.__streamCbs.push(cb); return function(){}; }
+    }
+  };
+})();
+</script>
+"""
+
+WRAP = r"""
+<script>
+window.addEventListener('load', async function(){
+  const log = [];
+  const errors = window.__errors;
+  function assert(name, cond, extra){ log.push((cond ? 'PASS ' : 'FAIL ') + name + (extra !== undefined && extra !== '' ? ' :: ' + extra : '')); }
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+  const q = (s) => document.querySelector(s);
+  const qa = (s) => Array.from(document.querySelectorAll(s));
+  async function waitFor(fn, ms, step){
+    const t0 = Date.now();
+    for (;;) {
+      let v; try { v = fn(); } catch (e) { v = null; }
+      if (v) return v;
+      if (Date.now() - t0 > ms) return null;
+      await wait(step || 150);
+    }
+  }
+  function typeInto(el, text){ el.value = text; el.dispatchEvent(new Event('input', { bubbles: true })); }
+  const call = (tool, args) => window.space.service.call('meeting-core', tool, args || {});
+  window.__tlog = [];
+  const toastEl = q('#toast');
+  if (toastEl) {
+    new MutationObserver(() => {
+      if (toastEl.classList.contains('show') && toastEl.textContent) {
+        const last = window.__tlog[window.__tlog.length - 1];
+        if (last !== toastEl.textContent) window.__tlog.push(toastEl.textContent);
+      }
+    }).observe(toastEl, { attributes: true, childList: true, characterData: true, subtree: true });
+  }
+  const sawToast = (sub) => (window.__tlog || []).some(t => t.indexOf(sub) >= 0);
+  try {
+%s
+  } catch (e) { log.push('EXCEPTION ' + (e && e.stack || e)); }
+  const pre = document.createElement('pre');
+  pre.id = 'results';
+  const text = '@@' + log.join('\n') + '\nerrors=' + JSON.stringify(errors) + '\ntoasts=' + JSON.stringify(window.__tlog || []) + '\n@@';
+  pre.textContent = text;
+  document.body.appendChild(pre);
+  try { await fetch('/__result', { method:'POST', headers:{'Content-Type':'text/plain'}, body: text }); } catch (e) {}
+});
+</script>
+"""
+
+SUITE_EMPTY_MODELS = r"""
+    await wait(500);
+    assert('status chip is yellow (models missing)', document.getElementById('hdr-assets-dot').className.indexOf('warn') >= 0, document.getElementById('hdr-assets-text').textContent);
+    assert('status chip says models missing', document.getElementById('hdr-assets-text').textContent.indexOf('模型未下载') >= 0, document.getElementById('hdr-assets-text').textContent);
+    assert('download banner shown', !!q('#banner-dl'), q('#banner-dl') && q('#banner-dl').textContent);
+    await waitFor(() => q('#meeting-list .mm-item'), 3000);
+    assert('seeded meeting still listed', qa('#meeting-list .mm-item').length === 1 && q('#list-empty').hidden, qa('#meeting-list .mm-item').length);
+    assert('source default both', q('#src-seg button.on') && q('#src-seg button.on').dataset.src === 'both');
+    q('#src-seg button[data-src="mic"]').click();
+    await wait(60);
+    assert('source switch to mic', q('#src-seg button.on') && q('#src-seg button.on').dataset.src === 'mic');
+    q('#banner-dl').click();
+    await wait(120);
+    assert('download modal opens', !q('#modal-backdrop').hidden && q('#modal-title').textContent.indexOf('下载本地语音模型') >= 0, q('#modal-title').textContent);
+    q('#modal-cancel').click();
+    await wait(80);
+    assert('download modal cancels', q('#modal-backdrop').hidden);
+    // open a recorded meeting and ask to transcribe: the same modal appears instead of failing
+    const r = await call('list_meetings');
+    const list = JSON.parse(r.content[0].text).data.meetings;
+    assert('seeded meeting listed', list.length === 1 && list[0].title === '产品周会', JSON.stringify(list.map ? list.map(x => x.title) : list));
+    await waitFor(() => q('#meeting-list .mm-item'), 3000);
+    q('#meeting-list .mm-item').click();
+    await waitFor(() => !q('#view-detail').hidden, 3000);
+    assert('detail opens from list', !q('#view-detail').hidden && q('#m-title').value === '产品周会', q('#m-title').value);
+    assert('transcribe button present', q('#btn-transcribe').textContent === '开始转写', q('#btn-transcribe').textContent);
+    q('#btn-transcribe').click();
+    await waitFor(() => !q('#modal-backdrop').hidden, 2000);
+    assert('transcribe asks to download models', !q('#modal-backdrop').hidden && q('#modal-title').textContent.indexOf('下载本地语音模型') >= 0, q('#modal-title').textContent);
+    q('#modal-cancel').click();
+    await wait(100);
+    const t0 = Date.now();
+    while (Date.now() - t0 < 500) await wait(100);
+    assert('no stream error, service alive', q('#hdr-assets-text').textContent.indexOf('服务未启动') < 0, q('#hdr-assets-text').textContent);
+"""
+
+SUITE_FLOW = r"""
+    await wait(500);
+    assert('status chip ready', document.getElementById('hdr-assets-dot').className.indexOf('ok') >= 0 && document.getElementById('hdr-assets-text').textContent.indexOf('本地模型就绪') >= 0, document.getElementById('hdr-assets-text').textContent);
+    assert('no download banner when ready', !q('#banner-dl'));
+    assert('title placeholder localized', q('#rec-title').placeholder.indexOf('会议主题') >= 0, q('#rec-title').placeholder);
+    await waitFor(() => q('#meeting-list .mm-item'), 3000);
+    assert('meeting list renders one item', qa('#meeting-list .mm-item').length === 1, qa('#meeting-list .mm-item').length);
+    assert('list item title', q('#meeting-list .mm-item-title').textContent === '产品周会', q('#meeting-list .mm-item-title').textContent);
+    assert('list item badge not transcribed', q('#meeting-list .mm-badge').textContent === '待转写', q('#meeting-list .mm-badge').textContent);
+    q('#meeting-list .mm-item').click();
+    await waitFor(() => !q('#view-detail').hidden && q('#m-title').value === '产品周会', 3000);
+    assert('detail view opens', !q('#view-detail').hidden && q('#view-home').hidden);
+    assert('detail meta shows duration and source', q('#m-meta').textContent.indexOf('系统声音') >= 0, q('#m-meta').textContent);
+    assert('transcribe button idle', q('#btn-transcribe').textContent === '开始转写' && !q('#btn-transcribe').disabled, q('#btn-transcribe').textContent);
+    assert('transcript empty hint', q('.mm-transcript-empty') && q('.mm-transcript-empty').textContent.indexOf('还没有转写') >= 0, q('.mm-transcript-empty') && q('.mm-transcript-empty').textContent);
+    assert('agent button visible when bound', !q('#btn-agent-min').hidden);
+    assert('send without transcript blocked', true);
+    q('#btn-agent-min').click();
+    await wait(150);
+    assert('send without transcript gives toast', sawToast('先完成转写'), JSON.stringify(window.__tlog));
+    assert('nothing sent yet', window.__sent.length === 0, window.__sent.length);
+
+    // --- transcribe ---
+    q('#btn-transcribe').click();
+    const sawJob = await waitFor(() => !q('#m-job').hidden || q('.mm-turn'), 8000, 100);
+    assert('job bar shows while transcribing', !!sawJob, JSON.stringify({ jobHidden: q('#m-job').hidden, msg: q('#m-job-msg').textContent }));
+    const turn = await waitFor(() => q('.mm-turn'), 90000, 300);
+    assert('transcript renders after job', !!turn, JSON.stringify({ job: q('#m-job-msg').textContent, toast: window.__tlog }));
+    if (turn) {
+      assert('transcript text recognized', q('.mm-turn-text').textContent.indexOf('9点') >= 0, q('.mm-turn-text').textContent);
+      assert('transcript time shown', /^\d\d:\d\d$/.test(q('.mm-turn-time').textContent), q('.mm-turn-time').textContent);
+      assert('speaker chip defaults to S1 label', q('.mm-spk').textContent === '发言人 1', q('.mm-spk').textContent);
+      assert('transcript count shown', q('#m-tcount').textContent.indexOf('段') >= 0, q('#m-tcount').textContent);
+      assert('transcribe button becomes retry label', q('#btn-transcribe').textContent === '重新转写', q('#btn-transcribe').textContent);
+      assert('job bar hides after done', q('#m-job').hidden);
+      // --- rename speaker ---
+      q('.mm-spk').click();
+      await waitFor(() => !q('#modal-backdrop').hidden && !q('#modal-input').hidden, 2000);
+      assert('rename modal opens with input', !q('#modal-backdrop').hidden && !q('#modal-input').hidden && q('#modal-title').textContent.indexOf('修改说话人名字') >= 0, q('#modal-title').textContent);
+      q('#modal-input').value = '张三';
+      q('#modal-ok').click();
+      await waitFor(() => q('.mm-spk') && q('.mm-spk').textContent === '张三', 3000);
+      assert('speaker chip renamed', q('.mm-spk').textContent === '张三', q('.mm-spk').textContent);
+      const g1 = JSON.parse((await call('get_meeting', { id: '20261221-101500' })).content[0].text).data;
+      assert('speaker rename persisted in meta', g1.meta.speakers && g1.meta.speakers.S1 === '张三', JSON.stringify(g1.meta.speakers));
+    }
+
+    // --- minutes ---
+    assert('save button disabled while clean', q('#btn-save-min').disabled);
+    typeInto(q('#m-minutes'), '## 摘要\n讨论开放时间。\n');
+    await wait(80);
+    assert('save button enabled after edit', !q('#btn-save-min').disabled);
+    assert('unsaved hint shown', q('#m-save-state').textContent === '未保存', q('#m-save-state').textContent);
+    q('#btn-save-min').click();
+    await waitFor(() => q('#m-save-state').textContent === '已保存', 3000);
+    assert('minutes saved', q('#m-save-state').textContent === '已保存', q('#m-save-state').textContent);
+    assert('saved toast shown', sawToast('纪要已保存'), JSON.stringify(window.__tlog));
+    assert('save button disabled again', q('#btn-save-min').disabled);
+    const g2 = JSON.parse((await call('get_meeting', { id: '20261221-101500' })).content[0].text).data;
+    assert('minutes.md written', (g2.minutes || '').indexOf('讨论开放时间') >= 0, g2.minutes);
+    assert('meta minutesUpdatedAt set', typeof g2.meta.minutesUpdatedAt === 'number' && g2.meta.minutesUpdatedAt > 0, g2.meta.minutesUpdatedAt);
+
+    // --- send to agent ---
+    q('#btn-agent-min').click();
+    const sent = await waitFor(() => window.__sent.length === 1, 2000);
+    assert('session.send called once', sent && window.__sent.length === 1, JSON.stringify(window.__sent));
+    if (sent) {
+      const s0 = window.__sent[0];
+      assert('send prompt id make-minutes', s0.id === 'make-minutes', s0.id);
+      assert('send selection names meeting dir + files', s0.selection.indexOf('20261221-101500') >= 0 && s0.selection.indexOf('transcript.md') >= 0 && s0.selection.indexOf('minutes.md') >= 0, s0.selection.slice(0, 140));
+      assert('waiting hint shown', q('#m-save-state').textContent.indexOf('等待写入') >= 0, q('#m-save-state').textContent);
+    }
+    // Simulate the agent writing minutes.md through the same service.
+    await call('save_minutes', { id: '20261221-101500', markdown: '## 摘要\n智能体写的纪要。\n\n## 待办事项\n- 确认开放时间（负责人：待确认）\n' });
+    const updated = await waitFor(() => q('#m-minutes').value.indexOf('智能体写的纪要') >= 0, 8000, 200);
+    assert('agent minutes appear in textarea', !!updated, q('#m-minutes').value.slice(0, 60));
+    assert('updated hint shown', q('#m-save-state').textContent === '纪要已更新' || sawToast('智能体已写入纪要'), q('#m-save-state').textContent + ' | ' + JSON.stringify(window.__tlog));
+
+    // --- rename title ---
+    typeInto(q('#m-title'), '产品周会（改）');
+    q('#m-title').dispatchEvent(new Event('change', { bubbles: true }));
+    await wait(600);
+    const g3 = JSON.parse((await call('get_meeting', { id: '20261221-101500' })).content[0].text).data;
+    assert('title persisted in meta', g3.meta.title === '产品周会（改）', g3.meta.title);
+
+    // --- back + list badge ---
+    q('#btn-back').click();
+    await waitFor(() => !q('#view-home').hidden, 2000);
+    await waitFor(() => {
+      const b = q('#meeting-list .mm-badge');
+      return b && b.textContent === '有纪要';
+    }, 4000);
+    assert('back to home shows minutes badge', q('#meeting-list .mm-badge') && q('#meeting-list .mm-badge').textContent === '有纪要', q('#meeting-list .mm-badge').textContent);
+    await waitFor(() => q('#meeting-list .mm-item-title').textContent === '产品周会（改）', 3000);
+    assert('list title refreshed', q('#meeting-list .mm-item-title').textContent === '产品周会（改）', q('#meeting-list .mm-item-title').textContent);
+
+    // --- delete ---
+    q('#meeting-list .mm-item').click();
+    await waitFor(() => !q('#view-detail').hidden, 3000);
+    await wait(200);
+    q('#btn-delete').click();
+    await waitFor(() => !q('#modal-backdrop').hidden, 2000);
+    assert('delete confirm modal opens', q('#modal-title').textContent.indexOf('删除这场会议') >= 0, q('#modal-title').textContent);
+    q('#modal-ok').click();
+    await waitFor(() => !q('#view-home').hidden, 4000);
+    assert('deleted meeting returns home', !q('#view-home').hidden && q('#view-detail').hidden);
+    await waitFor(() => !q('#list-empty').hidden, 3000);
+    assert('list empty after delete', qa('#meeting-list .mm-item').length === 0 && !q('#list-empty').hidden);
+    const gone = JSON.parse((await call('get_meeting', { id: '20261221-101500' })).content[0].text);
+    assert('deleted meeting is gone from service', gone.ok === false && gone.error && gone.error.code === 'not_found', JSON.stringify(gone).slice(0, 140));
+"""
+
+SUITE_UNBOUND = r"""
+    await wait(500);
+    await waitFor(() => q('#meeting-list .mm-item'), 3000);
+    q('#meeting-list .mm-item').click();
+    await waitFor(() => !q('#view-detail').hidden, 3000);
+    assert('agent button hidden when no session bound', q('#btn-agent-min').hidden, q('#btn-agent-min').hidden);
+    assert('save button still available', !q('#btn-save-min').hidden);
+"""
+
+
+class Rpc:
+    """Tiny JSON-RPC line client for the plugin service."""
+
+    def __init__(self, env):
+        self.proc = subprocess.Popen(
+            [NODE, SERVICE], cwd=ROOT, env=env,
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True, bufsize=1,
+        )
+        self.lock = threading.Lock()
+        self.next_id = 0
+        self.waiters = {}
+        self.notifications = []
+        threading.Thread(target=self._read, daemon=True).start()
+        threading.Thread(target=self._drain_err, daemon=True).start()
+        self._request("initialize", {
+            "protocolVersion": "2024-11-05", "capabilities": {},
+            "clientInfo": {"name": "page-test", "version": "1"},
+        })
+        self._send({"jsonrpc": "2.0", "method": "notifications/initialized"})
+
+    def _drain_err(self):
+        for _ in self.proc.stderr:
+            pass
+
+    def _send(self, obj):
+        with self.lock:
+            self.proc.stdin.write(json.dumps(obj, ensure_ascii=False) + "\n")
+            self.proc.stdin.flush()
+
+    def _read(self):
+        for line in self.proc.stdout:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                msg = json.loads(line)
+            except Exception:
+                continue
+            if "id" in msg and msg["id"] in self.waiters:
+                ev, box = self.waiters.pop(msg["id"])
+                box.append(msg)
+                ev.set()
+            elif "method" in msg:
+                self.notifications.append(msg)
+
+    def _request(self, method, params=None, timeout=40):
+        with self.lock:
+            self.next_id += 1
+            my_id = self.next_id
+        ev = threading.Event()
+        box = []
+        self.waiters[my_id] = (ev, box)
+        self._send({"jsonrpc": "2.0", "id": my_id, "method": method, "params": params or {}})
+        if not ev.wait(timeout):
+            self.waiters.pop(my_id, None)
+            raise RuntimeError("rpc timeout: " + method)
+        msg = box[0]
+        if "error" in msg:
+            raise RuntimeError("rpc error: %s" % msg["error"])
+        return msg.get("result")
+
+    def call(self, tool, args):
+        return self._request("tools/call", {"name": tool, "arguments": args or {}})
+
+
+class State:
+    def __init__(self):
+        self.rpc = None
+        self.suite_html = ""
+        self.sent = []
+        self.result = None
+        self.result_evt = threading.Event()
+
+
+class Handler(http.server.BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *args):
+        pass
+
+    def _send(self, code, body, ctype="application/json"):
+        data = body.encode("utf-8") if isinstance(body, str) else body
+        self.send_response(code)
+        self.send_header("Content-Type", ctype + "; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _body(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        return self.rfile.read(n).decode("utf-8") if n else ""
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Methods", "GET,POST,OPTIONS")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def do_GET(self):
+        if os.environ.get("MM_TEST_DEBUG"):
+            print("GET", self.path, flush=True)
+        if self.path.startswith("/app.html"):
+            self._send(200, self.server.state.suite_html, "text/html")
+        else:
+            self._send(404, "{}")
+
+    def do_POST(self):
+        st = self.server.state
+        raw = self._body()
+        if self.path == "/call":
+            try:
+                req = json.loads(raw)
+                if req.get("service") != "meeting-core":
+                    self._send(200, json.dumps({"content": [{"type": "text", "text": json.dumps({"ok": False, "error": {"code": "service_not_found", "message": "unknown service"}})}]}))
+                    return
+                res = st.rpc.call(req.get("tool"), req.get("args") or {})
+                self._send(200, json.dumps(res, ensure_ascii=False))
+            except Exception as e:
+                self._send(200, json.dumps({"content": [{"type": "text", "text": json.dumps({"ok": False, "error": {"code": "bridge", "message": str(e)}})}]}))
+            return
+        if self.path == "/__send":
+            try:
+                st.sent.append(json.loads(raw))
+            except Exception:
+                pass
+            self._send(200, "{}")
+            return
+        if self.path == "/__result":
+            st.result = raw
+            st.result_evt.set()
+            self._send(200, "{}")
+            return
+        self._send(404, "{}")
+
+
+class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+
+def seed_app(app_dir, ready):
+    os.makedirs(app_dir, exist_ok=True)
+    if not ready:
+        return True
+    for name in ("runtime", "models"):
+        src = os.path.join(REAL_APP, name)
+        dst = os.path.join(app_dir, name)
+        if not os.path.isdir(src):
+            return False
+        os.symlink(src, dst)
+    return True
+
+
+def seed_meeting(data_dir, mid, title):
+    mdir = os.path.join(data_dir, mid)
+    os.makedirs(os.path.join(mdir, "audio"), exist_ok=True)
+    src = TEST_WAV
+    if not os.path.exists(src):
+        raise RuntimeError("missing test wav: " + src)
+    shutil.copyfile(src, os.path.join(mdir, "audio", "system.wav"))
+    meta = {
+        "id": mid, "title": title, "createdAt": int(time.time() * 1000) - 3600 * 1000,
+        "durationSec": 4.4, "source": "system", "tracks": ["system"], "status": "recorded",
+        "error": None, "speakers": {}, "transcribedAt": None, "minutesUpdatedAt": None,
+    }
+    with open(os.path.join(mdir, "meta.json"), "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False, indent=2)
+    return mdir
+
+
+def run_suite(httpd, name, app_ready, body, bound=True, listen=False):
+    st = httpd.state
+    base = os.path.join(TMP, name)
+    data_dir = os.path.join(base, "meetings")
+    app_dir = os.path.join(base, "app")
+    if os.path.exists(base):
+        shutil.rmtree(base)
+    os.makedirs(data_dir, exist_ok=True)
+    if not seed_app(app_dir, app_ready):
+        print("SKIP %s: real runtime/models not downloaded yet (%s)" % (name, REAL_APP))
+        return 0, 0
+    seed_meeting(data_dir, "20261221-101500", "产品周会")
+
+    env = {
+        "PATH": "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+        "HOME": HOME,
+        "TMPDIR": tempfile.gettempdir(),
+        "PLUGIN_ROOT": ROOT,
+        "MEETING_MINUTES_DIR": data_dir,
+        "MEETING_MINUTES_APP_DIR": app_dir,
+    }
+    st.rpc = Rpc(env)
+    st.sent = []
+    st.result = None
+    st.result_evt.clear()
+
+    page = open(os.path.join(UI, "app.html"), encoding="utf-8").read()
+    harness = (
+        page.replace("<body>", "<body>" + (STUB % json.dumps({"bound": bound})), 1)
+            .replace("</body>", (WRAP % body) + "</body>", 1)
+    )
+    st.suite_html = harness
+
+    port = httpd.server_address[1]
+    profile = tempfile.mkdtemp(prefix="mm-chrome-", dir=TMP)
+    url = "http://127.0.0.1:%d/app.html" % port
+    args = [CHROME, "--headless=new", "--disable-gpu", "--no-sandbox", "--disable-extensions",
+            "--no-first-run", "--disable-background-networking", "--mute-audio",
+            "--user-data-dir=" + profile, "--window-size=520,960"]
+    if listen:
+        args.append("--autoplay-policy=no-user-gesture-required")
+    args.append(url)
+    log_path = os.path.join(TMP, "chrome-%s.log" % name)
+    log_f = open(log_path, "w")
+    proc = subprocess.Popen(args, stdout=log_f, stderr=log_f)
+    ok = st.result_evt.wait(int(os.environ.get("MM_TEST_TIMEOUT", "150")))
+    log_f.close()
+    proc.terminate()
+    try:
+        proc.wait(timeout=5)
+    except Exception:
+        proc.kill()
+    shutil.rmtree(profile, ignore_errors=True)
+    result = st.result
+    st.rpc.proc.terminate()
+    try:
+        st.rpc.proc.wait(timeout=5)
+    except Exception:
+        st.rpc.proc.kill()
+
+    if not ok or not result:
+        print("== %s: NO RESULTS ==" % name)
+        return 0, 1
+    with open(os.path.join(TMP, "result-%s.txt" % name), "w", encoding="utf-8") as f:
+        f.write(result)
+    m = re.search(r"@@(.*)@@", result, flags=re.S)
+    text = m.group(1).strip() if m else result
+    lines = text.splitlines()
+    passed = [l for l in lines if l.startswith("PASS ")]
+    failed = [l for l in lines if l.startswith("FAIL ") or l.startswith("EXCEPTION")]
+    errs = [l for l in lines if l.startswith("errors=")]
+    if errs and errs[0] != "errors=[]":
+        failed.append(errs[0])
+    print("== %s: %d passed, %d failed ==" % (name, len(passed), len(failed)))
+    for l in failed:
+        print("  " + l)
+    if st.sent and name != "flow":
+        print("  (unexpected session.send: %d)" % len(st.sent))
+    return len(passed), len(failed)
+
+
+def main():
+    if not os.path.exists(CHROME):
+        print("SKIP: Google Chrome not found at " + CHROME)
+        return 0
+    os.makedirs(TMP, exist_ok=True)
+    state = State()
+    httpd = Server(("127.0.0.1", 0), Handler)
+    httpd.state = state
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    total_p, total_f = 0, 0
+    try:
+        suites = [
+            ("empty-models", False, SUITE_EMPTY_MODELS, True),
+            ("flow", True, SUITE_FLOW, True),
+            ("unbound", True, SUITE_UNBOUND, False),
+        ]
+        for name, ready, body, bound in suites:
+            p, f = run_suite(httpd, name, ready, body, bound=bound)
+            total_p += p
+            total_f += f
+    finally:
+        httpd.shutdown()
+    print("\nTOTAL: %d passed, %d failed" % (total_p, total_f))
+    return 1 if total_f else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

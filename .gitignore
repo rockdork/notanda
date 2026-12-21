@@ -1,0 +1,15 @@
+# 临时区（唯一：仓根 .tmp/，用完即删）
+.tmp/
+
+# 插件打包产物
+dist-plugin/
+
+# 依赖与本地环境（本项目运行期零依赖，仅兜底）
+node_modules/
+.env
+*.db
+
+# 本机杂项
+.DS_Store
+__pycache__/
+*.pyc

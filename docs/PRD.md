@@ -1,0 +1,106 @@
+# Meeting Minutes（会议纪要）for Mira · PRD
+
+## 背景
+
+用户从 Obsidian 的小记迁移到 Mira，希望有一款和豆包「会议纪要」同类的插件：**本机采集麦克风 + 系统音频，本地转写并区分说话人，再让会话里的智能体整理纪要**。调研结论：Mira 插件市场与连接器里只有读 Zoom / 飞书 / Granola 等云端现成记录的工具，没有「本地录音 → 转写 → 纪要」的闭环；DSH 有 `@huliux/dsh-asr-plugin`、`dsh-plugin-live-meeting` 可参考。第一版只做 Mira，结构上把宿主无关的服务核心与 Mira 适配壳分开，数据全落普通文件，方便日后迁到 DSH / Obsidian。
+
+## 目标
+
+1. Mira 右侧栏一个面板完成：开始/停止录音 → 本地转写 → 改说话人名 → 写纪要 → 发给智能体。
+2. 麦克风 + 系统声音双轨采集（仅 mac），输出标准 WAV，任何工具都能读。
+3. 转写在本机完成（sherpa-onnx：SenseVoice + pyannote 分割 + CAM++ 声纹），带时间戳和说话人标签。
+4. 纪要由当前会话智能体根据 `transcript.md` 写入 `minutes.md`，面板自动刷新；也支持手写保存。
+5. 数据可迁移：每场会议一个文件夹，纯文件存放；核心服务不 import Mira 任何 API，对外只有 MCP。
+
+## 功能状态
+
+| 能力 | 状态 | 说明 |
+|---|---|---|
+| 录音（双轨 / 仅系统 / 仅麦克风） | ✅ | Swift helper `mm-capture`：ScreenCaptureKit 系统音频 + CoreAudio 麦克风，16 kHz 单声道 WAV；经 `service-smoke` 实测系统声音录制并转写 |
+| 录音中状态与计时 | ✅ | 状态推送 `recording`，面板实时计时、`space.ui.status` 同步 |
+| 历史会议列表 | ✅ | 倒序、状态徽标、空态 |
+| 本地转写（时间戳 + 说话人） | ✅ | 任务队列 + 进度推送；输出 `transcript.jsonl` / `transcript.md`；用 `zh.wav` 实测通过 |
+| 说话人改名 / 会议改名 | ✅ | 写入 `meta.json`，转写稿 Markdown 同步 |
+| 纪要编辑 / 保存 | ✅ | 手写 `minutes.md`；保存后按钮置灰、提示「已保存」 |
+| 发给智能体生成纪要 | ✅ | `space.session.send('make-minutes', selection)`，轮询 `minutesUpdatedAt` 刷新并提示 |
+| 模型 / 运行时一键下载与校验 | ✅ | 系统 curl、代理探测、断点续传、重试、镜像回退、SHA-256 校验；本机实测 38 秒下完全部资产 |
+| 权限检测与跳转系统设置 | ✅ | 麦克风 / 屏幕录制状态；打开系统设置对应页 |
+| 在访达中显示 / 删除到 `.trash` | ✅ | 可恢复删除 |
+| 中英双语 | ✅ | `t(zh, en)`，`zh` 前缀跟随宿主语言；中文界面已在无头 Chrome 验证 |
+| 多说话人实测 / 英文与方言效果 | ⚠️ | 仅单人中文样例验证；多人聚类阈值、英文准确度未评测 |
+| AEC 回声消除 | ❌ | 双轨同录时不消除系统声音回灌 |
+| Windows / Linux | ❌ | 仅 macOS |
+
+## 非目标（第一版明确不做）
+
+- 会中实时转写字幕、实时滚动摘要（当前是录完再转写）。
+- 入会机器人 / 日历自动检测开会 / 自动开始录音。
+- 云端 STT 或云端同步；模型与会议数据都只在本机。
+- DSH / Obsidian 适配壳（本轮只做 Mira；core 与数据格式已按可迁移设计）。
+- 说话人声纹库跨会议识别固定人名、会议纪要模板自定义。
+- 转录稿全文搜索、导出 PDF/Word。
+
+## 入口形态
+
+| 形态 | 清单位置 | 说明 |
+|---|---|---|
+| 会议纪要面板 | `contributes.apps[id=meeting]`，`ui: pro.mira/ui/app.html`，`scope: session`，`surfaces: [desktop, web]`，`status: true` | 首页（录音 + 历史）/ 详情（转写 + 纪要）；会话内可「发给智能体生成纪要」 |
+| 服务 | `extensions["pro.mira"].services[id=meeting-core]`，`.mcp.json` 里 `node pro.mira/service/server.mjs` | 页面通过 `space.service.call('meeting-core', tool, args)` 调用，服务 idle 600 秒后由宿主回收 |
+
+清单权限：`host:service`、`session:prompt`；`requires: { host: local, os: [darwin] }`。
+
+## 数据模型
+
+会议根目录 `~/MeetingMinutes/<id>/`（env `MEETING_MINUTES_DIR` 可覆盖），`id` 为 `YYYYMMDD-HHmmss`（同秒重复加 `-2`）：
+
+```text
+<id>/
+├── meta.json         { id, title, createdAt, durationSec, source, tracks, status, error, speakers, transcribedAt, minutesUpdatedAt }
+├── audio/
+│   ├── mic.wav       麦克风轨（按来源存在）
+│   ├── system.wav    系统声音轨（按来源存在）
+│   ├── mixed.wav     双轨混音结果（转写时生成，不进 git）
+│   └── segs/         切给 SenseVoice 的分段 WAV（转写临时产物）
+├── transcript.md     人读转写稿
+├── transcript.jsonl  每行 {"start":秒, "end":秒, "speaker":"S1", "text":"..."}
+└── minutes.md        纪要（用户或智能体写入）
+```
+
+- `meta.status`：`recording` → `recorded` → `transcribed`（失败为 `failed` + `error`）。
+- `meta.speakers`：`{"S1": "张三"}` 显示名映射；改名不改 `transcript.jsonl` 里的稳定标签，仅影响展示与 `transcript.md`。
+- 删除：整个会议目录移到 `~/MeetingMinutes/.trash/`。
+- 应用支持目录 `~/Library/Application Support/MeetingMinutes/`（env `MEETING_MINUTES_APP_DIR` 可覆盖）：`runtime/`（sherpa-onnx bin/lib）、`models/`（`model.int8.onnx`、`tokens.txt`、`pyannote/model.int8.onnx`、`campplus.onnx`）、`downloads/`（.part 与归档缓存）、`state/`（录音进程状态）。
+
+## 服务接口（MCP `meeting-core`）
+
+所有工具返回 `{ content: [{ type: 'text', text: '{"ok":true,"data":...}' }] }`，失败为 `{"ok":false,"error":{"code","message"}}`。服务主动推送 `meeting/state` 通知，`params.state = { assets, job, recording, permissions }`。
+
+| 工具 | 入参 | 返回 / 作用 |
+|---|---|---|
+| `status` | — | 当前 `assets` / `job` / `recording` / `permissions` |
+| `start_recording` | `{ title?, source?: both\|mic\|system }` | 创建会议目录并启动 `mm-capture`；返回 `{ meetingId, title, tracks, startedAt }` |
+| `stop_recording` | — | 结束录制并收敛音频、时长、状态 |
+| `list_meetings` | — | 会议摘要列表（含 `hasTranscript` / `hasMinutes` / `status` 等） |
+| `get_meeting` | `{ id }` | `{ meta, dir, transcript, transcriptMarkdown, minutes }` |
+| `transcribe` | `{ id }` | 启动后台任务（分割 → 聚类 → 识别）；进度经 `job` 推送；已有任务在跑时返回冲突 |
+| `update_meeting` | `{ id, title?, speakers? }` | 改标题 / 说话人显示名 |
+| `save_minutes` | `{ id, markdown }` | 写 `minutes.md`，更新 `minutesUpdatedAt` |
+| `delete_meeting` | `{ id }` | 移到 `.trash/` |
+| `reveal_meeting` | `{ id }` | 访达中打开会议目录 |
+| `prepare_models` | — | 后台下载并校验运行时与模型（约 316 MB） |
+| `open_permission_settings` | `{ target: mic\|screen }` | 打开 macOS 隐私设置对应页 |
+
+## 技术约束
+
+- **零 npm 依赖**：`pro.mira/service/*.mjs` 只用 Node 标准库；页面是自包含单文件 HTML（内联 CSS/JS），无构建步骤、无外链资源。
+- **服务与宿主解耦**：服务只认 `PLUGIN_ROOT`、`MEETING_MINUTES_DIR`、`MEETING_MINUTES_APP_DIR`、`MEETING_MINUTES_PROXY` 四个 env；不读 Mira 路径。日后做 DSH / Obsidian 壳时复用同一服务与数据布局。
+- **页面沙箱**：禁止 `localStorage` / `alert` / 外链 / 直接网络；唯一通道是 `space.service.call('meeting-core', ...)`；推送用 `space.service.onStream('meeting-core', cb)`（事件取 `evt.state || evt.params.state`），失败靠定时轮询兜底；`space.ui.status(short, line)` 只在录音时输出计时。所有 `hidden` 元素依赖全局 `[hidden]{display:none !important}` 保证生效。
+- **状态轮询**：首页历史每 8 秒刷新；详情每 6 秒 `reloadCurrent`（聚焦中的标题输入框不回写；等待智能体写纪要时若 `minutesUpdatedAt` 变化则提示「纪要已更新」）；任务运行中或等待写入时每 1.5 秒拉 `status`。
+- **音频参数**：16 kHz 单声道 16-bit PCM WAV；双轨先混音再转写；pyannote 分割 → 段内 CAM++ 声纹余弦聚类（阈值 0.5）→ 每段 SenseVoice（语言 auto）。
+- **模型下载**：`curl -f -L --connect-timeout 20 --speed-limit 2000 --speed-time 30`，有 `.part` 时 `-C -` 续传；每个 URL 最多试 2 次；先校验大小与 SHA-256 再原子改名；归档用 `tar -xjf` 解出目标文件并二次校验。代理优先级：`MEETING_MINUTES_PROXY` → 环境变量 → `scutil --proxy`。资产清单与固定校验值在 `assets.mjs`（sherpa-onnx v1.12.14 universal2、SenseVoice 2024-07-17 int8、pyannote segmentation 3.0、CAM++ zh-cn 16k）。
+- **原生采集**：`native/capture.swift` 由 `scripts/build-native.mjs` 编译为 `pro.mira/bin/mm-capture`；`--check` 返回麦克风授权状态与屏幕录制是否开启，`--out` + `--tracks` + `--watch-stdin` 录音，stdin 关闭即收敛文件退出。
+- **模型下载代理/网络限制**：本机实测 Node `fetch` 直连 GitHub 超时，因此下载统一走系统 curl；Mira 启动服务的 env 里没有代理变量，所以必须自己解析系统代理。
+
+## 变更日志
+
+- **0.1.0**（2026-12-21）：首个版本。录音（双轨/系统/麦克风）、本地转写与说话人区分、说话人改名、纪要编辑保存、发给智能体生成纪要、模型下载与校验、权限检测、访达显示、可恢复删除、中英双语；61 项无头 Chrome 页面回归与端到端服务冒烟通过。

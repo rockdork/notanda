@@ -1,0 +1,16 @@
+{
+  "name": "meeting-minutes-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Meeting Minutes (会议纪要) — local recording, speaker-labeled transcription and minutes drafting for Mira.",
+  "license": "MIT",
+  "scripts": {
+    "build:native": "node scripts/build-native.mjs",
+    "check": "~/.mirasim/bin/mirasim-publish plugin check .",
+    "dev": "~/.mirasim/bin/mirasim-publish plugin dev .",
+    "dev:off": "~/.mirasim/bin/mirasim-publish plugin dev --off",
+    "pack": "~/.mirasim/bin/mirasim-publish plugin pack .",
+    "smoke": "node tests/service-smoke.mjs",
+    "test:pages": "python3 tests/test-pages.py"
+  }
+}

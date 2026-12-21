@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meeting Minutes</title>
+<style>
+:root {
+  --mm-bg: var(--background, #ffffff);
+  --mm-fg: var(--foreground, #1b1b1f);
+  --mm-card: var(--card, #f5f5f6);
+  --mm-border: var(--border, #e3e3e6);
+  --mm-primary: var(--primary, #e36d32);
+  --mm-on-primary: var(--primary-foreground, #ffffff);
+  --mm-muted: var(--muted-foreground, #78787f);
+  --mm-hover: color-mix(in srgb, var(--mm-fg) 7%, transparent);
+  --mm-red: #dc4c4c;
+  --mm-green: #2f9e5b;
+  --mm-yellow: #d19a1e;
+  --mm-font: var(--font-sans, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--mm-bg);
+  color: var(--mm-fg);
+  font-family: var(--mm-font);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; border: 0; background: transparent; color: inherit; cursor: pointer; padding: 0; appearance: none; }
+button:disabled { cursor: not-allowed; opacity: .5; }
+input, textarea, select { font: inherit; color: inherit; }
+#app { height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+
+.mm-header {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px 8px; border-bottom: 1px solid var(--mm-border);
+}
+.mm-logo {
+  width: 24px; height: 24px; border-radius: 7px; flex: 0 0 auto;
+  background: linear-gradient(135deg, #ff9a4d, #f0564a);
+  display: flex; align-items: center; justify-content: center; color: #fff;
+}
+.mm-logo svg { width: 14px; height: 14px; }
+.mm-title { font-weight: 600; font-size: 14.5px; }
+.mm-spacer { flex: 1 1 auto; }
+.mm-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; padding: 2px 8px; border-radius: 999px;
+  border: 1px solid var(--mm-border); color: var(--mm-muted);
+  white-space: nowrap;
+}
+.mm-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mm-muted); }
+.mm-dot.ok { background: var(--mm-green); }
+.mm-dot.warn { background: var(--mm-yellow); }
+.mm-dot.rec { background: var(--mm-red); animation: mm-pulse 1.2s infinite; }
+@keyframes mm-pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+.mm-iconbtn {
+  width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--mm-muted); flex: 0 0 auto;
+}
+.mm-iconbtn:hover { background: var(--mm-hover); color: var(--mm-fg); }
+.mm-iconbtn svg { width: 15px; height: 15px; }
+
+.mm-main { flex: 1 1 auto; overflow: auto; padding: 14px; }
+[hidden] { display: none !important; }
+.mm-card {
+  background: var(--mm-card); border: 1px solid var(--mm-border); border-radius: 12px; padding: 12px;
+}
+.mm-banner {
+  display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px;
+  background: color-mix(in srgb, var(--mm-yellow) 10%, var(--mm-card));
+  border: 1px solid color-mix(in srgb, var(--mm-yellow) 35%, var(--mm-border));
+  border-radius: 12px; padding: 10px 12px; font-size: 13px;
+}
+.mm-banner.err { background: color-mix(in srgb, var(--mm-red) 8%, var(--mm-card)); border-color: color-mix(in srgb, var(--mm-red) 35%, var(--mm-border)); }
+.mm-banner .mm-grow { flex: 1 1 auto; min-width: 0; }
+.mm-banner strong { display: block; font-size: 13px; margin-bottom: 2px; }
+.mm-banner p { margin: 0; color: var(--mm-muted); }
+
+.mm-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 32px; padding: 0 12px; border-radius: 9px; font-size: 13px; font-weight: 500;
+  border: 1px solid var(--mm-border); background: var(--mm-bg); color: var(--mm-fg); white-space: nowrap;
+}
+.mm-btn:hover { background: var(--mm-hover); }
+.mm-btn.primary { background: var(--mm-primary); border-color: transparent; color: var(--mm-on-primary); }
+.mm-btn.primary:hover { filter: brightness(.95); background: var(--mm-primary); }
+.mm-btn.danger { color: var(--mm-red); }
+.mm-btn.danger:hover { background: color-mix(in srgb, var(--mm-red) 10%, transparent); }
+.mm-btn.sm { height: 26px; padding: 0 9px; font-size: 12px; border-radius: 7px; }
+.mm-btn.ghost { border-color: transparent; background: transparent; color: var(--mm-muted); }
+.mm-btn.ghost:hover { color: var(--mm-fg); background: var(--mm-hover); }
+.mm-btn svg { width: 14px; height: 14px; flex: 0 0 auto; }
+
+/* ---- home ---- */
+.mm-record { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.mm-record-title {
+  width: 100%; height: 36px; padding: 0 11px; border-radius: 9px;
+  border: 1px solid var(--mm-border); background: var(--mm-bg); outline: none;
+}
+.mm-record-title:focus { border-color: var(--mm-primary); }
+.mm-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mm-seg { display: inline-flex; border: 1px solid var(--mm-border); border-radius: 9px; overflow: hidden; }
+.mm-seg button { height: 30px; padding: 0 10px; font-size: 12.5px; color: var(--mm-muted); border-right: 1px solid var(--mm-border); }
+.mm-seg button:last-child { border-right: 0; }
+.mm-seg button.on { background: color-mix(in srgb, var(--mm-primary) 14%, transparent); color: var(--mm-primary); font-weight: 600; }
+.mm-hint { font-size: 12px; color: var(--mm-muted); }
+.mm-rec-btn { height: 38px; padding: 0 18px; font-size: 14px; border-radius: 10px; }
+.mm-rec-live {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px;
+  background: color-mix(in srgb, var(--mm-red) 8%, var(--mm-card));
+  border: 1px solid color-mix(in srgb, var(--mm-red) 35%, var(--mm-border)); margin-bottom: 14px;
+}
+.mm-rec-live .mm-time { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 15px; }
+.mm-list-head { display: flex; align-items: center; margin: 4px 0 8px; font-size: 12.5px; color: var(--mm-muted); }
+.mm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.mm-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 11px;
+  border: 1px solid var(--mm-border); background: var(--mm-card); cursor: pointer;
+}
+.mm-item:hover { border-color: color-mix(in srgb, var(--mm-primary) 45%, var(--mm-border)); }
+.mm-item-main { flex: 1 1 auto; min-width: 0; }
+.mm-item-title { font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mm-item-sub { font-size: 12px; color: var(--mm-muted); margin-top: 1px; }
+.mm-badge { font-size: 11.5px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--mm-border); color: var(--mm-muted); white-space: nowrap; }
+.mm-badge.ok { color: var(--mm-green); border-color: color-mix(in srgb, var(--mm-green) 40%, var(--mm-border)); }
+.mm-badge.warn { color: var(--mm-yellow); border-color: color-mix(in srgb, var(--mm-yellow) 40%, var(--mm-border)); }
+.mm-badge.rec { color: var(--mm-red); border-color: color-mix(in srgb, var(--mm-red) 40%, var(--mm-border)); }
+.mm-empty { text-align: center; color: var(--mm-muted); font-size: 13px; padding: 28px 12px; }
+
+/* ---- detail ---- */
+.mm-detail-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.mm-detail-title {
+  flex: 1 1 auto; min-width: 0; height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid transparent;
+  background: transparent; font-size: 15.5px; font-weight: 600; outline: none;
+}
+.mm-detail-title:hover { border-color: var(--mm-border); }
+.mm-detail-title:focus { border-color: var(--mm-primary); background: var(--mm-bg); }
+.mm-meta { font-size: 12px; color: var(--mm-muted); margin: 0 0 10px 34px; }
+.mm-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.mm-job { margin-bottom: 10px; }
+.mm-progress { height: 6px; border-radius: 999px; background: var(--mm-card); overflow: hidden; border: 1px solid var(--mm-border); }
+.mm-progress > i { display: block; height: 100%; background: var(--mm-primary); transition: width .3s; }
+.mm-job-text { font-size: 12px; color: var(--mm-muted); margin-top: 4px; display: flex; justify-content: space-between; gap: 8px; }
+.mm-sect { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--mm-muted); margin: 14px 0 6px; }
+.mm-turns { display: flex; flex-direction: column; gap: 8px; }
+.mm-turn { display: flex; gap: 8px; align-items: flex-start; }
+.mm-turn-time { flex: 0 0 auto; width: 42px; font-size: 11.5px; color: var(--mm-muted); font-variant-numeric: tabular-nums; padding-top: 4px; }
+.mm-turn-body { flex: 1 1 auto; min-width: 0; }
+.mm-spk {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; padding: 1px 7px;
+  border-radius: 999px; background: color-mix(in srgb, var(--mm-primary) 12%, transparent); color: var(--mm-primary);
+  margin-bottom: 2px;
+}
+.mm-spk:hover { background: color-mix(in srgb, var(--mm-primary) 22%, transparent); }
+.mm-turn-text { font-size: 13.5px; white-space: pre-wrap; word-break: break-word; }
+.mm-transcript-empty { font-size: 13px; color: var(--mm-muted); padding: 14px 0; }
+.mm-minutes {
+  width: 100%; min-height: 180px; resize: vertical; padding: 10px 12px; border-radius: 11px;
+  border: 1px solid var(--mm-border); background: var(--mm-card); outline: none; line-height: 1.6;
+}
+.mm-minutes:focus { border-color: var(--mm-primary); background: var(--mm-bg); }
+.mm-minfoot { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.mm-minfoot .mm-hint { margin-left: auto; }
+
+/* ---- modal ---- */
+.mm-modal-backdrop { position: fixed; inset: 0; z-index: 9000; background: rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.mm-modal { width: min(360px, 92vw); background: var(--mm-bg); border: 1px solid var(--mm-border); border-radius: 14px; padding: 14px; box-shadow: 0 16px 48px rgba(0,0,0,.25); }
+.mm-modal h3 { margin: 0 0 8px; font-size: 14.5px; }
+.mm-modal p { margin: 0 0 12px; font-size: 13px; color: var(--mm-muted); }
+.mm-modal input { width: 100%; height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--mm-border); background: var(--mm-card); outline: none; margin-bottom: 12px; }
+.mm-modal input:focus { border-color: var(--mm-primary); }
+.mm-modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.mm-toast {
+  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 9500;
+  background: color-mix(in srgb, var(--mm-fg) 88%, transparent); color: var(--mm-bg);
+  padding: 7px 14px; border-radius: 999px; font-size: 12.5px; max-width: 86vw;
+  opacity: 0; pointer-events: none; transition: opacity .18s;
+}
+.mm-toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="mm-header">
+    <div class="mm-logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    </div>
+    <div class="mm-title" id="hdr-title">会议纪要</div>
+    <div class="mm-spacer"></div>
+    <span class="mm-chip" id="hdr-assets"><span class="mm-dot" id="hdr-assets-dot"></span><span id="hdr-assets-text"></span></span>
+    <button class="mm-iconbtn" id="btn-refresh" title="刷新">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
+    </button>
+  </header>
+
+  <main class="mm-main">
+    <!-- home -->
+    <section class="mm-view" id="view-home">
+      <div id="home-banner"></div>
+      <div class="mm-rec-live" id="home-live" hidden>
+        <span class="mm-dot rec"></span>
+        <span class="mm-time" id="home-live-time">00:00</span>
+        <span id="home-live-title" style="flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
+        <button class="mm-btn danger" id="btn-home-stop">停止录音</button>
+      </div>
+      <div class="mm-card mm-record">
+        <input class="mm-record-title" id="rec-title" maxlength="120" autocomplete="off">
+        <div class="mm-row">
+          <div class="mm-seg" id="src-seg" role="group">
+            <button data-src="both">麦克风 + 系统声音</button>
+            <button data-src="system">仅系统声音</button>
+            <button data-src="mic">仅麦克风</button>
+          </div>
+          <span class="mm-hint" id="perm-hint"></span>
+        </div>
+        <div class="mm-row">
+          <button class="mm-btn primary mm-rec-btn" id="btn-start">
+            <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="7"/></svg>
+            <span>开始录音</span>
+          </button>
+          <span class="mm-hint" id="rec-hint"></span>
+        </div>
+      </div>
+      <div class="mm-list-head"><span id="list-head-text">历史会议</span></div>
+      <ul class="mm-list" id="meeting-list"></ul>
+      <div class="mm-empty" id="list-empty" hidden></div>
+    </section>
+
+    <!-- detail -->
+    <section class="mm-view" id="view-detail" hidden>
+      <div class="mm-detail-head">
+        <button class="mm-iconbtn" id="btn-back" title="返回">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <input class="mm-detail-title" id="m-title" maxlength="120" autocomplete="off">
+      </div>
+      <div class="mm-meta" id="m-meta"></div>
+      <div class="mm-toolbar" id="m-toolbar">
+        <button class="mm-btn primary" id="btn-transcribe"></button>
+        <button class="mm-btn danger" id="btn-stop" hidden>停止录音</button>
+        <button class="mm-btn" id="btn-reveal">在访达中显示</button>
+        <button class="mm-btn danger" id="btn-delete">删除</button>
+      </div>
+      <div class="mm-job" id="m-job" hidden>
+        <div class="mm-progress"><i id="m-job-bar" style="width:0%"></i></div>
+        <div class="mm-job-text"><span id="m-job-msg"></span><span id="m-job-pct"></span></div>
+      </div>
+      <div class="mm-sect">转写稿 <span id="m-tcount"></span></div>
+      <div class="mm-turns" id="m-transcript"></div>
+      <div class="mm-sect">纪要</div>
+      <textarea class="mm-minutes" id="m-minutes" placeholder=""></textarea>
+      <div class="mm-minfoot">
+        <button class="mm-btn" id="btn-save-min">保存纪要</button>
+        <button class="mm-btn primary" id="btn-agent-min">发给智能体生成纪要</button>
+        <span class="mm-hint" id="m-save-state"></span>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="mm-modal-backdrop" id="modal-backdrop" hidden>
+  <div class="mm-modal" role="dialog" aria-modal="true">
+    <h3 id="modal-title"></h3>
+    <p id="modal-text"></p>
+    <input id="modal-input" hidden>
+    <div class="mm-modal-actions">
+      <button class="mm-btn" id="modal-cancel"></button>
+      <button class="mm-btn primary" id="modal-ok"></button>
+    </div>
+  </div>
+</div>
+<div class="mm-toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var SERVICE = 'meeting-core';
+
+  // ---------- i18n ----------
+  function isZh() {
+    var lang = (typeof navigator !== 'undefined' && (navigator.language || navigator.userLanguage)) || 'zh';
+    return /^zh/i.test(lang);
+  }
+  function t(zh, en) { return isZh() ? zh : en; }
+
+  // ---------- dom helpers ----------
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
+  }
+
+  // ---------- modal ----------
+  var modalResolve = null;
+  function openModal(opts) {
+    return new Promise(function (resolve) {
+      modalResolve = resolve;
+      $('modal-title').textContent = opts.title || '';
+      $('modal-text').textContent = opts.text || '';
+      var input = $('modal-input');
+      input.hidden = !opts.input;
+      if (opts.input) {
+        input.value = opts.initial || '';
+        input.placeholder = opts.placeholder || '';
+      }
+      $('modal-cancel').textContent = opts.cancelText || t('取消', 'Cancel');
+      $('modal-ok').textContent = opts.okText || t('确定', 'OK');
+      $('modal-ok').classList.toggle('danger', !!opts.danger);
+      $('modal-backdrop').hidden = false;
+      if (opts.input) setTimeout(function () { input.focus(); input.select(); }, 20);
+    });
+  }
+  function closeModal(value) {
+    $('modal-backdrop').hidden = true;
+    var r = modalResolve; modalResolve = null;
+    if (r) r(value);
+  }
+  $('modal-cancel').addEventListener('click', function () { closeModal(null); });
+  $('modal-ok').addEventListener('click', function () {
+    var input = $('modal-input');
+    closeModal(input.hidden ? true : input.value);
+  });
+  $('modal-backdrop').addEventListener('mousedown', function (e) {
+    if (e.target === $('modal-backdrop')) closeModal(null);
+  });
+  $('modal-input').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); $('modal-ok').click(); }
+    if (e.key === 'Escape') closeModal(null);
+  });
+
+  // ---------- service bridge ----------
+  async function svc(tool, args) {
+    if (!(window.space && space.service && typeof space.service.call === 'function')) {
+      throw Object.assign(new Error(t('当前 Mira 版本不支持插件服务。', 'This Mira version does not support plugin services.')), { code: 'no_bridge' });
+    }
+    var raw = await space.service.call(SERVICE, tool, args || {});
+    var payload = raw;
+    if (payload && typeof payload === 'object' && Array.isArray(payload.content)) {
+      var textItem = payload.content.find(function (c) { return c && c.type === 'text'; });
+      var text = textItem ? textItem.text : '{}';
+      try { payload = JSON.parse(text); } catch (e) { payload = { ok: true, data: text }; }
+    }
+    if (typeof payload === 'string') {
+      try { payload = JSON.parse(payload); } catch (e) { payload = { ok: true, data: payload }; }
+    }
+    if (payload && payload.ok === false) {
+      var err = payload.error || {};
+      throw Object.assign(new Error(err.message || t('操作失败', 'Operation failed')), { code: err.code });
+    }
+    if (payload && payload.ok === true) return payload.data;
+    return payload;
+  }
+
+  // ---------- state ----------
+  var S = {
+    view: 'home',
+    status: null,
+    list: [],
+    current: null,
+    bound: false,
+    source: 'both',
+    minutesDirty: false,
+    minutesDraft: '',
+    minutesSaving: false,
+    pendingTranscribe: null,
+    jobHandledId: null,
+    waitingMinutesAt: 0,
+    lastMinutesMtime: null,
+    booted: false,
+  };
+
+  function formatDuration(sec) {
+    var s = Math.max(0, Math.round(Number(sec) || 0));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    if (h > 0) return t(h + ' 小时 ' + m + ' 分', h + 'h ' + m + 'm');
+    if (m > 0) return t(m + ' 分 ' + pad(r) + ' 秒', m + 'm ' + pad(r) + 's');
+    return t(r + ' 秒', r + 's');
+  }
+  function formatClock(sec) {
+    var s = Math.max(0, Math.floor(Number(sec) || 0));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    return h > 0 ? h + ':' + pad(m) + ':' + pad(r) : pad(m) + ':' + pad(r);
+  }
+  function formatDate(ms) {
+    var d = new Date(ms);
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function sourceLabel(src) {
+    if (src === 'both') return t('麦克风 + 系统声音', 'Mic + system audio');
+    if (src === 'system') return t('系统声音', 'System audio');
+    if (src === 'mic') return t('麦克风', 'Microphone');
+    return '';
+  }
+  function speakerName(meta, spk) {
+    var named = meta && meta.speakers && meta.speakers[spk];
+    if (named && String(named).trim()) return String(named).trim();
+    var m = /^S(\d+)$/.exec(spk || '');
+    return m ? t('发言人 ' + m[1], 'Speaker ' + m[1]) : (spk || t('未知说话人', 'Unknown speaker'));
+  }
+  function isSessionBound() {
+    try {
+      return !!(window.space && space.session && typeof space.session.bound === 'function' && space.session.bound());
+    } catch (e) { return false; }
+  }
+
+  // ---------- status / data ----------
+  async function refreshStatus() {
+    try {
+      var st = await svc('status');
+      applyState(st);
+    } catch (e) {
+      $('hdr-assets-text').textContent = t('服务未启动', 'Service offline');
+      $('hdr-assets-dot').className = 'mm-dot warn';
+    }
+  }
+
+  function applyState(st) {
+    if (!st || !st.assets) return;
+    var prev = S.status;
+    S.status = st;
+    lastStatusAt = Date.now();
+    // recording ended?
+    if (prev && prev.recording && prev.recording.active && st.recording && !st.recording.active) {
+      refreshList();
+      if (S.current && S.current.meta.id === prev.recording.meetingId) reloadCurrent();
+      refreshStatus();
+    }
+    // job transitions
+    if (st.job && st.job.state !== 'running' && S.jobHandledId !== st.job.id) {
+      S.jobHandledId = st.job.id;
+      onJobFinished(st.job);
+    }
+    sync();
+  }
+
+  function onJobFinished(job) {
+    if (job.state === 'error') {
+      if (job.kind === 'transcribe') toast(t('转写失败：', 'Transcription failed: ') + (job.error || ''));
+      if (job.kind === 'prepare') toast(t('模型下载失败：', 'Model download failed: ') + (job.error || ''));
+      return;
+    }
+    if (job.kind === 'prepare') {
+      toast(t('本地模型已就绪', 'Local models are ready'));
+      if (S.pendingTranscribe) {
+        var id = S.pendingTranscribe;
+        S.pendingTranscribe = null;
+        startTranscribe(id);
+      }
+      return;
+    }
+    if (job.kind === 'transcribe') {
+      toast(job.message || t('转写完成', 'Transcription finished'));
+      refreshList();
+      if (S.current && S.current.meta.id === job.meetingId) reloadCurrent();
+    }
+  }
+
+  async function refreshList() {
+    try {
+      var r = await svc('list_meetings');
+      S.list = r.meetings || [];
+      renderList();
+    } catch (e) { /* keep old list */ }
+  }
+
+  async function openMeeting(id, silent) {
+    try {
+      var m = await svc('get_meeting', { id: id });
+      var prevMtime = S.lastMinutesMtime;
+      var agentWrote = !!(S.waitingMinutesAt && S.current && S.current.meta.id === id && m.meta.minutesUpdatedAt && m.meta.minutesUpdatedAt !== prevMtime);
+      var keepDraft = S.current && S.current.meta.id === id && S.minutesDirty;
+      S.current = m;
+      S.view = 'detail';
+      if (!keepDraft || agentWrote) {
+        S.minutesDirty = false;
+        S.minutesDraft = m.minutes || '';
+      }
+      S.lastMinutesMtime = m.meta.minutesUpdatedAt || null;
+      if (agentWrote) {
+        S.waitingMinutesAt = 0;
+        $('m-save-state').textContent = t('纪要已更新', 'Minutes updated');
+        toast(t('智能体已写入纪要', 'The agent wrote the minutes'));
+      }
+      if (document.activeElement !== $('m-title')) $('m-title').value = m.meta.title || '';
+      sync();
+    } catch (e) {
+      if (!silent) toast(e.message || t('打开会议失败', 'Failed to open meeting'));
+      S.view = 'home';
+      sync();
+    }
+  }
+
+  async function reloadCurrent(silent) {
+    if (!S.current) return;
+    await openMeeting(S.current.meta.id, silent !== false);
+  }
+
+  // ---------- actions ----------
+  async function doStartRecording() {
+    var title = $('rec-title').value.trim();
+    var btn = $('btn-start');
+    btn.disabled = true;
+    try {
+      await svc('start_recording', { title: title, source: S.source });
+      $('rec-title').value = '';
+      var st = await svc('status');
+      applyState(st);
+      if (st.recording && st.recording.meetingId) {
+        await refreshList();
+        await openMeeting(st.recording.meetingId);
+      }
+    } catch (e) {
+      btn.disabled = false;
+      handleActionError(e);
+      return;
+    }
+    btn.disabled = false;
+    refreshStatus();
+  }
+
+  function handleActionError(e) {
+    var code = e && e.code;
+    if (code === 'mic_permission_denied' || code === 'screen_permission_denied' || code === 'system_start_failed') {
+      var isMic = code === 'mic_permission_denied';
+      openModal({
+        title: t('需要系统权限', 'Permission needed'),
+        text: e.message || '',
+        okText: t('打开系统设置', 'Open System Settings'),
+        cancelText: t('知道了', 'Got it'),
+      }).then(function (ok) {
+        if (ok) svc('open_permission_settings', { target: isMic ? 'mic' : 'screen' }).catch(function () {});
+      });
+      return;
+    }
+    toast((e && e.message) || t('操作失败', 'Operation failed'));
+  }
+
+  async function doStopRecording() {
+    try {
+      await svc('stop_recording');
+      await refreshStatus();
+      await refreshList();
+      if (S.current) await openMeeting(S.current.meta.id, true);
+      var st = await svc('status');
+      applyState(st);
+    } catch (e) { toast((e && e.message) || t('停止失败', 'Stop failed')); }
+  }
+
+  async function ensureModelsThen(action) {
+    var st = S.status;
+    if (!st || !st.assets) { await refreshStatus(); st = S.status; }
+    if (st.assets.ready) { action(); return; }
+    if (st.job && st.job.state === 'running' && st.job.kind === 'prepare') {
+      S.pendingTranscribe = action.pendingId || null;
+      toast(t('模型正在下载，请稍候', 'Models are downloading, please wait'));
+      return;
+    }
+    var ok = await openModal({
+      title: t('下载本地语音模型', 'Download local speech models'),
+      text: t('首次使用需要下载转写运行时与模型（约 310 MB，只下载一次）。下载全部在本机完成，音频不会上传。', 'First use downloads the local runtime and models (~310 MB, once). Audio never leaves this computer.'),
+      okText: t('开始下载', 'Download'),
+    });
+    if (!ok) return;
+    try {
+      S.pendingTranscribe = action.pendingId || null;
+      await svc('prepare_models');
+      refreshStatus();
+    } catch (e) { toast(e.message || t('下载启动失败', 'Could not start download')); }
+  }
+
+  async function startTranscribe(id) {
+    try {
+      await svc('transcribe', { id: id });
+      S.jobHandledId = null;
+      await refreshStatus();
+      if (S.current && S.current.meta.id === id) await openMeeting(id, true);
+    } catch (e) { toast(e.message || t('转写启动失败', 'Could not start transcription')); }
+  }
+
+  function doTranscribe() {
+    if (!S.current) return;
+    var id = S.current.meta.id;
+    var clk = function () { return startTranscribe(id); };
+    clk.pendingId = id;
+    ensureModelsThen(clk);
+  }
+
+  async function doRenameSpeaker(spk) {
+    if (!S.current) return;
+    var cur = speakerName(S.current.meta, spk);
+    var name = await openModal({
+      title: t('修改说话人名字', 'Rename speaker'),
+      text: t('这个名字只保存在本场会议里。', 'This name is stored with this meeting only.'),
+      input: true,
+      initial: cur,
+      placeholder: t('例如：张三', 'e.g. Alice'),
+      okText: t('保存', 'Save'),
+    });
+    if (name === null) return;
+    name = String(name).trim();
+    if (!name) return;
+    try {
+      var speakers = {};
+      speakers[spk] = name;
+      var r = await svc('update_meeting', { id: S.current.meta.id, speakers: speakers });
+      S.current.meta = r.meta;
+      renderTranscript();
+    } catch (e) { toast(e.message || t('重命名失败', 'Rename failed')); }
+  }
+
+  async function doSaveMinutes(showToast) {
+    if (!S.current || S.minutesSaving) return;
+    S.minutesSaving = true;
+    try {
+      var md = $('m-minutes').value;
+      var r = await svc('save_minutes', { id: S.current.meta.id, markdown: md });
+      S.current.meta = r.meta;
+      S.current.minutes = md;
+      S.minutesDirty = false;
+      S.minutesDraft = md;
+      S.lastMinutesMtime = r.meta.minutesUpdatedAt || null;
+      $('m-save-state').textContent = t('已保存', 'Saved');
+      $('btn-save-min').disabled = true;
+      if (showToast) toast(t('纪要已保存', 'Minutes saved'));
+    } catch (e) { toast(e.message || t('保存失败', 'Save failed')); }
+    S.minutesSaving = false;
+  }
+
+  async function doSendToAgent() {
+    if (!S.current) return;
+    if (!isSessionBound()) {
+      toast(t('请先在会话里打开「会议纪要」，再从会话右侧栏进入', 'Open Meeting Minutes from a session first'));
+      return;
+    }
+    if (!S.current.transcript || !S.current.transcript.length) {
+      toast(t('还没有转写稿，先完成转写', 'No transcript yet — transcribe first'));
+      return;
+    }
+    if (S.minutesDirty) await doSaveMinutes(false);
+    var meta = S.current.meta;
+    var selection = t(
+      '会议目录：{dir}\n标题：{title}\n时长：{dur}\n转写稿文件：{dir}/transcript.md\n纪要目标文件：{dir}/minutes.md'.replace('{dir}', S.current.dir).replace('{title}', meta.title).replace('{dur}', formatDuration(meta.durationSec)),
+      'Meeting folder: {dir}\nTitle: {title}\nDuration: {dur}\nTranscript: {dir}/transcript.md\nMinutes file: {dir}/minutes.md'.replace('{dir}', S.current.dir).replace('{title}', meta.title).replace('{dur}', formatDuration(meta.durationSec))
+    );
+    try {
+      await space.session.send('make-minutes', selection);
+      S.waitingMinutesAt = Date.now();
+      S.lastMinutesMtime = meta.minutesUpdatedAt || null;
+      $('m-save-state').textContent = t('已发给智能体，等待写入 minutes.md…', 'Sent to agent, waiting for minutes.md…');
+      toast(t('已发给智能体', 'Sent to the agent'));
+      pollMinutes();
+    } catch (e) {
+      var code = e && e.code;
+      if (code === 'no_session') toast(t('当前没有绑定会话', 'No session is bound'));
+      else if (code === 'needs_gesture') toast(t('请直接点击按钮', 'Click the button directly'));
+      else toast(t('发送失败：', 'Send failed: ') + ((e && e.message) || e));
+    }
+  }
+
+  function pollMinutes() {
+    if (!S.waitingMinutesAt) return;
+    if (Date.now() - S.waitingMinutesAt > 180000) { S.waitingMinutesAt = 0; return; }
+    setTimeout(async function () {
+      if (!S.waitingMinutesAt || !S.current) return;
+      try {
+        var m = await svc('get_meeting', { id: S.current.meta.id });
+        if (m.meta.minutesUpdatedAt && m.meta.minutesUpdatedAt !== S.lastMinutesMtime) {
+          S.current = m;
+          S.lastMinutesMtime = m.meta.minutesUpdatedAt;
+          S.minutesDirty = false;
+          S.minutesDraft = m.minutes || '';
+          $('m-minutes').value = S.minutesDraft;
+          S.waitingMinutesAt = 0;
+          $('m-save-state').textContent = t('纪要已更新', 'Minutes updated');
+          toast(t('智能体已写入纪要', 'The agent wrote the minutes'));
+          return;
+        }
+      } catch (e) { /* retry */ }
+      pollMinutes();
+    }, 3000);
+  }
+
+  async function doDelete() {
+    if (!S.current) return;
+    var ok = await openModal({
+      title: t('删除这场会议？', 'Delete this meeting?'),
+      text: t('会议文件夹会移到 ~/MeetingMinutes/.trash，之后仍可手动找回。', 'The meeting folder moves to ~/MeetingMinutes/.trash and can still be recovered by hand.'),
+      okText: t('删除', 'Delete'),
+      danger: true,
+    });
+    if (!ok) return;
+    try {
+      await svc('delete_meeting', { id: S.current.meta.id });
+      S.current = null;
+      S.view = 'home';
+      await refreshList();
+      sync();
+    } catch (e) { toast(e.message || t('删除失败', 'Delete failed')); }
+  }
+
+  // ---------- rendering ----------
+  function sync() {
+    var inDetail = S.view === 'detail' && !!S.current;
+    $('view-home').hidden = inDetail;
+    $('view-detail').hidden = !inDetail;
+    if (S.view === 'detail' && !S.current) { S.view = 'home'; $('view-home').hidden = false; $('view-detail').hidden = true; }
+    renderHeader();
+    renderHomeBanner();
+    renderLive();
+    if (inDetail) renderDetail();
+    updateStatusLine();
+  }
+
+  function renderHeader() {
+    var a = S.status && S.status.assets;
+    var dot = $('hdr-assets-dot');
+    var txt = $('hdr-assets-text');
+    if (!a) { dot.className = 'mm-dot'; txt.textContent = ''; return; }
+    var preparing = S.status.job && S.status.job.kind === 'prepare' && S.status.job.state === 'running';
+    if (preparing) { dot.className = 'mm-dot warn'; txt.textContent = t('模型下载中 ', 'Downloading ') + (S.status.job.percent || 0) + '%'; }
+    else if (a.ready) { dot.className = 'mm-dot ok'; txt.textContent = t('本地模型就绪', 'Models ready'); }
+    else { dot.className = 'mm-dot warn'; txt.textContent = t('模型未下载', 'Models missing'); }
+  }
+
+  function renderHomeBanner() {
+    var el = $('home-banner');
+    if (!S.status || !S.status.assets) { el.innerHTML = ''; return; }
+    var job = S.status.job;
+    var preparing = job && job.kind === 'prepare' && job.state === 'running';
+    if (preparing) {
+      el.innerHTML = '<div class="mm-banner"><div class="mm-grow"><strong>' + esc(t('正在下载本地语音模型', 'Downloading local speech models')) + '</strong>' +
+        '<p>' + esc(job.message || '') + '</p>' +
+        '<div class="mm-progress" style="margin-top:8px"><i style="width:' + (job.percent || 0) + '%"></i></div></div></div>';
+      return;
+    }
+    if (job && job.kind === 'prepare' && job.state === 'error') {
+      el.innerHTML = '<div class="mm-banner err"><div class="mm-grow"><strong>' + esc(t('模型下载失败', 'Model download failed')) + '</strong><p>' + esc(job.error || '') + '</p></div>' +
+        '<button class="mm-btn sm" id="banner-dl">' + esc(t('重试', 'Retry')) + '</button></div>';
+      var b = $('banner-dl'); if (b) b.addEventListener('click', function () { ensureModelsThen(function () {}); });
+      return;
+    }
+    if (S.status.assets.ready) { el.innerHTML = ''; return; }
+    el.innerHTML = '<div class="mm-banner"><div class="mm-grow"><strong>' + esc(t('首次使用需下载本地语音模型', 'Download local speech models first')) + '</strong>' +
+      '<p>' + esc(t('约 310 MB，只下载一次；转录全部在本机完成，音频不会上传。录音可以先开始。', 'About 310 MB, once; transcription runs locally and audio never leaves this computer. You can record first.')) + '</p></div>' +
+      '<button class="mm-btn sm primary" id="banner-dl">' + esc(t('下载模型', 'Download')) + '</button></div>';
+    var btn = $('banner-dl'); if (btn) btn.addEventListener('click', function () { ensureModelsThen(function () {}); });
+  }
+
+  function recordElapsed() {
+    if (!S.status || !S.status.recording || !S.status.recording.active) return 0;
+    return S.status.recording.elapsedSec + (Date.now() - S.statusFetchedAt) / 1000;
+  }
+  var lastStatusAt = Date.now();
+  Object.defineProperty(S, 'statusFetchedAt', { get: function () { return lastStatusAt; }, set: function (v) { lastStatusAt = v; } });
+
+  function renderLive() {
+    var rec = S.status && S.status.recording;
+    var active = !!(rec && rec.active);
+    $('home-live').hidden = !active;
+    if (active) {
+      $('home-live-time').textContent = formatClock(recordElapsed());
+      var item = null;
+      for (var i = 0; i < S.list.length; i++) if (S.list[i].id === rec.meetingId) item = S.list[i];
+      $('home-live-title').textContent = item ? item.title : '';
+    }
+    // permissions hint
+    var p = S.status && S.status.permissions;
+    var hint = $('perm-hint');
+    if (p) {
+      var missing = [];
+      if (p.mic === 'denied' || p.mic === 'restricted') missing.push(t('麦克风未授权', 'Microphone denied'));
+      if (!p.screen) missing.push(t('录屏与系统录音未授权', 'Screen & system audio denied'));
+      hint.textContent = missing.length ? missing.join(' · ') : '';
+      hint.style.color = missing.length ? 'var(--mm-red)' : '';
+    }
+  }
+
+  function renderList() {
+    var ul = $('meeting-list');
+    var empty = $('list-empty');
+    var rec = S.status && S.status.recording;
+    var activeId = rec && rec.active ? rec.meetingId : null;
+    if (!S.list.length) {
+      ul.innerHTML = '';
+      empty.hidden = false;
+      empty.textContent = t('还没有会议。点击上面的「开始录音」记下第一场。', 'No meetings yet. Use “Start recording” above.');
+      return;
+    }
+    empty.hidden = true;
+    ul.innerHTML = S.list.map(function (m) {
+      var badge;
+      if (activeId === m.id) badge = '<span class="mm-badge rec">' + esc(t('录音中', 'Recording')) + '</span>';
+      else if (m.status === 'transcribing') badge = '<span class="mm-badge warn">' + esc(t('转写中', 'Transcribing')) + '</span>';
+      else if (m.hasMinutes) badge = '<span class="mm-badge ok">' + esc(t('有纪要', 'Minutes')) + '</span>';
+      else if (m.hasTranscript) badge = '<span class="mm-badge ok">' + esc(t('已转写', 'Transcribed')) + '</span>';
+      else if (m.status === 'failed') badge = '<span class="mm-badge warn">' + esc(t('失败', 'Failed')) + '</span>';
+      else badge = '<span class="mm-badge">' + esc(t('待转写', 'Not transcribed')) + '</span>';
+      var sub = formatDate(m.createdAt);
+      if (m.durationSec > 0) sub += ' · ' + formatDuration(m.durationSec);
+      if (m.tracks && m.tracks.length) sub += ' · ' + m.tracks.map(function (x) { return x === 'mic' ? t('麦克风', 'Mic') : t('系统', 'System'); }).join('+');
+      return '<li class="mm-item" data-id="' + esc(m.id) + '"><div class="mm-item-main"><div class="mm-item-title">' + esc(m.title) + '</div>' +
+        '<div class="mm-item-sub">' + esc(sub) + '</div></div>' + badge + '</li>';
+    }).join('');
+  }
+  $('meeting-list').addEventListener('click', function (e) {
+    var li = e.target.closest('.mm-item');
+    if (li && li.dataset.id) openMeeting(li.dataset.id);
+  });
+
+  function renderDetail() {
+    var m = S.current;
+    if (!m) return;
+    var meta = m.meta;
+    var rec = S.status && S.status.recording;
+    var isRecThis = !!(rec && rec.active && rec.meetingId === meta.id);
+    var job = S.status && S.status.job;
+    var jobHere = job && job.state === 'running' && job.meetingId === meta.id;
+
+    var metaParts = [formatDate(meta.createdAt)];
+    if (meta.durationSec > 0) metaParts.push(formatDuration(meta.durationSec));
+    if (meta.source) metaParts.push(sourceLabel(meta.source));
+    $('m-meta').textContent = metaParts.join(' · ');
+
+    var tbtn = $('btn-transcribe');
+    tbtn.hidden = isRecThis;
+    tbtn.disabled = !!jobHere;
+    tbtn.textContent = m.transcript && m.transcript.length ? t('重新转写', 'Transcribe again') : t('开始转写', 'Transcribe');
+    $('btn-stop').hidden = !isRecThis;
+    $('btn-delete').disabled = isRecThis;
+    $('btn-reveal').disabled = false;
+
+    if (jobHere) {
+      $('m-job').hidden = false;
+      $('m-job-bar').style.width = (job.percent || 0) + '%';
+      $('m-job-msg').textContent = job.message || '';
+      $('m-job-pct').textContent = (job.percent || 0) + '%';
+    } else if (job && job.state === 'error' && job.meetingId === meta.id) {
+      $('m-job').hidden = false;
+      $('m-job-bar').style.width = '100%';
+      $('m-job-bar').style.background = 'var(--mm-red)';
+      $('m-job-msg').textContent = t('转写失败：', 'Failed: ') + (job.error || '');
+      $('m-job-pct').textContent = '';
+    } else {
+      $('m-job').hidden = true;
+      $('m-job-bar').style.background = '';
+    }
+    if (meta.status === 'failed' && meta.error && !jobHere) {
+      $('m-job').hidden = false;
+      $('m-job-bar').style.width = '100%';
+      $('m-job-bar').style.background = 'var(--mm-red)';
+      $('m-job-msg').textContent = meta.error;
+      $('m-job-pct').textContent = '';
+    }
+
+    renderTranscript();
+
+    var ta = $('m-minutes');
+    if (!S.minutesDirty && document.activeElement !== ta) {
+      ta.value = S.minutesDraft;
+    }
+    ta.placeholder = t('还没有纪要。转写完成后点「发给智能体生成纪要」，或自己在这里写。', 'No minutes yet. Transcribe, then send to the agent, or write here.');
+    $('btn-save-min').disabled = !S.minutesDirty;
+    $('btn-agent-min').hidden = !S.bound;
+    if (S.waitingMinutesAt) {
+      $('m-save-state').textContent = t('等待智能体写入 minutes.md…', 'Waiting for minutes.md…');
+    } else if (!S.minutesDirty) {
+      if ($('m-save-state').textContent === '' || $('m-save-state').textContent === t('未保存', 'Unsaved')) $('m-save-state').textContent = '';
+    }
+  }
+
+  function renderTranscript() {
+    var m = S.current;
+    if (!m) return;
+    var rows = m.transcript || [];
+    $('m-tcount').textContent = rows.length ? t(rows.length + ' 段', rows.length + ' turns') : '';
+    var box = $('m-transcript');
+    if (!rows.length) {
+      var rec = S.status && S.status.recording;
+      var isRec = rec && rec.active && rec.meetingId === m.meta.id;
+      var msg;
+      if (isRec) msg = t('录音进行中，停止后即可转写。', 'Recording in progress — stop to transcribe.');
+      else if (m.meta.status === 'failed' && m.meta.error) msg = m.meta.error;
+      else msg = t('还没有转写。点上方「开始转写」，音频只在本机处理。', 'Not transcribed yet. Click “Transcribe” above — audio is processed on this machine.');
+      box.innerHTML = '<div class="mm-transcript-empty">' + esc(msg) + '</div>';
+      return;
+    }
+    box.innerHTML = rows.map(function (r) {
+      return '<div class="mm-turn"><div class="mm-turn-time">' + esc(formatClock(r.start)) + '</div><div class="mm-turn-body">' +
+        '<button class="mm-spk" data-spk="' + esc(r.speaker) + '" title="' + esc(t('点击改名', 'Click to rename')) + '">' + esc(speakerName(m.meta, r.speaker)) + '</button>' +
+        '<div class="mm-turn-text">' + esc(r.text) + '</div></div></div>';
+    }).join('');
+  }
+  $('m-transcript').addEventListener('click', function (e) {
+    var b = e.target.closest('.mm-spk');
+    if (b && b.dataset.spk) doRenameSpeaker(b.dataset.spk);
+  });
+
+  function updateStatusLine() {
+    try {
+      if (!(window.space && space.ui && typeof space.ui.status === 'function')) return;
+      var rec = S.status && S.status.recording;
+      if (rec && rec.active) {
+        var txt = '● ' + formatClock(recordElapsed());
+        space.ui.status(txt, t('会议纪要录音中 · ', 'Meeting Minutes recording · ') + txt);
+      } else {
+        space.ui.status('', '');
+      }
+    } catch (e) { /* optional */ }
+  }
+
+  // ---------- events ----------
+  $('btn-refresh').addEventListener('click', function () { refreshStatus(); refreshList(); if (S.current) reloadCurrent(); });
+  $('btn-back').addEventListener('click', function () { S.view = 'home'; S.current = null; S.minutesDirty = false; refreshList(); sync(); });
+  $('src-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-src]');
+    if (!b) return;
+    S.source = b.dataset.src;
+    Array.prototype.forEach.call($('src-seg').children, function (x) { x.classList.toggle('on', x === b); });
+  });
+  $('btn-start').addEventListener('click', doStartRecording);
+  $('btn-home-stop').addEventListener('click', doStopRecording);
+  $('btn-stop').addEventListener('click', doStopRecording);
+  $('btn-transcribe').addEventListener('click', doTranscribe);
+  $('btn-reveal').addEventListener('click', function () {
+    if (!S.current) return;
+    svc('reveal_meeting', { id: S.current.meta.id }).catch(function (e) { toast(e.message || ''); });
+  });
+  $('btn-delete').addEventListener('click', doDelete);
+  $('btn-save-min').addEventListener('click', function () { doSaveMinutes(true); });
+  $('btn-agent-min').addEventListener('click', doSendToAgent);
+  $('m-minutes').addEventListener('input', function () {
+    S.minutesDirty = true;
+    S.minutesDraft = $('m-minutes').value;
+    $('btn-save-min').disabled = false;
+    $('m-save-state').textContent = t('未保存', 'Unsaved');
+  });
+  $('m-title').addEventListener('change', async function () {
+    if (!S.current) return;
+    var v = $('m-title').value.trim();
+    if (!v || v === S.current.meta.title) { $('m-title').value = S.current.meta.title; return; }
+    try {
+      var r = await svc('update_meeting', { id: S.current.meta.id, title: v });
+      S.current.meta = r.meta;
+      refreshList();
+      toast(t('标题已更新', 'Title updated'));
+    } catch (e) { toast(e.message || t('保存失败', 'Save failed')); }
+  });
+  $('m-title').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('m-title').blur(); });
+  // Ctrl/Cmd+S saves minutes while editing.
+  document.addEventListener('keydown', function (e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's' && S.view === 'detail' && S.current) {
+      e.preventDefault();
+      if (S.minutesDirty) doSaveMinutes(true);
+    }
+  });
+  window.addEventListener('focus', function () {
+    S.bound = isSessionBound();
+    refreshStatus();
+  });
+
+  // ---------- boot ----------
+  function oneTick() {
+    renderLive();
+    updateStatusLine();
+  }
+
+  async function boot() {
+    S.bound = isSessionBound();
+    // default source button highlight
+    Array.prototype.forEach.call($('src-seg').children, function (x) { x.classList.toggle('on', x.dataset.src === S.source); });
+    $('rec-title').placeholder = t('会议主题（可选，默认按时间命名）', 'Meeting title (optional)');
+    $('rec-title').addEventListener('keydown', function (e) { if (e.key === 'Enter') doStartRecording(); });
+    $('btn-start').innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="7"/></svg><span>' + esc(t('开始录音', 'Start recording')) + '</span>';
+    $('list-head-text').textContent = t('历史会议', 'Meetings');
+    $('btn-delete').textContent = t('删除', 'Delete');
+    $('btn-reveal').textContent = t('在访达中显示', 'Reveal in Finder');
+    $('btn-save-min').textContent = t('保存纪要', 'Save minutes');
+    $('btn-agent-min').textContent = t('发给智能体生成纪要', 'Send to agent for minutes');
+    $('btn-stop').textContent = t('停止录音', 'Stop recording');
+    $('btn-home-stop').textContent = t('停止录音', 'Stop recording');
+    try { if (window.space && space.ui && space.ui.title) space.ui.title(t('会议纪要', 'Meeting Minutes')); } catch (e) {}
+    try { if (window.space && space.ui && space.ui.toast) { /* use local toast */ } } catch (e) {}
+
+    await refreshStatus();
+    await refreshList();
+    sync();
+
+    // Live stream from the service (progress notifications); polling is the fallback.
+    try {
+      if (window.space && space.service && typeof space.service.onStream === 'function') {
+        space.service.onStream(SERVICE, function (evt) {
+          var st = evt && (evt.state || (evt.params && evt.params.state));
+          if (st && st.assets) { lastStatusAt = Date.now(); applyState(st); }
+        });
+      }
+    } catch (e) { /* polling still works */ }
+
+    setInterval(function () {
+      var st = S.status;
+      var busy = st && ((st.job && st.job.state === 'running') || (st.recording && st.recording.active));
+      if (busy || S.waitingMinutesAt) refreshStatus();
+    }, 1500);
+    setInterval(oneTick, 1000);
+    setInterval(refreshList, 8000);
+    setInterval(function () {
+      if (!S.current) return;
+      // Keep title/speaker names fresh when the agent edits minutes.md.
+      var st = S.status;
+      var jobHere = st && st.job && st.job.state === 'running' && st.job.meetingId === S.current.meta.id;
+      if (!jobHere) reloadCurrent(true);
+    }, 6000);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
