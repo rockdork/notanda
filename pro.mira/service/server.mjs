@@ -9,7 +9,7 @@ import { execFile, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import readline from 'node:readline';
 import { transcribeMeeting } from './asr.mjs';
-import { initRecorder, recordingStatus, setRecorderNotifier, startRecording, stopRecording } from './capture.mjs';
+import { initRecorder, pauseRecording, recordingStatus, resumeRecording, setRecorderNotifier, startRecording, stopRecording } from './capture.mjs';
 import { assetStatus, ensureAssets } from './models.mjs';
 import { APP_SUPPORT, CAPTURE_BIN, MEETINGS_DIR } from './paths.mjs';
 import {
@@ -177,6 +177,16 @@ const TOOLS = [
     },
   },
   {
+    name: 'pause_recording',
+    description: 'Pause the active recording (audio capture and elapsed timer stop).',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'resume_recording',
+    description: 'Resume a paused recording.',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
     name: 'stop_recording',
     description: 'Stop the active recording and finalize the meeting files.',
     inputSchema: { type: 'object', properties: {} },
@@ -260,6 +270,16 @@ async function callTool(name, args = {}) {
     }
     case 'start_recording': {
       const res = await startRecording({ title: args.title, source: args.source || 'both' });
+      pushState(true);
+      return ok(res);
+    }
+    case 'pause_recording': {
+      const res = pauseRecording();
+      pushState(true);
+      return ok(res);
+    }
+    case 'resume_recording': {
+      const res = resumeRecording();
       pushState(true);
       return ok(res);
     }

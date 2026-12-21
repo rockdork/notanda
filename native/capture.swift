@@ -34,12 +34,15 @@ func fail(_ code: String, _ message: String, exitCode: Int32 = 1) -> Never {
 
 final class WavWriter {
     let url: URL
+    let track: String
     private let handle: FileHandle
     private var dataBytes: UInt32 = 0
     private var closed = false
+    private var lastLevelAt: TimeInterval = 0
 
-    init(url: URL) throws {
+    init(url: URL, track: String) throws {
         self.url = url
+        self.track = track
         FileManager.default.createFile(atPath: url.path, contents: nil)
         guard let h = try? FileHandle(forWritingTo: url) else {
             throw NSError(domain: "palaver-capture", code: 1, userInfo: [NSLocalizedDescriptionKey: "cannot write \(url.path)"])
@@ -81,6 +84,23 @@ final class WavWriter {
         let data = Data(buffer: samples)
         handle.write(data)
         dataBytes &+= UInt32(n)
+        reportLevel(samples)
+    }
+
+    // Emit a throttled RMS level (0…1) for the UI waveform; never touches the file.
+    private func reportLevel(_ samples: UnsafeBufferPointer<Int16>) {
+        let now = Date().timeIntervalSince1970
+        guard now - lastLevelAt >= 0.08 else { return }
+        lastLevelAt = now
+        var sum: Double = 0
+        for x in samples {
+            let v = Double(x) / 32768.0
+            sum += v * v
+        }
+        let rms = (sum / Double(samples.count)).squareRoot()
+        let db = 20.0 * log10(max(rms, 1e-6))
+        let level = max(0.0, min(1.0, (db + 60.0) / 60.0))
+        emit(["event": "level", "track": track, "level": (level * 1000).rounded() / 1000])
     }
 
     func close() {
@@ -354,7 +374,7 @@ for sig in [SIGINT, SIGTERM] {
 // Start microphone
 if wantMic {
     do {
-        let w = try WavWriter(url: URL(fileURLWithPath: outDir).appendingPathComponent("mic.wav"))
+        let w = try WavWriter(url: URL(fileURLWithPath: outDir).appendingPathComponent("mic.wav"), track: "mic")
         writers["mic"] = w
         let m = MicCapture(writer: w)
         try m.start()
@@ -368,7 +388,7 @@ if wantMic {
 // Start system audio
 if wantSystem {
     do {
-        let w = try WavWriter(url: URL(fileURLWithPath: outDir).appendingPathComponent("system.wav"))
+        let w = try WavWriter(url: URL(fileURLWithPath: outDir).appendingPathComponent("system.wav"), track: "system")
         writers["system"] = w
         let s = SystemCapture(writer: w)
         let sem = DispatchSemaphore(value: 0)

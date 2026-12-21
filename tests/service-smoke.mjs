@@ -130,6 +130,24 @@ console.log('start recording (system audio)...');
 const rec = await call('start_recording', { title: '冒烟测试会议', source: 'system' });
 console.log('  meeting', rec.meetingId);
 await sleep(1200);
+
+console.log('pause / resume...');
+await call('pause_recording');
+await sleep(400);
+const paused1 = await call('status');
+assert.equal(paused1.recording.paused, true, 'recording should report paused');
+assert.equal(paused1.recording.level, 0, 'level should be zero while paused');
+await sleep(700);
+const paused2 = await call('status');
+assert.ok(Math.abs(paused2.recording.elapsedSec - paused1.recording.elapsedSec) < 0.2, `elapsed should freeze while paused (${paused1.recording.elapsedSec} -> ${paused2.recording.elapsedSec})`);
+await call('resume_recording');
+await sleep(500);
+const resumed = await call('status');
+assert.equal(resumed.recording.paused, false, 'recording should report resumed');
+assert.ok(resumed.recording.elapsedSec > paused2.recording.elapsedSec + 0.2, `elapsed should advance after resume (${paused2.recording.elapsedSec} -> ${resumed.recording.elapsedSec})`);
+assert.ok(typeof resumed.recording.level === 'number' && resumed.recording.level >= 0 && resumed.recording.level <= 1, 'level should be normalized 0..1');
+console.log('  paused elapsed', paused1.recording.elapsedSec, '->', paused2.recording.elapsedSec, 'resumed', resumed.recording.elapsedSec);
+
 if (playWav) {
   execFileSync('/usr/bin/afplay', ['-v', '0.6', playWav]);
   await sleep(600);

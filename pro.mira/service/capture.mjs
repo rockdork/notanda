@@ -11,7 +11,8 @@ import { wavInfo } from './wav.mjs';
 
 const STATE_FILE = path.join(STATE_DIR, 'recording.json');
 
-let active = null; // { meetingId, proc, startedAt, tracks, source, finished: Promise }
+let active = null; // { meetingId, proc, startedAt, tracks, source, paused, pausedAt, pausedTotal, levels }
+let lastLevelEmit = 0;
 let emitState = () => {};
 
 export function setRecorderNotifier(fn) {
@@ -83,6 +84,7 @@ function parseHelperLine(line, handlers) {
   else if (evt.event === 'error') handlers.error?.(evt);
   else if (evt.event === 'stopped') handlers.stopped?.(evt);
   else if (evt.event === 'warning') handlers.warning?.(evt);
+  else if (evt.event === 'level') handlers.level?.(evt);
 }
 
 export async function startRecording({ title, source = 'both' } = {}) {
@@ -121,8 +123,11 @@ export async function startRecording({ title, source = 'both' } = {}) {
   rl.on('line', (line) => {
     parseHelperLine(line, {
       started: (evt) => {
-        active = { meetingId: id, pid: proc.pid, startedAt, tracks: evt.tracks || tracks, source, proc };
-        writeStateFile({ meetingId: id, pid: proc.pid, startedAt, tracks: evt.tracks || tracks, source });
+        active = {
+          meetingId: id, pid: proc.pid, startedAt, tracks: evt.tracks || tracks, source, proc,
+          paused: false, pausedAt: 0, pausedTotal: 0, levels: {},
+        };
+        writeStateFile({ meetingId: id, pid: proc.pid, startedAt, tracks: evt.tracks || tracks, source, paused: false, pausedAt: 0, pausedTotal: 0 });
         emitState();
         finish({ meetingId: id, tracks: evt.tracks || tracks, startedAt });
       },
@@ -132,6 +137,12 @@ export async function startRecording({ title, source = 'both' } = {}) {
       },
       warning: (evt) => {
         stderrTail += `[warn ${evt.code}] ${evt.message}\n`;
+      },
+      level: (evt) => {
+        if (!active || active.meetingId !== id || active.paused) return;
+        if (evt.track) active.levels[evt.track] = Number(evt.level) || 0;
+        const now = Date.now();
+        if (now - lastLevelEmit >= 120) { lastLevelEmit = now; emitState(); }
       },
     });
   });
@@ -189,11 +200,13 @@ export async function stopRecording() {
   if (!status.active) {
     // Nothing running in this process; still try the pid from disk.
     if (status.meetingId && status.pid) {
+      try { if (status.paused) process.kill(status.pid, 'SIGCONT'); } catch { /* gone */ }
       try { process.kill(status.pid, 'SIGTERM'); } catch { /* gone */ }
     }
     return status;
   }
   const { proc, meetingId } = active;
+  if (active.paused) { try { proc.kill('SIGCONT'); } catch { /* gone */ } active.paused = false; }
   await new Promise((resolve) => {
     let done = false;
     const finish = () => { if (!done) { done = true; resolve(); } };
@@ -207,26 +220,82 @@ export async function stopRecording() {
   return { active: false, meetingId, durationSec: meta?.durationSec ?? 0, status: meta?.status ?? 'unknown' };
 }
 
+function activeElapsed(startedAt, paused, pausedAt, pausedTotal) {
+  const end = paused && pausedAt ? pausedAt : Date.now();
+  return Math.max(0, (end - startedAt - (pausedTotal || 0)) / 1000);
+}
+
+export function pauseRecording() {
+  const status = recordingStatus();
+  if (!status.active) {
+    throw Object.assign(new Error('当前没有在录音'), { code: 'not_recording' });
+  }
+  if (status.paused) return status;
+  try { process.kill(status.pid, 'SIGSTOP'); } catch (err) {
+    throw Object.assign(new Error(`暂停失败：${err.message}`), { code: 'pause_failed' });
+  }
+  const now = Date.now();
+  if (active && active.pid === status.pid) {
+    active.paused = true; active.pausedAt = now;
+    writeStateFile({ meetingId: active.meetingId, pid: active.pid, startedAt: active.startedAt, tracks: active.tracks, source: active.source, paused: true, pausedAt: now, pausedTotal: active.pausedTotal || 0 });
+  } else {
+    const st = readStateFile() || {};
+    writeStateFile({ ...st, paused: true, pausedAt: now, pausedTotal: st.pausedTotal || 0 });
+  }
+  emitState();
+  return recordingStatus();
+}
+
+export function resumeRecording() {
+  const status = recordingStatus();
+  if (!status.active) {
+    throw Object.assign(new Error('当前没有在录音'), { code: 'not_recording' });
+  }
+  if (!status.paused) return status;
+  try { process.kill(status.pid, 'SIGCONT'); } catch (err) {
+    throw Object.assign(new Error(`继续录音失败：${err.message}`), { code: 'resume_failed' });
+  }
+  const now = Date.now();
+  if (active && active.pid === status.pid) {
+    active.pausedTotal = (active.pausedTotal || 0) + Math.max(0, now - (active.pausedAt || now));
+    active.paused = false; active.pausedAt = 0;
+    writeStateFile({ meetingId: active.meetingId, pid: active.pid, startedAt: active.startedAt, tracks: active.tracks, source: active.source, paused: false, pausedAt: 0, pausedTotal: active.pausedTotal });
+  } else {
+    const st = readStateFile() || {};
+    const total = (st.pausedTotal || 0) + Math.max(0, now - (st.pausedAt || now));
+    writeStateFile({ ...st, paused: false, pausedAt: 0, pausedTotal: total });
+  }
+  emitState();
+  return recordingStatus();
+}
+
 export function recordingStatus() {
   if (active) {
+    const paused = !!active.paused;
+    const level = paused ? 0 : Math.max(active.levels?.mic || 0, active.levels?.system || 0);
     return {
       active: true,
       meetingId: active.meetingId,
       pid: active.pid,
       startedAt: active.startedAt,
-      elapsedSec: Math.max(0, (Date.now() - active.startedAt) / 1000),
+      elapsedSec: activeElapsed(active.startedAt, paused, active.pausedAt, active.pausedTotal),
+      paused,
+      level,
       tracks: active.tracks,
       source: active.source,
     };
   }
   const st = readStateFile();
   if (st && pidAlive(st.pid)) {
+    const paused = !!st.paused;
     return {
       active: true,
       meetingId: st.meetingId,
       pid: st.pid,
       startedAt: st.startedAt,
-      elapsedSec: Math.max(0, (Date.now() - st.startedAt) / 1000),
+      elapsedSec: activeElapsed(st.startedAt, paused, st.pausedAt, st.pausedTotal),
+      paused,
+      level: 0,
       tracks: st.tracks || [],
       source: st.source || null,
     };

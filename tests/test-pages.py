@@ -99,7 +99,7 @@ window.addEventListener('load', async function(){
   const toastEl = q('#toast');
   if (toastEl) {
     new MutationObserver(() => {
-      if (toastEl.classList.contains('show') && toastEl.textContent) {
+      if (toastEl.classList.contains('plv-show') && toastEl.textContent) {
         const last = window.__tlog[window.__tlog.length - 1];
         if (last !== toastEl.textContent) window.__tlog.push(toastEl.textContent);
       }
@@ -121,158 +121,167 @@ window.addEventListener('load', async function(){
 
 SUITE_EMPTY_MODELS = r"""
     await wait(500);
-    assert('status chip is yellow (models missing)', document.getElementById('hdr-assets-dot').className.indexOf('warn') >= 0, document.getElementById('hdr-assets-text').textContent);
-    assert('status chip says models missing', document.getElementById('hdr-assets-text').textContent.indexOf('模型未下载') >= 0, document.getElementById('hdr-assets-text').textContent);
+    assert('status chip is yellow (models missing)', document.getElementById('model-dot').className.indexOf('plv-warn') >= 0, document.getElementById('model-dot').className);
+    assert('status chip says models missing', document.getElementById('model-text').textContent.indexOf('模型未下载') >= 0, document.getElementById('model-text').textContent);
     assert('download banner shown', !!q('#banner-dl'), q('#banner-dl') && q('#banner-dl').textContent);
-    await waitFor(() => q('#meeting-list .plv-item'), 3000);
-    assert('seeded meeting still listed', qa('#meeting-list .plv-item').length === 1 && q('#list-empty').hidden, qa('#meeting-list .plv-item').length);
-    assert('source default both', q('#src-seg button.on') && q('#src-seg button.on').dataset.src === 'both');
-    q('#src-seg button[data-src="mic"]').click();
+    await waitFor(() => q('#mlist .plv-mitem'), 3000);
+    assert('seeded meeting still listed', qa('#mlist .plv-mitem').length === 1 && q('#mempty').hidden, qa('#mlist .plv-mitem').length);
+    assert('source default both', q('#source-menu button.plv-on') && q('#source-menu button.plv-on').dataset.src === 'both');
+    assert('source menu hidden initially', q('#source-menu').hidden);
+    q('#btn-source').click();
     await wait(60);
-    assert('source switch to mic', q('#src-seg button.on') && q('#src-seg button.on').dataset.src === 'mic');
+    assert('source menu opens', !q('#source-menu').hidden);
+    q('#source-menu button[data-src="mic"]').click();
+    await wait(60);
+    assert('source switch to mic', q('#source-menu button.plv-on') && q('#source-menu button.plv-on').dataset.src === 'mic' && q('#source-label').textContent === '仅麦克风', q('#source-label').textContent);
+    assert('source menu closes after pick', q('#source-menu').hidden);
     q('#banner-dl').click();
     await wait(120);
-    assert('download modal opens', !q('#modal-backdrop').hidden && q('#modal-title').textContent.indexOf('下载本地语音模型') >= 0, q('#modal-title').textContent);
+    assert('download modal opens', !q('#modal').hidden && q('#modal-title').textContent.indexOf('下载本地语音模型') >= 0, q('#modal-title').textContent);
     q('#modal-cancel').click();
     await wait(80);
-    assert('download modal cancels', q('#modal-backdrop').hidden);
+    assert('download modal cancels', q('#modal').hidden);
     // open a recorded meeting and ask to transcribe: the same modal appears instead of failing
     const r = await call('list_meetings');
     const list = JSON.parse(r.content[0].text).data.meetings;
     assert('seeded meeting listed', list.length === 1 && list[0].title === '产品周会', JSON.stringify(list.map ? list.map(x => x.title) : list));
-    await waitFor(() => q('#meeting-list .plv-item'), 3000);
-    q('#meeting-list .plv-item').click();
-    await waitFor(() => !q('#view-detail').hidden, 3000);
-    assert('detail opens from list', !q('#view-detail').hidden && q('#m-title').value === '产品周会', q('#m-title').value);
-    assert('transcribe button present', q('#btn-transcribe').textContent === '开始转写', q('#btn-transcribe').textContent);
+    await waitFor(() => q('#mlist .plv-mitem'), 3000);
+    q('#mlist .plv-mitem').click();
+    await waitFor(() => q('#v-detail').classList.contains('plv-on'), 3000);
+    assert('detail opens from list', q('#v-detail').classList.contains('plv-on') && q('#d-title').value === '产品周会', q('#d-title').value);
+    assert('transcribe button present', q('#transcribe-label').textContent === '开始转写', q('#transcribe-label').textContent);
     q('#btn-transcribe').click();
-    await waitFor(() => !q('#modal-backdrop').hidden, 2000);
-    assert('transcribe asks to download models', !q('#modal-backdrop').hidden && q('#modal-title').textContent.indexOf('下载本地语音模型') >= 0, q('#modal-title').textContent);
+    await waitFor(() => !q('#modal').hidden, 2000);
+    assert('transcribe asks to download models', !q('#modal').hidden && q('#modal-title').textContent.indexOf('下载本地语音模型') >= 0, q('#modal-title').textContent);
     q('#modal-cancel').click();
     await wait(100);
     const t0 = Date.now();
     while (Date.now() - t0 < 500) await wait(100);
-    assert('no stream error, service alive', q('#hdr-assets-text').textContent.indexOf('服务未启动') < 0, q('#hdr-assets-text').textContent);
+    assert('no stream error, service alive', q('#model-text').textContent.indexOf('服务未启动') < 0, q('#model-text').textContent);
 """
 
 SUITE_FLOW = r"""
     await wait(500);
-    assert('status chip ready', document.getElementById('hdr-assets-dot').className.indexOf('ok') >= 0 && document.getElementById('hdr-assets-text').textContent.indexOf('本地模型就绪') >= 0, document.getElementById('hdr-assets-text').textContent);
+    assert('status chip ready', document.getElementById('model-dot').className.indexOf('plv-ok') >= 0 && document.getElementById('model-text').textContent.indexOf('本地模型就绪') >= 0, document.getElementById('model-text').textContent);
     assert('no download banner when ready', !q('#banner-dl'));
-    assert('title placeholder localized', q('#rec-title').placeholder.indexOf('会议主题') >= 0, q('#rec-title').placeholder);
-    await waitFor(() => q('#meeting-list .plv-item'), 3000);
-    assert('meeting list renders one item', qa('#meeting-list .plv-item').length === 1, qa('#meeting-list .plv-item').length);
-    assert('list item title', q('#meeting-list .plv-item-title').textContent === '产品周会', q('#meeting-list .plv-item-title').textContent);
-    assert('list item badge not transcribed', q('#meeting-list .plv-badge').textContent === '待转写', q('#meeting-list .plv-badge').textContent);
-    q('#meeting-list .plv-item').click();
-    await waitFor(() => !q('#view-detail').hidden && q('#m-title').value === '产品周会', 3000);
-    assert('detail view opens', !q('#view-detail').hidden && q('#view-home').hidden);
-    assert('detail meta shows duration and source', q('#m-meta').textContent.indexOf('系统声音') >= 0, q('#m-meta').textContent);
-    assert('transcribe button idle', q('#btn-transcribe').textContent === '开始转写' && !q('#btn-transcribe').disabled, q('#btn-transcribe').textContent);
-    assert('transcript empty hint', q('.plv-transcript-empty') && q('.plv-transcript-empty').textContent.indexOf('还没有转写') >= 0, q('.plv-transcript-empty') && q('.plv-transcript-empty').textContent);
-    assert('agent button visible when bound', !q('#btn-agent-min').hidden);
-    assert('send without transcript blocked', true);
-    q('#btn-agent-min').click();
+    assert('title placeholder localized', q('#in-title').placeholder.indexOf('起个名字') >= 0, q('#in-title').placeholder);
+    assert('views: only home active at boot', q('#v-home').classList.contains('plv-on') && !q('#v-rec').classList.contains('plv-on') && !q('#v-detail').classList.contains('plv-on'));
+    await waitFor(() => q('#mlist .plv-mitem'), 3000);
+    assert('meeting list renders one item', qa('#mlist .plv-mitem').length === 1, qa('#mlist .plv-mitem').length);
+    assert('list item title', q('#mlist .plv-mitem-title').textContent === '产品周会', q('#mlist .plv-mitem-title').textContent);
+    assert('list item badge not transcribed', q('#mlist .plv-chip').textContent === '待转写', q('#mlist .plv-chip').textContent);
+    q('#mlist .plv-mitem').click();
+    await waitFor(() => q('#v-detail').classList.contains('plv-on') && q('#d-title').value === '产品周会', 3000);
+    assert('detail view opens', q('#v-detail').classList.contains('plv-on') && !q('#v-home').classList.contains('plv-on'));
+    assert('detail meta shows duration and source', q('#d-meta').textContent.indexOf('系统声音') >= 0 && q('#d-meta').textContent.indexOf('4 秒') >= 0, q('#d-meta').textContent);
+    assert('transcribe button idle', q('#transcribe-label').textContent === '开始转写' && !q('#btn-transcribe').disabled, q('#transcribe-label').textContent);
+    assert('transcript empty hint', q('#t-empty') && !q('#t-empty').hidden && q('#t-empty-title').textContent.indexOf('还没有转写') >= 0, q('#t-empty-title') && q('#t-empty-title').textContent);
+    assert('agent button visible when bound', !q('#btn-agent').hidden);
+    q('#btn-agent').click();
     await wait(150);
     assert('send without transcript gives toast', sawToast('先完成转写'), JSON.stringify(window.__tlog));
     assert('nothing sent yet', window.__sent.length === 0, window.__sent.length);
 
     // --- transcribe ---
     q('#btn-transcribe').click();
-    const sawJob = await waitFor(() => !q('#m-job').hidden || q('.plv-turn'), 8000, 100);
-    assert('job bar shows while transcribing', !!sawJob, JSON.stringify({ jobHidden: q('#m-job').hidden, msg: q('#m-job-msg').textContent }));
+    const sawJob = await waitFor(() => !q('#job-card').hidden || q('.plv-turn'), 8000, 100);
+    assert('job bar shows while transcribing', !!sawJob, JSON.stringify({ jobHidden: q('#job-card').hidden, msg: q('#job-phase').textContent }));
     const turn = await waitFor(() => q('.plv-turn'), 90000, 300);
-    assert('transcript renders after job', !!turn, JSON.stringify({ job: q('#m-job-msg').textContent, toast: window.__tlog }));
+    assert('transcript renders after job', !!turn, JSON.stringify({ job: q('#job-phase').textContent, toast: window.__tlog }));
     if (turn) {
       assert('transcript text recognized', q('.plv-turn-text').textContent.indexOf('9点') >= 0, q('.plv-turn-text').textContent);
       assert('transcript time shown', /^\d\d:\d\d$/.test(q('.plv-turn-time').textContent), q('.plv-turn-time').textContent);
-      assert('speaker chip defaults to S1 label', q('.plv-spk').textContent === '发言人 1', q('.plv-spk').textContent);
-      assert('transcript count shown', q('#m-tcount').textContent.indexOf('段') >= 0, q('#m-tcount').textContent);
-      assert('transcribe button becomes retry label', q('#btn-transcribe').textContent === '重新转写', q('#btn-transcribe').textContent);
-      assert('job bar hides after done', q('#m-job').hidden);
+      assert('speaker chip defaults to S1 label', q('.plv-spk-name').textContent === '发言人 1', q('.plv-spk-name').textContent);
+      assert('retranscribe button shown after transcript', !q('#btn-retranscribe').hidden && q('#retranscribe-label').textContent === '重新转写', q('#retranscribe-label').textContent);
+      assert('job bar hides after done', q('#job-card').hidden);
       // --- rename speaker ---
-      q('.plv-spk').click();
-      await waitFor(() => !q('#modal-backdrop').hidden && !q('#modal-input').hidden, 2000);
-      assert('rename modal opens with input', !q('#modal-backdrop').hidden && !q('#modal-input').hidden && q('#modal-title').textContent.indexOf('修改说话人名字') >= 0, q('#modal-title').textContent);
+      q('.plv-spk-name').click();
+      await waitFor(() => !q('#modal').hidden && !q('#modal-input').hidden, 2000);
+      assert('rename modal opens with input', !q('#modal').hidden && !q('#modal-input').hidden && q('#modal-title').textContent.indexOf('修改说话人名字') >= 0, q('#modal-title').textContent);
       q('#modal-input').value = '张三';
       q('#modal-ok').click();
-      await waitFor(() => q('.plv-spk') && q('.plv-spk').textContent === '张三', 3000);
-      assert('speaker chip renamed', q('.plv-spk').textContent === '张三', q('.plv-spk').textContent);
+      await waitFor(() => q('.plv-spk-name') && q('.plv-spk-name').textContent === '张三', 3000);
+      assert('speaker chip renamed', q('.plv-spk-name').textContent === '张三', q('.plv-spk-name').textContent);
       const g1 = JSON.parse((await call('get_meeting', { id: '20261221-101500' })).content[0].text).data;
       assert('speaker rename persisted in meta', g1.meta.speakers && g1.meta.speakers.S1 === '张三', JSON.stringify(g1.meta.speakers));
     }
 
     // --- minutes ---
+    q('#d-tabs .plv-tab[data-tab="minutes"]').click();
+    await wait(120);
+    assert('minutes tab switches panes', q('#pane-minutes').classList.contains('plv-on') && !q('#pane-transcript').classList.contains('plv-on'));
     assert('save button disabled while clean', q('#btn-save-min').disabled);
-    typeInto(q('#m-minutes'), '## 摘要\n讨论开放时间。\n');
+    typeInto(q('#d-minutes'), '## 摘要\n讨论开放时间。\n');
     await wait(80);
     assert('save button enabled after edit', !q('#btn-save-min').disabled);
-    assert('unsaved hint shown', q('#m-save-state').textContent === '未保存', q('#m-save-state').textContent);
+    assert('unsaved hint shown', q('#min-state').textContent === '未保存', q('#min-state').textContent);
     q('#btn-save-min').click();
-    await waitFor(() => q('#m-save-state').textContent === '已保存', 3000);
-    assert('minutes saved', q('#m-save-state').textContent === '已保存', q('#m-save-state').textContent);
+    await waitFor(() => q('#min-state').textContent === '已保存', 3000);
+    assert('minutes saved', q('#min-state').textContent === '已保存', q('#min-state').textContent);
     assert('saved toast shown', sawToast('纪要已保存'), JSON.stringify(window.__tlog));
     assert('save button disabled again', q('#btn-save-min').disabled);
+    assert('minutes dot appears on tab', !q('#tab-min-dot').hidden);
     const g2 = JSON.parse((await call('get_meeting', { id: '20261221-101500' })).content[0].text).data;
     assert('minutes.md written', (g2.minutes || '').indexOf('讨论开放时间') >= 0, g2.minutes);
     assert('meta minutesUpdatedAt set', typeof g2.meta.minutesUpdatedAt === 'number' && g2.meta.minutesUpdatedAt > 0, g2.meta.minutesUpdatedAt);
 
     // --- send to agent ---
-    q('#btn-agent-min').click();
+    q('#btn-agent').click();
     const sent = await waitFor(() => window.__sent.length === 1, 2000);
     assert('session.send called once', sent && window.__sent.length === 1, JSON.stringify(window.__sent));
     if (sent) {
       const s0 = window.__sent[0];
       assert('send prompt id make-minutes', s0.id === 'make-minutes', s0.id);
       assert('send selection names meeting dir + files', s0.selection.indexOf('20261221-101500') >= 0 && s0.selection.indexOf('transcript.md') >= 0 && s0.selection.indexOf('minutes.md') >= 0, s0.selection.slice(0, 140));
-      assert('waiting hint shown', q('#m-save-state').textContent.indexOf('等待写入') >= 0, q('#m-save-state').textContent);
+      assert('waiting hint shown', q('#min-state').textContent.indexOf('正在写纪要') >= 0 && q('#min-state').classList.contains('plv-waiting-dots'), q('#min-state').textContent + ' / ' + q('#min-state').className);
     }
     // Simulate the agent writing minutes.md through the same service.
     await call('save_minutes', { id: '20261221-101500', markdown: '## 摘要\n智能体写的纪要。\n\n## 待办事项\n- 确认开放时间（负责人：待确认）\n' });
-    const updated = await waitFor(() => q('#m-minutes').value.indexOf('智能体写的纪要') >= 0, 8000, 200);
-    assert('agent minutes appear in textarea', !!updated, q('#m-minutes').value.slice(0, 60));
-    assert('updated hint shown', q('#m-save-state').textContent === '纪要已更新' || sawToast('智能体已写入纪要'), q('#m-save-state').textContent + ' | ' + JSON.stringify(window.__tlog));
+    const updated = await waitFor(() => q('#d-minutes').value.indexOf('智能体写的纪要') >= 0, 8000, 200);
+    assert('agent minutes appear in textarea', !!updated, q('#d-minutes').value.slice(0, 60));
+    assert('updated hint shown', q('#min-state').textContent === '纪要已更新' || sawToast('智能体已写入纪要'), q('#min-state').textContent + ' | ' + JSON.stringify(window.__tlog));
 
     // --- rename title ---
-    typeInto(q('#m-title'), '产品周会（改）');
-    q('#m-title').dispatchEvent(new Event('change', { bubbles: true }));
+    typeInto(q('#d-title'), '产品周会（改）');
+    q('#d-title').dispatchEvent(new Event('change', { bubbles: true }));
     await wait(600);
     const g3 = JSON.parse((await call('get_meeting', { id: '20261221-101500' })).content[0].text).data;
     assert('title persisted in meta', g3.meta.title === '产品周会（改）', g3.meta.title);
 
     // --- back + list badge ---
     q('#btn-back').click();
-    await waitFor(() => !q('#view-home').hidden, 2000);
+    await waitFor(() => q('#v-home').classList.contains('plv-on'), 2000);
     await waitFor(() => {
-      const b = q('#meeting-list .plv-badge');
+      const b = q('#mlist .plv-chip');
       return b && b.textContent === '有纪要';
     }, 4000);
-    assert('back to home shows minutes badge', q('#meeting-list .plv-badge') && q('#meeting-list .plv-badge').textContent === '有纪要', q('#meeting-list .plv-badge').textContent);
-    await waitFor(() => q('#meeting-list .plv-item-title').textContent === '产品周会（改）', 3000);
-    assert('list title refreshed', q('#meeting-list .plv-item-title').textContent === '产品周会（改）', q('#meeting-list .plv-item-title').textContent);
+    assert('back to home shows minutes badge', q('#mlist .plv-chip') && q('#mlist .plv-chip').textContent === '有纪要', q('#mlist .plv-chip').textContent);
+    await waitFor(() => q('#mlist .plv-mitem-title').textContent === '产品周会（改）', 3000);
+    assert('list title refreshed', q('#mlist .plv-mitem-title').textContent === '产品周会（改）', q('#mlist .plv-mitem-title').textContent);
 
     // --- delete ---
-    q('#meeting-list .plv-item').click();
-    await waitFor(() => !q('#view-detail').hidden, 3000);
+    q('#mlist .plv-mitem').click();
+    await waitFor(() => q('#v-detail').classList.contains('plv-on'), 3000);
     await wait(200);
     q('#btn-delete').click();
-    await waitFor(() => !q('#modal-backdrop').hidden, 2000);
-    assert('delete confirm modal opens', q('#modal-title').textContent.indexOf('删除这场会议') >= 0, q('#modal-title').textContent);
+    await waitFor(() => !q('#modal').hidden, 2000);
+    assert('delete confirm modal opens', q('#modal-title').textContent.indexOf('删除这段录音') >= 0, q('#modal-title').textContent);
+    assert('delete modal ok is danger style', q('#modal-ok').classList.contains('plv-danger'));
     q('#modal-ok').click();
-    await waitFor(() => !q('#view-home').hidden, 4000);
-    assert('deleted meeting returns home', !q('#view-home').hidden && q('#view-detail').hidden);
-    await waitFor(() => !q('#list-empty').hidden, 3000);
-    assert('list empty after delete', qa('#meeting-list .plv-item').length === 0 && !q('#list-empty').hidden);
+    await waitFor(() => q('#v-home').classList.contains('plv-on'), 4000);
+    assert('deleted meeting returns home', q('#v-home').classList.contains('plv-on') && !q('#v-detail').classList.contains('plv-on'));
+    await waitFor(() => !q('#mempty').hidden, 3000);
+    assert('list empty after delete', qa('#mlist .plv-mitem').length === 0 && !q('#mempty').hidden);
     const gone = JSON.parse((await call('get_meeting', { id: '20261221-101500' })).content[0].text);
     assert('deleted meeting is gone from service', gone.ok === false && gone.error && gone.error.code === 'not_found', JSON.stringify(gone).slice(0, 140));
 """
 
 SUITE_UNBOUND = r"""
     await wait(500);
-    await waitFor(() => q('#meeting-list .plv-item'), 3000);
-    q('#meeting-list .plv-item').click();
-    await waitFor(() => !q('#view-detail').hidden, 3000);
-    assert('agent button hidden when no session bound', q('#btn-agent-min').hidden, q('#btn-agent-min').hidden);
+    await waitFor(() => q('#mlist .plv-mitem'), 3000);
+    q('#mlist .plv-mitem').click();
+    await waitFor(() => q('#v-detail').classList.contains('plv-on'), 3000);
+    assert('agent button hidden when no session bound', q('#btn-agent').hidden, q('#btn-agent').hidden);
     assert('save button still available', !q('#btn-save-min').hidden);
 """
 

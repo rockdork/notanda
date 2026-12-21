@@ -17,7 +17,8 @@
 | 能力 | 状态 | 说明 |
 |---|---|---|
 | 录音（双轨 / 仅系统 / 仅麦克风） | ✅ | Swift helper `palaver-capture`：ScreenCaptureKit 系统音频 + CoreAudio 麦克风，16 kHz 单声道 WAV；经 `service-smoke` 实测系统声音录制并转写 |
-| 录音中状态与计时 | ✅ | 状态推送 `recording`，面板实时计时、`space.ui.status` 同步 |
+| 录音中状态与计时 | ✅ | 状态推送 `recording`（含 `paused`、`elapsedSec`、`level`：双轨 RMS 归一化 0..1）；三屏新版 UI：首页大圆按钮 → 录制页（计时、音量波形、流动进度线、暂停/继续/结束）→ 详情页（转写/纪要 Tab）；`space.ui.status` 同步 |
+| 暂停 / 继续 | ✅ | `pause_recording` / `resume_recording`：向采集 helper 发 SIGSTOP/SIGCONT，暂停期间不计入时长、电平归零；`service-smoke` 实测计时冻结与恢复 |
 | 历史会议列表 | ✅ | 倒序、状态徽标、空态 |
 | 本地转写（时间戳 + 说话人） | ✅ | 任务队列 + 进度推送；输出 `transcript.jsonl` / `transcript.md`；用 `zh.wav` 实测通过 |
 | 说话人改名 / 会议改名 | ✅ | 写入 `meta.json`，转写稿 Markdown 同步 |
@@ -44,7 +45,7 @@
 
 | 形态 | 清单位置 | 说明 |
 |---|---|---|
-| 录音笔面板 | `contributes.apps[id=palaver]`，`ui: pro.mira/ui/app.html`，`scope: session`，`surfaces: [desktop, web]`，`status: true` | 首页（录音 + 历史）/ 详情（转写 + 纪要）；会话内可「发给智能体生成纪要」 |
+| 录音笔面板 | `contributes.apps[id=palaver]`，`ui: pro.mira/ui/app.html`，`scope: session`，`surfaces: [desktop, web]`，`status: true` | 三屏：首页（大圆录音按钮 + 来源选择 + 最近录音）/ 录制页（计时 + 真实电平波形 + 暂停/继续/结束）/ 详情页（标题、播放条与转写/纪要 Tab）；会话内可「发给智能体生成纪要」 |
 | 服务 | `extensions["pro.mira"].services[id=palaver-core]`，`.mcp.json` 里 `node pro.mira/service/server.mjs` | 页面通过 `space.service.call('palaver-core', tool, args)` 调用，服务 idle 600 秒后由宿主回收 |
 
 清单权限：`host:service`、`session:prompt`；`requires: { host: local, os: [darwin] }`。
@@ -73,13 +74,15 @@
 
 ## 服务接口（MCP `palaver-core`）
 
-所有工具返回 `{ content: [{ type: 'text', text: '{"ok":true,"data":...}' }] }`，失败为 `{"ok":false,"error":{"code","message"}}`。服务主动推送 `meeting/state` 通知，`params.state = { assets, job, recording, permissions }`。
+所有工具返回 `{ content: [{ type: 'text', text: '{"ok":true,"data":...}' }] }`，失败为 `{"ok":false,"error":{"code","message"}}`。服务主动推送 `meeting/state` 通知，`params.state = { assets, job, recording, permissions }`；`recording` 活动时字段为 `{ active, meetingId, pid, startedAt, elapsedSec, paused, level, tracks, source }`（`level` 取双轨 RMS 最大值，暂停时为 0；`elapsedSec` 扣除暂停时长）。
 
 | 工具 | 入参 | 返回 / 作用 |
 |---|---|---|
 | `status` | — | 当前 `assets` / `job` / `recording` / `permissions` |
 | `start_recording` | `{ title?, source?: both\|mic\|system }` | 创建会议目录并启动 `palaver-capture`；返回 `{ meetingId, title, tracks, startedAt }` |
-| `stop_recording` | — | 结束录制并收敛音频、时长、状态 |
+| `pause_recording` | — | 暂停录制（SIGSTOP 采集 helper），计时冻结；暂停态下重复调用幂等 |
+| `resume_recording` | — | 继续录制（SIGCONT），计时从暂停处接着走 |
+| `stop_recording` | — | 结束录制并收敛音频、时长、状态；暂停中停止会先恢复再收尾 |
 | `list_meetings` | — | 会议摘要列表（含 `hasTranscript` / `hasMinutes` / `status` 等） |
 | `get_meeting` | `{ id }` | `{ meta, dir, transcript, transcriptMarkdown, minutes }` |
 | `transcribe` | `{ id }` | 启动后台任务（分割 → 聚类 → 识别）；进度经 `job` 推送；已有任务在跑时返回冲突 |
@@ -103,4 +106,4 @@
 
 ## 变更日志
 
-- **0.1.0**（2026-12-21）：首个版本；中文名「录音笔」，英文名 Palaver；平台 id `palaver`、服务 `palaver-core`、会议目录 `~/Palaver/`、应用支持目录 `~/Library/Application Support/Palaver/`、采集 helper `palaver-capture`。录音（双轨/系统/麦克风）、本地转写与说话人区分、说话人改名、纪要编辑保存、发给智能体生成纪要、模型下载与校验、权限检测、访达显示、可恢复删除、中英双语；61 项无头 Chrome 页面回归与端到端服务冒烟通过。。
+- **0.1.0**（2026-12-21）：首个版本；中文名「录音笔」，英文名 Palaver；平台 id `palaver`、服务 `palaver-core`、会议目录 `~/Palaver/`、应用支持目录 `~/Library/Application Support/Palaver/`、采集 helper `palaver-capture`。录音（双轨/系统/麦克风）、暂停/继续与真实电平波形、本地转写与说话人区分、说话人改名、纪要编辑保存、发给智能体生成纪要、模型下载与校验、权限检测、访达显示、可恢复删除、中英双语。界面为三屏新版 UI（首页大圆录音按钮 → 录制页计时/波形/进度线/暂停结束 → 详情页转写/纪要 Tab，固定浅色 + `plv-` 前缀）；66 项无头 Chrome 页面回归（empty-models / flow / unbound）与端到端服务冒烟（含暂停计时冻结断言）通过。

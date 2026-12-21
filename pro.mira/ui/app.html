@@ -2,278 +2,374 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Palaver</title>
 <style>
-:root {
-  --plv-bg: var(--background, #ffffff);
-  --plv-fg: var(--foreground, #1b1b1f);
-  --plv-card: var(--card, #f5f5f6);
-  --plv-border: var(--border, #e3e3e6);
-  --plv-primary: var(--primary, #e36d32);
-  --plv-on-primary: var(--primary-foreground, #ffffff);
-  --plv-muted: var(--muted-foreground, #78787f);
-  --plv-hover: color-mix(in srgb, var(--plv-fg) 7%, transparent);
-  --plv-red: #dc4c4c;
-  --plv-green: #2f9e5b;
-  --plv-yellow: #d19a1e;
-  --plv-font: var(--font-sans, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif);
+/* ============ new UI ============ */
+.plv-app {
+  --plv-bg: #ffffff;
+  --plv-surface: #f5f6f8;
+  --plv-surface-2: #eceef2;
+  --plv-text: #14161a;
+  --plv-sub: #8b919b;
+  --plv-line: #edeef1;
+  --plv-brand: #3b6cff;
+  --plv-brand-soft: #eef2ff;
+  --plv-rec: #f5484a;
+  --plv-rec-soft: #fff0f0;
+  --plv-ok: #1fb36b;
+  --plv-warn: #e39a1c;
+  position: absolute; inset: 0; background: var(--plv-bg); color: var(--plv-text); font-size: 14px; overflow: hidden;
 }
-* { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; }
-body {
-  background: var(--plv-bg);
-  color: var(--plv-fg);
-  font-family: var(--plv-font);
-  font-size: 14px;
-  line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
-}
-button { font: inherit; border: 0; background: transparent; color: inherit; cursor: pointer; padding: 0; appearance: none; }
-button:disabled { cursor: not-allowed; opacity: .5; }
-input, textarea, select { font: inherit; color: inherit; }
-#app { height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+.plv-app [hidden] { display: none !important; }
+.plv-app button, .plv-app input, .plv-app textarea { font: inherit; color: inherit; }
+.plv-app button { border: 0; background: transparent; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.plv-app svg { display: block; }
+.plv-app .plv-view { position: absolute; inset: 0; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; opacity: 0; pointer-events: none; transform: translateX(18px); transition: opacity .2s ease, transform .3s cubic-bezier(.22,.8,.26,1); }
+.plv-app .plv-view.plv-on { opacity: 1; pointer-events: auto; transform: none; }
+.plv-app .plv-v-rec { transform: translateY(26px); }
+.plv-app .plv-v-rec.plv-on { transform: none; }
+.plv-app .plv-scroll { flex: 1 1 auto; overflow-y: auto; padding: 4px 18px 24px; scrollbar-width: none; }
+.plv-app .plv-scroll::-webkit-scrollbar { display: none; }
 
-.plv-header {
-  flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
-  padding: 10px 14px 8px; border-bottom: 1px solid var(--plv-border);
-}
-.plv-logo {
-  width: 24px; height: 24px; border-radius: 7px; flex: 0 0 auto;
-  background: linear-gradient(135deg, #ff9a4d, #f0564a);
-  display: flex; align-items: center; justify-content: center; color: #fff;
-}
-.plv-logo svg { width: 14px; height: 14px; }
-.plv-title { font-weight: 600; font-size: 14.5px; }
-.plv-spacer { flex: 1 1 auto; }
-.plv-chip {
-  display: inline-flex; align-items: center; gap: 5px;
-  font-size: 12px; padding: 2px 8px; border-radius: 999px;
-  border: 1px solid var(--plv-border); color: var(--plv-muted);
-  white-space: nowrap;
-}
-.plv-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--plv-muted); }
-.plv-dot.ok { background: var(--plv-green); }
-.plv-dot.warn { background: var(--plv-yellow); }
-.plv-dot.rec { background: var(--plv-red); animation: plv-pulse 1.2s infinite; }
-@keyframes plv-pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
-.plv-iconbtn {
-  width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
-  color: var(--plv-muted); flex: 0 0 auto;
-}
-.plv-iconbtn:hover { background: var(--plv-hover); color: var(--plv-fg); }
-.plv-iconbtn svg { width: 15px; height: 15px; }
+/* topbar */
+.plv-app .plv-topbar { height: 54px; padding: 0 14px 0 18px; display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.plv-app .plv-brand { display: flex; align-items: center; gap: 9px; font-weight: 650; font-size: 16px; letter-spacing: .2px; }
+.plv-app .plv-brand-ic { width: 28px; height: 28px; border-radius: 9px; background: linear-gradient(145deg, #5b84ff, #2f5cf5); color: #fff; display: grid; place-items: center; box-shadow: 0 4px 10px -2px rgba(59,108,255,.45); }
+.plv-app .plv-brand-ic svg { width: 15px; height: 15px; }
+.plv-app .plv-grow { flex: 1 1 auto; }
+.plv-app .plv-pill-ghost { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; font-size: 12px; color: #59606b; background: var(--plv-surface); transition: background .15s; }
+.plv-app .plv-pill-ghost:hover { background: var(--plv-surface-2); }
+.plv-app .plv-sdot { width: 7px; height: 7px; border-radius: 50%; background: var(--plv-ok); }
+.plv-app .plv-sdot.plv-warn { background: var(--plv-warn); }
+.plv-app .plv-icon-btn { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #4a5058; transition: background .15s, transform .1s; }
+.plv-app .plv-icon-btn:hover { background: var(--plv-surface); }
+.plv-app .plv-icon-btn:active { transform: scale(.92); }
+.plv-app .plv-icon-btn svg { width: 18px; height: 18px; }
+.plv-app .plv-icon-btn.plv-danger:hover { background: var(--plv-rec-soft); color: var(--plv-rec); }
 
-.plv-main { flex: 1 1 auto; overflow: auto; padding: 14px; }
-[hidden] { display: none !important; }
-.plv-card {
-  background: var(--plv-card); border: 1px solid var(--plv-border); border-radius: 12px; padding: 12px;
+/* home */
+.plv-app .plv-hero { padding: 18px 0 6px; display: flex; flex-direction: column; align-items: center; }
+.plv-app .plv-rec-orb { position: relative; width: 104px; height: 104px; display: grid; place-items: center; margin: 8px 0 4px; }
+.plv-app .plv-orb-core { position: relative; z-index: 2; width: 76px; height: 76px; border-radius: 50%; background: linear-gradient(150deg, #5d85ff 0%, #2f5cf5 60%, #244ff0 100%); color: #fff; display: grid; place-items: center; box-shadow: 0 12px 26px -8px rgba(47,92,245,.55), inset 0 1px 0 rgba(255,255,255,.35); transition: transform .16s cubic-bezier(.2,.9,.3,1.4), box-shadow .2s; }
+.plv-app .plv-orb-core svg { width: 30px; height: 30px; }
+.plv-app .plv-rec-orb:hover .plv-orb-core { transform: scale(1.04); }
+.plv-app .plv-rec-orb:active .plv-orb-core { transform: scale(.94); }
+.plv-app .plv-orb-ring { position: absolute; inset: 14px; border-radius: 50%; border: 1.5px solid rgba(59,108,255,.42); animation: plv-ring 2.8s cubic-bezier(.2,.6,.3,1) infinite; }
+.plv-app .plv-orb-ring.plv-r2 { animation-delay: 1.4s; }
+@keyframes plv-ring { 0% { transform: scale(.86); opacity: .65; } 70% { transform: scale(1.5); opacity: 0; } 100% { transform: scale(1.5); opacity: 0; } }
+.plv-app .plv-hero-tip { font-size: 12.5px; color: var(--plv-sub); margin-top: 2px; }
+.plv-app .plv-hero-fields { width: 100%; margin-top: 18px; display: flex; flex-direction: column; gap: 10px; position: relative; }
+.plv-app .plv-title-input { width: 100%; height: 44px; border-radius: 13px; border: 1px solid var(--plv-line); background: var(--plv-surface); padding: 0 14px; outline: none; font-size: 14px; transition: border-color .16s, background .16s, box-shadow .16s; }
+.plv-app .plv-title-input::placeholder, .plv-app .plv-rec-live-title::placeholder, .plv-app .plv-d-title::placeholder { color: #a6abb4; }
+.plv-app .plv-title-input:focus { background: #fff; border-color: rgba(59,108,255,.55); box-shadow: 0 0 0 3px rgba(59,108,255,.12); }
+.plv-app .plv-source-btn { height: 38px; align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; padding: 0 12px 0 10px; border-radius: 999px; background: var(--plv-brand-soft); color: #2c50cf; font-size: 12.5px; font-weight: 550; transition: background .15s; }
+.plv-app .plv-source-btn:hover { background: #e3eaff; }
+.plv-app .plv-source-btn svg { width: 14px; height: 14px; }
+.plv-app .plv-source-btn .plv-chev { transition: transform .2s; }
+.plv-app .plv-source-btn.plv-open .plv-chev { transform: rotate(180deg); }
+.plv-app .plv-source-menu { position: absolute; left: 0; right: 0; top: 92px; z-index: 20; background: #fff; border: 1px solid var(--plv-line); border-radius: 15px; padding: 6px; box-shadow: 0 18px 40px -12px rgba(20,30,60,.28); transform-origin: top left; }
+.plv-app .plv-source-menu.plv-enter { animation: plv-pop .2s cubic-bezier(.2,.9,.3,1.2); }
+@keyframes plv-pop { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
+.plv-app .plv-source-menu button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 10px; border-radius: 11px; text-align: left; transition: background .12s; }
+.plv-app .plv-source-menu button:hover { background: var(--plv-surface); }
+.plv-app .plv-source-menu .plv-sm-ic { width: 32px; height: 32px; border-radius: 10px; background: var(--plv-surface); display: grid; place-items: center; color: #5b6470; flex: 0 0 auto; }
+.plv-app .plv-source-menu button.plv-on .plv-sm-ic { background: var(--plv-brand-soft); color: var(--plv-brand); }
+.plv-app .plv-source-menu .plv-sm-ic svg { width: 16px; height: 16px; }
+.plv-app .plv-source-menu .plv-sm-txt { flex: 1 1 auto; min-width: 0; }
+.plv-app .plv-source-menu b { display: block; font-size: 13px; font-weight: 600; }
+.plv-app .plv-source-menu i { display: block; font-style: normal; font-size: 11.5px; color: var(--plv-sub); margin-top: 1px; }
+.plv-app .plv-source-menu .plv-tick { width: 16px; height: 16px; color: var(--plv-brand); opacity: 0; }
+.plv-app .plv-source-menu button.plv-on .plv-tick { opacity: 1; }
+
+.plv-app .plv-sec-head { display: flex; align-items: center; justify-content: space-between; margin: 22px 2px 10px; font-size: 12.5px; color: var(--plv-sub); font-weight: 550; letter-spacing: .3px; }
+.plv-app .plv-sec-head .plv-count { background: var(--plv-surface); border-radius: 999px; padding: 1px 8px; font-size: 11px; }
+.plv-app .plv-mlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.plv-app .plv-mitem { display: flex; align-items: center; gap: 12px; padding: 12px 12px; border-radius: 15px; background: #fff; border: 1px solid var(--plv-line); cursor: pointer; transition: border-color .16s, box-shadow .18s, transform .12s; animation: plv-up .32s both; }
+.plv-app .plv-mitem:hover { border-color: #dfe3ea; box-shadow: 0 8px 20px -12px rgba(20,30,60,.25); transform: translateY(-1px); }
+.plv-app .plv-mitem:active { transform: scale(.985); }
+@keyframes plv-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.plv-app .plv-mic-ic { width: 38px; height: 38px; border-radius: 12px; background: var(--plv-surface); display: grid; place-items: center; color: #6a727e; flex: 0 0 auto; }
+.plv-app .plv-mitem[data-tone="blue"] .plv-mic-ic { background: var(--plv-brand-soft); color: var(--plv-brand); }
+.plv-app .plv-mic-ic svg { width: 17px; height: 17px; }
+.plv-app .plv-mitem-main { flex: 1 1 auto; min-width: 0; }
+.plv-app .plv-mitem-title { font-size: 14px; font-weight: 590; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plv-app .plv-mitem-sub { font-size: 12px; color: var(--plv-sub); margin-top: 3px; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plv-app .plv-mitem-sub > span { flex: none; }
+.plv-app .plv-mitem-sub > span:last-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.plv-app .plv-mitem-sub .plv-dot { width: 3px; height: 3px; border-radius: 50%; background: #c3c8d0; }
+.plv-app .plv-chip { font-size: 11px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; font-weight: 550; }
+.plv-app .plv-chip.plv-todo { background: #fff6e6; color: #b8750f; }
+.plv-app .plv-chip.plv-done { background: #e9f8f0; color: #158a52; }
+.plv-app .plv-chip.plv-min { background: var(--plv-brand-soft); color: #2c50cf; }
+.plv-app .plv-mempty { text-align: center; color: var(--plv-sub); font-size: 13px; padding: 40px 10px; line-height: 1.7; }
+.plv-app .plv-mempty b { display: block; color: #4a5058; font-weight: 600; margin-bottom: 2px; }
+
+.plv-app .plv-banner { margin-top: 16px; display: flex; gap: 10px; align-items: flex-start; background: #fff8ea; border: 1px solid #f7e5c1; border-radius: 14px; padding: 11px 12px; font-size: 12.5px; color: #7a5310; }
+
+/* recording view */
+.plv-app .plv-v-rec { background: linear-gradient(180deg, #fbfcff 0%, #ffffff 42%); align-items: center; padding: 0 22px; }
+.plv-app .plv-rec-top { height: 58px; width: 100%; display: flex; align-items: center; justify-content: center; }
+.plv-app .plv-rec-src { font-size: 12px; color: var(--plv-sub); background: var(--plv-surface); border-radius: 999px; padding: 3px 10px; }
+.plv-app .plv-rec-live-title { width: 100%; margin-top: 22px; text-align: center; border: 0; outline: none; background: transparent; font-size: 18px; font-weight: 640; padding: 4px 6px; border-radius: 10px; transition: background .15s; }
+.plv-app .plv-rec-live-title:hover, .plv-app .plv-rec-live-title:focus { background: var(--plv-surface); }
+.plv-app .plv-rec-clock { margin-top: 26px; font-size: 52px; font-weight: 300; letter-spacing: 1px; font-variant-numeric: tabular-nums; line-height: 1; }
+.plv-app .plv-rec-clock.plv-paused { color: #9aa0aa; }
+.plv-app .plv-rec-status { margin-top: 14px; display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--plv-rec); font-weight: 550; }
+.plv-app .plv-rec-status.plv-paused { color: #9aa0aa; }
+.plv-app .plv-live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--plv-rec); animation: plv-blink 1.2s ease-in-out infinite; }
+.plv-app .plv-rec-status.plv-paused .plv-live-dot { animation: none; background: #b4b9c1; }
+@keyframes plv-blink { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.78); } }
+.plv-app .plv-wave { width: 100%; height: 96px; margin-top: 26px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.plv-app .plv-wave i { flex: 1 1 0; max-width: 5px; height: 100%; border-radius: 999px; background: linear-gradient(180deg, #5b84ff, #3b6cff); transform-origin: center; transform: scaleY(calc(.1 + var(--plv-lvl, .12) * var(--plv-k, 1) * 1.15)); transition: transform .11s ease-out, opacity .25s; opacity: .9; }
+.plv-app .plv-v-rec.plv-paused .plv-wave i { opacity: .32; }
+.plv-app .plv-rec-meter { width: 64%; height: 2px; border-radius: 999px; background: var(--plv-surface-2); margin-top: 24px; overflow: hidden; position: relative; }
+.plv-app .plv-rec-meter i { position: absolute; inset: 0; width: 38%; border-radius: 999px; background: linear-gradient(90deg, transparent, rgba(59,108,255,.7), transparent); animation: plv-slide 2.2s linear infinite; }
+.plv-app .plv-v-rec.plv-paused .plv-rec-meter i { animation-play-state: paused; opacity: .3; }
+@keyframes plv-slide { from { transform: translateX(-110%); } to { transform: translateX(290%); } }
+.plv-app .plv-rec-controls { margin-top: 54px; display: flex; align-items: center; gap: 44px; }
+.plv-app .plv-ctrl { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; color: #666d78; }
+.plv-app .plv-ctrl.plv-pause { width: 58px; height: 58px; border-radius: 50%; background: var(--plv-surface); display: grid; place-items: center; color: #3a4049; position: relative; transition: transform .12s, background .15s; }
+.plv-app .plv-ctrl.plv-pause:hover { background: var(--plv-surface-2); }
+.plv-app .plv-ctrl.plv-pause:active { transform: scale(.93); }
+.plv-app .plv-ctrl.plv-pause svg { width: 20px; height: 20px; }
+.plv-app .plv-ctrl.plv-pause span { position: absolute; top: 66px; white-space: nowrap; }
+.plv-app .plv-ctrl.plv-stop { position: relative; width: 76px; height: 76px; border-radius: 50%; background: linear-gradient(150deg, #ff6668, #ef3e41); color: #fff; display: grid; place-items: center; box-shadow: 0 14px 28px -10px rgba(239,62,65,.55); transition: transform .12s; }
+.plv-app .plv-ctrl.plv-stop::before { content: ""; position: absolute; inset: -7px; border-radius: 50%; border: 1.5px solid rgba(245,72,74,.35); animation: plv-orb 2s ease-out infinite; }
+@keyframes plv-orb { 0% { transform: scale(.92); opacity: .8; } 100% { transform: scale(1.28); opacity: 0; } }
+.plv-app .plv-ctrl.plv-stop:hover { transform: scale(1.03); }
+.plv-app .plv-ctrl.plv-stop:active { transform: scale(.94); }
+.plv-app .plv-stop-sq { width: 22px; height: 22px; border-radius: 6px; background: #fff; }
+.plv-app .plv-ctrl.plv-stop span { position: absolute; top: 86px; color: #666d78; font-size: 12px; white-space: nowrap; }
+.plv-app .plv-rec-foot { position: absolute; bottom: 26px; font-size: 11.5px; color: #a3a9b2; }
+
+/* detail */
+.plv-app .plv-d-top { justify-content: flex-start; }
+.plv-app .plv-d-top-title { flex: 1 1 auto; font-size: 14.5px; font-weight: 600; }
+.plv-app .plv-v-detail .plv-scroll { padding-top: 0; }
+.plv-app .plv-d-title { width: 100%; border: 0; outline: none; background: transparent; font-size: 20px; font-weight: 660; padding: 4px 0; border-radius: 8px; transition: background .15s; }
+.plv-app .plv-d-title:focus { background: var(--plv-surface); padding-left: 8px; padding-right: 8px; }
+.plv-app .plv-d-meta { font-size: 12px; color: var(--plv-sub); margin-top: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.plv-app .plv-d-meta .plv-dot { width: 3px; height: 3px; border-radius: 50%; background: #c3c8d0; }
+.plv-app .plv-player-strip { margin-top: 14px; display: flex; align-items: center; gap: 12px; background: var(--plv-surface); border-radius: 15px; padding: 12px 14px; }
+.plv-app .plv-p-wave { flex: 1 1 auto; height: 26px; display: flex; align-items: center; gap: 2.5px; overflow: hidden; }
+.plv-app .plv-p-wave i { flex: 1 1 0; border-radius: 999px; background: #c8d3f5; min-height: 2px; }
+.plv-app .plv-p-dur { font-size: 12px; color: #6d7480; font-variant-numeric: tabular-nums; font-weight: 550; }
+.plv-app .plv-tabs { position: relative; display: flex; gap: 4px; margin-top: 16px; padding: 3px; background: var(--plv-surface); border-radius: 12px; }
+.plv-app .plv-tabs .plv-tab { flex: 1 1 0; height: 34px; border-radius: 9px; font-size: 13px; font-weight: 550; color: #6a717d; display: inline-flex; align-items: center; justify-content: center; gap: 6px; position: relative; z-index: 2; transition: color .2s; }
+.plv-app .plv-tabs .plv-tab.plv-on { color: var(--plv-text); }
+.plv-app .plv-tabs .plv-ind { position: absolute; z-index: 1; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); background: #fff; border-radius: 9px; box-shadow: 0 2px 6px -1px rgba(20,30,60,.14); transition: transform .28s cubic-bezier(.3,.8,.3,1); }
+.plv-app .plv-tabs[data-tab="minutes"] .plv-ind { transform: translateX(calc(100% + 4px)); }
+.plv-app .plv-tab-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--plv-brand); }
+.plv-app .plv-pane { display: none; padding-top: 14px; }
+.plv-app .plv-pane.plv-on { display: block; animation: plv-pane .24s ease both; }
+@keyframes plv-pane { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.plv-app .plv-t-empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 30px 10px 12px; }
+.plv-app .plv-t-empty-ic { width: 62px; height: 62px; border-radius: 20px; background: var(--plv-brand-soft); color: var(--plv-brand); display: grid; place-items: center; margin-bottom: 14px; }
+.plv-app .plv-t-empty-ic svg { width: 28px; height: 28px; }
+.plv-app .plv-t-empty-title { font-size: 14.5px; font-weight: 620; }
+.plv-app .plv-t-empty-sub { font-size: 12.5px; color: var(--plv-sub); margin: 4px 0 16px; }
+.plv-app .plv-cta { height: 40px; padding: 0 18px; border-radius: 12px; background: linear-gradient(150deg, #5b84ff, #2f5cf5); color: #fff; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 7px; box-shadow: 0 8px 18px -8px rgba(47,92,245,.55); transition: transform .12s, box-shadow .2s, opacity .2s; }
+.plv-app .plv-cta:hover { transform: translateY(-1px); box-shadow: 0 10px 22px -8px rgba(47,92,245,.6); }
+.plv-app .plv-cta:active { transform: scale(.97); }
+.plv-app .plv-cta svg { width: 15px; height: 15px; }
+.plv-app .plv-cta:disabled { opacity: .45; pointer-events: none; box-shadow: none; }
+.plv-app .plv-job-card { background: #fff; border: 1px solid var(--plv-line); border-radius: 15px; padding: 13px 14px 12px; margin-bottom: 12px; animation: plv-up .3s both; box-shadow: 0 10px 22px -18px rgba(20,30,60,.3); }
+.plv-app .plv-job-row { display: flex; justify-content: space-between; font-size: 12.5px; color: #555c66; font-weight: 550; }
+.plv-app .plv-job-pct { font-variant-numeric: tabular-nums; color: var(--plv-brand); }
+.plv-app .plv-job-bar { position: relative; height: 6px; border-radius: 999px; background: var(--plv-surface-2); margin-top: 9px; overflow: hidden; }
+.plv-app .plv-job-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 999px; background: linear-gradient(90deg, #5b84ff, #2f5cf5); transition: width .45s cubic-bezier(.25,.8,.3,1); }
+.plv-app .plv-job-bar i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); transform: translateX(-100%); animation: plv-sheen 1.4s linear infinite; }
+@keyframes plv-sheen { to { transform: translateX(100%); } }
+.plv-app .plv-job-steps { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 11.5px; color: #a0a6af; }
+.plv-app .plv-job-steps i { flex: 1 1 auto; height: 1px; background: var(--plv-line); }
+.plv-app .plv-job-steps span.plv-done { color: #48505a; }
+.plv-app .plv-job-steps span.plv-cur { color: var(--plv-brand); font-weight: 600; }
+.plv-app .plv-t-list { display: flex; flex-direction: column; gap: 12px; padding-top: 2px; }
+.plv-app .plv-turn { display: flex; gap: 10px; animation: plv-up .3s both; }
+.plv-app .plv-spk-av { width: 28px; height: 28px; border-radius: 50%; flex: 0 0 auto; display: grid; place-items: center; font-size: 11.5px; font-weight: 650; color: #fff; margin-top: 1px; }
+.plv-app .plv-turn-body { flex: 1 1 auto; min-width: 0; }
+.plv-app .plv-turn-head { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+.plv-app .plv-spk-name { font-size: 12.5px; font-weight: 600; padding: 1px 7px; margin: -1px -0px 0 -7px; border-radius: 7px; transition: background .12s; }
+.plv-app .plv-spk-name:hover { background: var(--plv-surface); }
+.plv-app .plv-turn-time { font-size: 11.5px; color: #a3a9b2; font-variant-numeric: tabular-nums; }
+.plv-app .plv-turn-text { font-size: 13.5px; line-height: 1.65; color: #2a2f36; word-break: break-word; }
+.plv-app .plv-text-btn { display: inline-flex; align-items: center; gap: 5px; margin-top: 16px; font-size: 12.5px; color: #7a818c; padding: 4px 6px; border-radius: 8px; }
+.plv-app .plv-text-btn:hover { background: var(--plv-surface); color: #4a5058; }
+.plv-app .plv-text-btn svg { width: 13px; height: 13px; }
+.plv-app .plv-min-ta { width: 100%; min-height: 300px; border: 1px solid var(--plv-line); border-radius: 15px; background: #fff; padding: 14px 14px; font-size: 13.5px; line-height: 1.7; resize: vertical; outline: none; transition: border-color .16s, box-shadow .16s, background .3s; }
+.plv-app .plv-min-ta:focus { border-color: rgba(59,108,255,.5); box-shadow: 0 0 0 3px rgba(59,108,255,.1); }
+.plv-app .plv-min-ta.plv-flash { animation: plv-flash .9s ease; }
+@keyframes plv-flash { 0% { background: #eaf0ff; } 100% { background: #fff; } }
+.plv-app .plv-min-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.plv-app .plv-min-state { font-size: 12px; color: var(--plv-sub); }
+.plv-app .plv-min-actions { display: inline-flex; gap: 8px; align-items: center; margin-left: auto; }
+.plv-app .plv-ghost { height: 40px; padding: 0 14px; border-radius: 12px; font-size: 13px; font-weight: 550; color: #4a5058; background: var(--plv-surface); transition: background .15s; }
+.plv-app .plv-ghost:hover { background: var(--plv-surface-2); }
+.plv-app .plv-ghost:disabled { opacity: .45; pointer-events: none; }
+.plv-app .plv-waiting-dots::after { content: ""; display: inline-block; width: 1.2em; text-align: left; animation: plv-dots 1.4s steps(4, end) infinite; }
+@keyframes plv-dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+
+/* modal + toast */
+.plv-app .plv-modal-mask { position: absolute; inset: 0; z-index: 60; background: rgba(16,20,28,.42); display: flex; align-items: center; justify-content: center; padding: 24px; backdrop-filter: blur(2px); animation: plv-mask .18s ease both; }
+@keyframes plv-mask { from { opacity: 0; } to { opacity: 1; } }
+.plv-app .plv-modal-card { width: 100%; max-width: 310px; background: #fff; border-radius: 18px; padding: 18px 16px 14px; box-shadow: 0 24px 60px -16px rgba(10,15,30,.4); animation: plv-modal .22s cubic-bezier(.2,.9,.3,1.15) both; }
+@keyframes plv-modal { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+.plv-app .plv-modal-card h3 { margin: 0 0 6px; font-size: 15px; font-weight: 640; }
+.plv-app .plv-modal-card p { margin: 0 0 12px; font-size: 12.5px; color: var(--plv-sub); line-height: 1.55; }
+.plv-app .plv-modal-card input { width: 100%; height: 38px; border-radius: 10px; border: 1px solid var(--plv-line); background: var(--plv-surface); padding: 0 11px; outline: none; font-size: 13.5px; margin-bottom: 12px; }
+.plv-app .plv-modal-card input:focus { border-color: rgba(59,108,255,.55); background: #fff; }
+.plv-app .plv-modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.plv-app .plv-modal-actions .plv-cta { height: 36px; padding: 0 16px; font-size: 13px; }
+.plv-app .plv-modal-actions .plv-cta.plv-danger { background: linear-gradient(150deg, #ff6668, #ef3e41); box-shadow: 0 8px 18px -8px rgba(239,62,65,.5); }
+.plv-app .plv-toast { position: absolute; left: 50%; bottom: 34px; z-index: 70; transform: translate(-50%, 16px); opacity: 0; pointer-events: none; background: rgba(20,24,32,.9); color: #fff; font-size: 12.5px; padding: 9px 15px; border-radius: 999px; white-space: nowrap; max-width: 86%; overflow: hidden; text-overflow: ellipsis; transition: opacity .22s, transform .26s cubic-bezier(.2,.9,.3,1.1); }
+.plv-app .plv-toast.plv-show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .plv-app *, .plv-app *::before, .plv-app *::after { animation: none !important; transition: none !important; }
 }
-.plv-banner {
-  display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px;
-  background: color-mix(in srgb, var(--plv-yellow) 10%, var(--plv-card));
-  border: 1px solid color-mix(in srgb, var(--plv-yellow) 35%, var(--plv-border));
-  border-radius: 12px; padding: 10px 12px; font-size: 13px;
-}
-.plv-banner.err { background: color-mix(in srgb, var(--plv-red) 8%, var(--plv-card)); border-color: color-mix(in srgb, var(--plv-red) 35%, var(--plv-border)); }
+
+/* ============ page-level ============ */
+html, body { height: 100%; margin: 0; overflow: hidden; background: #fff; }
+body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; color: #14161a; }
+.plv-app, .plv-app *, .plv-app *::before, .plv-app *::after { box-sizing: border-box; }
+.plv-app { position: absolute; inset: 0; display: block; }
 .plv-banner .plv-grow { flex: 1 1 auto; min-width: 0; }
-.plv-banner strong { display: block; font-size: 13px; margin-bottom: 2px; }
-.plv-banner p { margin: 0; color: var(--plv-muted); }
-
-.plv-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  height: 32px; padding: 0 12px; border-radius: 9px; font-size: 13px; font-weight: 500;
-  border: 1px solid var(--plv-border); background: var(--plv-bg); color: var(--plv-fg); white-space: nowrap;
-}
-.plv-btn:hover { background: var(--plv-hover); }
-.plv-btn.primary { background: var(--plv-primary); border-color: transparent; color: var(--plv-on-primary); }
-.plv-btn.primary:hover { filter: brightness(.95); background: var(--plv-primary); }
-.plv-btn.danger { color: var(--plv-red); }
-.plv-btn.danger:hover { background: color-mix(in srgb, var(--plv-red) 10%, transparent); }
-.plv-btn.sm { height: 26px; padding: 0 9px; font-size: 12px; border-radius: 7px; }
-.plv-btn.ghost { border-color: transparent; background: transparent; color: var(--plv-muted); }
-.plv-btn.ghost:hover { color: var(--plv-fg); background: var(--plv-hover); }
-.plv-btn svg { width: 14px; height: 14px; flex: 0 0 auto; }
-
-/* ---- home ---- */
-.plv-record { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
-.plv-record-title {
-  width: 100%; height: 36px; padding: 0 11px; border-radius: 9px;
-  border: 1px solid var(--plv-border); background: var(--plv-bg); outline: none;
-}
-.plv-record-title:focus { border-color: var(--plv-primary); }
-.plv-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.plv-seg { display: inline-flex; border: 1px solid var(--plv-border); border-radius: 9px; overflow: hidden; }
-.plv-seg button { height: 30px; padding: 0 10px; font-size: 12.5px; color: var(--plv-muted); border-right: 1px solid var(--plv-border); }
-.plv-seg button:last-child { border-right: 0; }
-.plv-seg button.on { background: color-mix(in srgb, var(--plv-primary) 14%, transparent); color: var(--plv-primary); font-weight: 600; }
-.plv-hint { font-size: 12px; color: var(--plv-muted); }
-.plv-rec-btn { height: 38px; padding: 0 18px; font-size: 14px; border-radius: 10px; }
-.plv-rec-live {
-  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px;
-  background: color-mix(in srgb, var(--plv-red) 8%, var(--plv-card));
-  border: 1px solid color-mix(in srgb, var(--plv-red) 35%, var(--plv-border)); margin-bottom: 14px;
-}
-.plv-rec-live .plv-time { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 15px; }
-.plv-list-head { display: flex; align-items: center; margin: 4px 0 8px; font-size: 12.5px; color: var(--plv-muted); }
-.plv-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.plv-item {
-  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 11px;
-  border: 1px solid var(--plv-border); background: var(--plv-card); cursor: pointer;
-}
-.plv-item:hover { border-color: color-mix(in srgb, var(--plv-primary) 45%, var(--plv-border)); }
-.plv-item-main { flex: 1 1 auto; min-width: 0; }
-.plv-item-title { font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.plv-item-sub { font-size: 12px; color: var(--plv-muted); margin-top: 1px; }
-.plv-badge { font-size: 11.5px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--plv-border); color: var(--plv-muted); white-space: nowrap; }
-.plv-badge.ok { color: var(--plv-green); border-color: color-mix(in srgb, var(--plv-green) 40%, var(--plv-border)); }
-.plv-badge.warn { color: var(--plv-yellow); border-color: color-mix(in srgb, var(--plv-yellow) 40%, var(--plv-border)); }
-.plv-badge.rec { color: var(--plv-red); border-color: color-mix(in srgb, var(--plv-red) 40%, var(--plv-border)); }
-.plv-empty { text-align: center; color: var(--plv-muted); font-size: 13px; padding: 28px 12px; }
-
-/* ---- detail ---- */
-.plv-detail-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
-.plv-detail-title {
-  flex: 1 1 auto; min-width: 0; height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid transparent;
-  background: transparent; font-size: 15.5px; font-weight: 600; outline: none;
-}
-.plv-detail-title:hover { border-color: var(--plv-border); }
-.plv-detail-title:focus { border-color: var(--plv-primary); background: var(--plv-bg); }
-.plv-meta { font-size: 12px; color: var(--plv-muted); margin: 0 0 10px 34px; }
-.plv-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-.plv-job { margin-bottom: 10px; }
-.plv-progress { height: 6px; border-radius: 999px; background: var(--plv-card); overflow: hidden; border: 1px solid var(--plv-border); }
-.plv-progress > i { display: block; height: 100%; background: var(--plv-primary); transition: width .3s; }
-.plv-job-text { font-size: 12px; color: var(--plv-muted); margin-top: 4px; display: flex; justify-content: space-between; gap: 8px; }
-.plv-sect { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--plv-muted); margin: 14px 0 6px; }
-.plv-turns { display: flex; flex-direction: column; gap: 8px; }
-.plv-turn { display: flex; gap: 8px; align-items: flex-start; }
-.plv-turn-time { flex: 0 0 auto; width: 42px; font-size: 11.5px; color: var(--plv-muted); font-variant-numeric: tabular-nums; padding-top: 4px; }
-.plv-turn-body { flex: 1 1 auto; min-width: 0; }
-.plv-spk {
-  display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; padding: 1px 7px;
-  border-radius: 999px; background: color-mix(in srgb, var(--plv-primary) 12%, transparent); color: var(--plv-primary);
-  margin-bottom: 2px;
-}
-.plv-spk:hover { background: color-mix(in srgb, var(--plv-primary) 22%, transparent); }
-.plv-turn-text { font-size: 13.5px; white-space: pre-wrap; word-break: break-word; }
-.plv-transcript-empty { font-size: 13px; color: var(--plv-muted); padding: 14px 0; }
-.plv-minutes {
-  width: 100%; min-height: 180px; resize: vertical; padding: 10px 12px; border-radius: 11px;
-  border: 1px solid var(--plv-border); background: var(--plv-card); outline: none; line-height: 1.6;
-}
-.plv-minutes:focus { border-color: var(--plv-primary); background: var(--plv-bg); }
-.plv-minfoot { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-.plv-minfoot .plv-hint { margin-left: auto; }
-
-/* ---- modal ---- */
-.plv-modal-backdrop { position: fixed; inset: 0; z-index: 9000; background: rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; padding: 16px; }
-.plv-modal { width: min(360px, 92vw); background: var(--plv-bg); border: 1px solid var(--plv-border); border-radius: 14px; padding: 14px; box-shadow: 0 16px 48px rgba(0,0,0,.25); }
-.plv-modal h3 { margin: 0 0 8px; font-size: 14.5px; }
-.plv-modal p { margin: 0 0 12px; font-size: 13px; color: var(--plv-muted); }
-.plv-modal input { width: 100%; height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--plv-border); background: var(--plv-card); outline: none; margin-bottom: 12px; }
-.plv-modal input:focus { border-color: var(--plv-primary); }
-.plv-modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
-.plv-toast {
-  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 9500;
-  background: color-mix(in srgb, var(--plv-fg) 88%, transparent); color: var(--plv-bg);
-  padding: 7px 14px; border-radius: 999px; font-size: 12.5px; max-width: 86vw;
-  opacity: 0; pointer-events: none; transition: opacity .18s;
-}
-.plv-toast.show { opacity: 1; }
+.plv-banner b { display: block; font-size: 13px; margin-bottom: 2px; }
+.plv-banner i { display: block; font-style: normal; font-size: 12px; opacity: .85; word-break: break-word; }
+.plv-banner .plv-job-bar { margin-top: 8px; height: 5px; background: rgba(0,0,0,.07); }
+.plv-banner.plv-err { background: #fff2f2; border-color: #fbcfcf; color: #8d2a2a; }
+.plv-cta.plv-sm { height: 32px; padding: 0 12px; font-size: 12px; flex: 0 0 auto; align-self: center; box-shadow: none; }
+.plv-chip.plv-live { background: var(--plv-rec-soft); color: var(--plv-rec); }
+.plv-app button:disabled { opacity: .45; cursor: not-allowed; }
+.plv-tab { background: transparent; }
 </style>
 </head>
 <body>
-<div id="app">
-  <header class="plv-header">
-    <div class="plv-logo" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-    </div>
-    <div class="plv-title" id="hdr-title">录音笔</div>
-    <div class="plv-spacer"></div>
-    <span class="plv-chip" id="hdr-assets"><span class="plv-dot" id="hdr-assets-dot"></span><span id="hdr-assets-text"></span></span>
-    <button class="plv-iconbtn" id="btn-refresh" title="刷新">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
-    </button>
-  </header>
-
-  <main class="plv-main">
-    <!-- home -->
-    <section class="plv-view" id="view-home">
-      <div id="home-banner"></div>
-      <div class="plv-rec-live" id="home-live" hidden>
-        <span class="plv-dot rec"></span>
-        <span class="plv-time" id="home-live-time">00:00</span>
-        <span id="home-live-title" style="flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
-        <button class="plv-btn danger" id="btn-home-stop">停止录音</button>
-      </div>
-      <div class="plv-card plv-record">
-        <input class="plv-record-title" id="rec-title" maxlength="120" autocomplete="off">
-        <div class="plv-row">
-          <div class="plv-seg" id="src-seg" role="group">
-            <button data-src="both">麦克风 + 系统声音</button>
-            <button data-src="system">仅系统声音</button>
-            <button data-src="mic">仅麦克风</button>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-spk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M6.5 7l1 12.5h9L17.5 7M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9L12 2.5zM19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9L19 15z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.4"/><rect x="13.5" y="5" width="4" height="14" rx="1.4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></symbol>
+</svg>
+<div class="plv-app" id="app" data-view="home">
+<section class="plv-view plv-v-home plv-on" id="v-home">
+          <header class="plv-topbar">
+            <div class="plv-brand"><span class="plv-brand-ic"><svg><use href="#i-mic"/></svg></span><span id="brand-name">录音笔</span></div>
+            <div class="plv-grow"></div>
+            <button class="plv-pill-ghost" id="btn-model-status" title="本地模型状态"><span class="plv-sdot plv-ok" id="model-dot"></span><span id="model-text">本地模型就绪</span></button>
+          </header>
+          <div class="plv-scroll">
+            <div class="plv-hero">
+              <button class="plv-rec-orb" id="btn-record" aria-label="开始录音">
+                <span class="plv-orb-ring plv-r1"></span><span class="plv-orb-ring plv-r2"></span>
+                <span class="plv-orb-core"><svg><use href="#i-mic"/></svg></span>
+              </button>
+              <div class="plv-hero-tip" id="hero-tip">轻点开始录音</div>
+              <div class="plv-hero-fields">
+                <input class="plv-title-input" id="in-title" maxlength="120" placeholder="给这次录音起个名字（可选）" autocomplete="off">
+                <button class="plv-source-btn" id="btn-source" aria-haspopup="listbox" aria-expanded="false">
+                  <svg><use href="#i-spk"/></svg><span id="source-label">麦克风 + 系统声音</span><svg class="plv-chev"><use href="#i-chev"/></svg>
+                </button>
+                <div class="plv-source-menu" id="source-menu" role="listbox" hidden>
+                  <button data-src="both" class="plv-on"><span class="plv-sm-ic"><svg><use href="#i-spk"/></svg></span><span class="plv-sm-txt"><b>麦克风 + 系统声音</b><i>线上会议、视频、通话都录进去</i></span><svg class="plv-tick"><use href="#i-check"/></svg></button>
+                  <button data-src="system"><span class="plv-sm-ic"><svg><use href="#i-spk"/></svg></span><span class="plv-sm-txt"><b>仅系统声音</b><i>只录电脑播放的声音，不录周围环境</i></span><svg class="plv-tick"><use href="#i-check"/></svg></button>
+                  <button data-src="mic"><span class="plv-sm-ic"><svg><use href="#i-mic"/></svg></span><span class="plv-sm-txt"><b>仅麦克风</b><i>面对面交谈、口述笔记</i></span><svg class="plv-tick"><use href="#i-check"/></svg></button>
+                </div>
+              </div>
+            </div>
+            <div class="plv-banner" id="model-banner" hidden></div>
+            <div class="plv-sec-head"><span id="recent-label">最近录音</span><span class="plv-count" id="meet-count">0</span></div>
+            <ul class="plv-mlist" id="mlist"></ul>
+            <div class="plv-mempty" id="mempty" hidden><b>还没有录音</b>点上面的按钮，记下第一段声音</div>
           </div>
-          <span class="plv-hint" id="perm-hint"></span>
-        </div>
-        <div class="plv-row">
-          <button class="plv-btn primary plv-rec-btn" id="btn-start">
-            <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="7"/></svg>
-            <span>开始录音</span>
-          </button>
-          <span class="plv-hint" id="rec-hint"></span>
-        </div>
-      </div>
-      <div class="plv-list-head"><span id="list-head-text">历史会议</span></div>
-      <ul class="plv-list" id="meeting-list"></ul>
-      <div class="plv-empty" id="list-empty" hidden></div>
-    </section>
+        </section>
 
-    <!-- detail -->
-    <section class="plv-view" id="view-detail" hidden>
-      <div class="plv-detail-head">
-        <button class="plv-iconbtn" id="btn-back" title="返回">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
-        </button>
-        <input class="plv-detail-title" id="m-title" maxlength="120" autocomplete="off">
-      </div>
-      <div class="plv-meta" id="m-meta"></div>
-      <div class="plv-toolbar" id="m-toolbar">
-        <button class="plv-btn primary" id="btn-transcribe"></button>
-        <button class="plv-btn danger" id="btn-stop" hidden>停止录音</button>
-        <button class="plv-btn" id="btn-reveal">在访达中显示</button>
-        <button class="plv-btn danger" id="btn-delete">删除</button>
-      </div>
-      <div class="plv-job" id="m-job" hidden>
-        <div class="plv-progress"><i id="m-job-bar" style="width:0%"></i></div>
-        <div class="plv-job-text"><span id="m-job-msg"></span><span id="m-job-pct"></span></div>
-      </div>
-      <div class="plv-sect">转写稿 <span id="m-tcount"></span></div>
-      <div class="plv-turns" id="m-transcript"></div>
-      <div class="plv-sect">纪要</div>
-      <textarea class="plv-minutes" id="m-minutes" placeholder=""></textarea>
-      <div class="plv-minfoot">
-        <button class="plv-btn" id="btn-save-min">保存纪要</button>
-        <button class="plv-btn primary" id="btn-agent-min">发给智能体生成纪要</button>
-        <span class="plv-hint" id="m-save-state"></span>
-      </div>
-    </section>
-  </main>
-</div>
-<div class="plv-modal-backdrop" id="modal-backdrop" hidden>
-  <div class="plv-modal" role="dialog" aria-modal="true">
-    <h3 id="modal-title"></h3>
-    <p id="modal-text"></p>
-    <input id="modal-input" hidden>
-    <div class="plv-modal-actions">
-      <button class="plv-btn" id="modal-cancel"></button>
-      <button class="plv-btn primary" id="modal-ok"></button>
-    </div>
-  </div>
-</div>
-<div class="plv-toast" id="toast"></div>
+        <!-- ============ RECORDING ============ -->
+        <section class="plv-view plv-v-rec" id="v-rec">
+          <div class="plv-rec-top"><span class="plv-rec-src" id="rec-src">麦克风 + 系统声音</span></div>
+          <input class="plv-rec-live-title" id="rec-live-title" maxlength="120" placeholder="未命名录音" autocomplete="off">
+          <div class="plv-rec-clock" id="rec-clock">00:00</div>
+          <div class="plv-rec-status" id="rec-status"><span class="plv-live-dot"></span><span id="rec-status-text">正在录音</span></div>
+          <div class="plv-wave" id="rec-wave" aria-hidden="true"></div>
+          <div class="plv-rec-meter"><i></i></div>
+          <div class="plv-rec-controls">
+            <button class="plv-ctrl plv-pause" id="btn-pause" aria-label="暂停"><svg id="pause-ic"><use href="#i-pause"/></svg><span id="pause-label">暂停</span></button>
+            <button class="plv-ctrl plv-stop" id="btn-stop" aria-label="停止"><span class="plv-stop-sq"></span><span id="stop-label">结束</span></button>
+          </div>
+          <div class="plv-rec-foot" id="rec-foot">录音只保存在本机 · 停止后可转写为文字</div>
+        </section>
 
+        <!-- ============ DETAIL ============ -->
+        <section class="plv-view plv-v-detail" id="v-detail">
+          <header class="plv-topbar plv-d-top">
+            <button class="plv-icon-btn" id="btn-back" aria-label="返回"><svg><use href="#i-left"/></svg></button>
+            <div class="plv-d-top-title" id="d-top-title">录音详情</div>
+            <button class="plv-icon-btn" id="btn-reveal" title="在访达中显示"><svg><use href="#i-folder"/></svg></button>
+            <button class="plv-icon-btn plv-danger" id="btn-delete" title="删除"><svg><use href="#i-trash"/></svg></button>
+          </header>
+          <div class="plv-scroll">
+            <input class="plv-d-title" id="d-title" maxlength="120" autocomplete="off">
+            <div class="plv-d-meta" id="d-meta"></div>
+            <div class="plv-player-strip">
+              <div class="plv-p-wave" id="p-wave" aria-hidden="true"></div>
+              <div class="plv-p-dur" id="p-dur">00:00</div>
+            </div>
+            <div class="plv-tabs" id="d-tabs" data-tab="transcript" role="tablist">
+              <button class="plv-tab plv-on" data-tab="transcript" role="tab"><span id="tab-transcript-label">转写</span></button>
+              <button class="plv-tab" data-tab="minutes" role="tab"><span id="tab-minutes-label">纪要</span><span class="plv-tab-dot" id="tab-min-dot" hidden></span></button>
+              <span class="plv-ind"></span>
+            </div>
+            <div class="plv-pane plv-on" id="pane-transcript">
+              <div class="plv-job-card" id="job-card" hidden>
+                <div class="plv-job-row"><span id="job-phase">区分说话人</span><span class="plv-job-pct" id="job-pct">0%</span></div>
+                <div class="plv-job-bar"><i id="job-fill"></i></div>
+                <div class="plv-job-steps" id="job-steps"><span data-step="diarize" id="step-diarize">区分说话人</span><i></i><span data-step="asr" id="step-asr">识别文字</span><i></i><span data-step="done" id="step-organize">整理稿子</span></div>
+              </div>
+              <div class="plv-t-empty" id="t-empty">
+                <div class="plv-t-empty-ic"><svg><use href="#i-wave"/></svg></div>
+                <div class="plv-t-empty-title" id="t-empty-title">这段录音还没有转写</div>
+                <div class="plv-t-empty-sub" id="t-empty-sub">全部在本机处理，只需几分钟</div>
+                <button class="plv-cta" id="btn-transcribe"><svg><use href="#i-spark"/></svg><span id="transcribe-label">开始转写</span></button>
+              </div>
+              <div class="plv-t-list" id="t-list"></div>
+              <button class="plv-text-btn" id="btn-retranscribe" hidden><svg><use href="#i-refresh"/></svg><span id="retranscribe-label">重新转写</span></button>
+            </div>
+            <div class="plv-pane" id="pane-minutes">
+              <textarea class="plv-min-ta" id="d-minutes" placeholder="写完或发给智能体后，纪要会出现在这里…"></textarea>
+              <div class="plv-min-bar">
+                <span class="plv-min-state" id="min-state"></span>
+                <div class="plv-min-actions">
+                  <button class="plv-ghost" id="btn-save-min" disabled>保存</button>
+                  <button class="plv-cta" id="btn-agent"><svg><use href="#i-spark"/></svg><span id="agent-label">发给智能体生成纪要</span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- modal -->
+        <div class="plv-modal-mask" id="modal" hidden>
+          <div class="plv-modal-card" role="dialog" aria-modal="true">
+            <h3 id="modal-title"></h3>
+            <p id="modal-text"></p>
+            <input id="modal-input" hidden autocomplete="off">
+            <div class="plv-modal-actions">
+              <button class="plv-ghost" id="modal-cancel"></button>
+              <button class="plv-cta" id="modal-ok"></button>
+            </div>
+          </div>
+        </div>
+        <div class="plv-toast" id="toast"></div>
+</div>
 <script>
 (function () {
   'use strict';
@@ -294,13 +390,14 @@ input, textarea, select { font: inherit; color: inherit; }
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
+  function ic(name) { return '<svg><use href="#i-' + name + '"/></svg>'; }
   var toastTimer = null;
   function toast(msg) {
     var el = $('toast');
     el.textContent = msg;
-    el.classList.add('show');
+    el.classList.add('plv-show');
     if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
+    toastTimer = setTimeout(function () { el.classList.remove('plv-show'); }, 2400);
   }
 
   // ---------- modal ----------
@@ -317,14 +414,15 @@ input, textarea, select { font: inherit; color: inherit; }
         input.placeholder = opts.placeholder || '';
       }
       $('modal-cancel').textContent = opts.cancelText || t('取消', 'Cancel');
-      $('modal-ok').textContent = opts.okText || t('确定', 'OK');
-      $('modal-ok').classList.toggle('danger', !!opts.danger);
-      $('modal-backdrop').hidden = false;
-      if (opts.input) setTimeout(function () { input.focus(); input.select(); }, 20);
+      var ok = $('modal-ok');
+      ok.textContent = opts.okText || t('确定', 'OK');
+      ok.classList.toggle('plv-danger', !!opts.danger);
+      $('modal').hidden = false;
+      if (opts.input) setTimeout(function () { input.focus(); input.select(); }, 30);
     });
   }
   function closeModal(value) {
-    $('modal-backdrop').hidden = true;
+    $('modal').hidden = true;
     var r = modalResolve; modalResolve = null;
     if (r) r(value);
   }
@@ -333,12 +431,15 @@ input, textarea, select { font: inherit; color: inherit; }
     var input = $('modal-input');
     closeModal(input.hidden ? true : input.value);
   });
-  $('modal-backdrop').addEventListener('mousedown', function (e) {
-    if (e.target === $('modal-backdrop')) closeModal(null);
+  $('modal').addEventListener('mousedown', function (e) {
+    if (e.target === $('modal')) closeModal(null);
   });
   $('modal-input').addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { e.preventDefault(); $('modal-ok').click(); }
     if (e.key === 'Escape') closeModal(null);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !$('modal').hidden) closeModal(null);
   });
 
   // ---------- service bridge ----------
@@ -368,44 +469,72 @@ input, textarea, select { font: inherit; color: inherit; }
   var S = {
     view: 'home',
     status: null,
+    statusFetchedAt: Date.now(),
     list: [],
     current: null,
     bound: false,
     source: 'both',
+    starting: false,
+    tab: 'transcript',
     minutesDirty: false,
     minutesDraft: '',
     minutesSaving: false,
     pendingTranscribe: null,
     jobHandledId: null,
     waitingMinutesAt: 0,
+    pollTimer: null,
     lastMinutesMtime: null,
-    booted: false,
+    renderKey: '',
+    recMeetingId: null,
   };
 
-  function formatDuration(sec) {
-    var s = Math.max(0, Math.round(Number(sec) || 0));
-    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
-    function pad(n) { return (n < 10 ? '0' : '') + n; }
-    if (h > 0) return t(h + ' 小时 ' + m + ' 分', h + 'h ' + m + 'm');
-    if (m > 0) return t(m + ' 分 ' + pad(r) + ' 秒', m + 'm ' + pad(r) + 's');
-    return t(r + ' 秒', r + 's');
+  function srcLabel(src) {
+    if (src === 'both') return t('麦克风 + 系统声音', 'Mic + system audio');
+    if (src === 'system') return t('仅系统声音', 'System audio only');
+    if (src === 'mic') return t('仅麦克风', 'Microphone only');
+    return t('系统声音', 'System audio');
   }
-  function formatClock(sec) {
+  function srcShort(src) {
+    if (src === 'both') return t('双轨', 'Both');
+    if (src === 'mic') return t('麦克风', 'Mic');
+    return t('系统', 'System');
+  }
+  function srcText(src) { return srcLabel(src); }
+  function fmtClock(sec) {
     var s = Math.max(0, Math.floor(Number(sec) || 0));
     var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
     function pad(n) { return (n < 10 ? '0' : '') + n; }
     return h > 0 ? h + ':' + pad(m) + ':' + pad(r) : pad(m) + ':' + pad(r);
   }
-  function formatDate(ms) {
+  function fmtDur(sec) {
+    var s = Math.max(0, Math.round(Number(sec) || 0));
+    if (s >= 3600) {
+      var hh = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60);
+      return t(hh + ' 小时 ' + mm + ' 分', hh + 'h ' + mm + 'm');
+    }
+    if (s >= 60) {
+      var m = Math.floor(s / 60), r = s % 60;
+      return t(m + ' 分 ' + (r < 10 ? '0' : '') + r + ' 秒', m + 'm ' + (r < 10 ? '0' : '') + r + 's');
+    }
+    return t(s + ' 秒', s + 's');
+  }
+  function fmtDate(ms) {
     var d = new Date(ms);
     function pad(n) { return (n < 10 ? '0' : '') + n; }
-    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
-  }
-  function sourceLabel(src) {
-    if (src === 'both') return t('麦克风 + 系统声音', 'Mic + system audio');
-    if (src === 'system') return t('系统声音', 'System audio');
-    if (src === 'mic') return t('麦克风', 'Microphone');
-    return '';
+    var hm = pad(d.getHours()) + ':' + pad(d.getMinutes());
+    var today = new Date();
+    var sameDay = d.toDateString() === today.toDateString();
+    var y = new Date(today); y.setDate(today.getDate() - 1);
+    var yest = d.toDateString() === y.toDateString();
+    if (isZh()) {
+      if (sameDay) return '今天 ' + hm;
+      if (yest) return '昨天 ' + hm;
+      return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + hm;
+    }
+    if (sameDay) return 'Today ' + hm;
+    if (yest) return 'Yesterday ' + hm;
+    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return months[d.getMonth()] + ' ' + d.getDate() + ' ' + hm;
   }
   function speakerName(meta, spk) {
     var named = meta && meta.speakers && meta.speakers[spk];
@@ -413,20 +542,230 @@ input, textarea, select { font: inherit; color: inherit; }
     var m = /^S(\d+)$/.exec(spk || '');
     return m ? t('发言人 ' + m[1], 'Speaker ' + m[1]) : (spk || t('未知说话人', 'Unknown speaker'));
   }
+  function spkLabel(spk) {
+    var m = /^S(\d+)$/.exec(spk || '');
+    return m ? m[1] : '?';
+  }
+  var AV_COLORS = ['#3b6cff', '#f0932b', '#1fb36b', '#9b59b6', '#e84393', '#00a3a3'];
+  function speakerColor(spk) {
+    var m = /^S(\d+)$/.exec(spk || '');
+    var n = m ? parseInt(m[1], 10) : 1;
+    return AV_COLORS[(Math.max(1, n) - 1) % AV_COLORS.length];
+  }
   function isSessionBound() {
     try {
       return !!(window.space && space.session && typeof space.session.bound === 'function' && space.session.bound());
     } catch (e) { return false; }
   }
 
-  // ---------- status / data ----------
+  // ---------- static language ----------
+  function applyStaticLang() {
+    $('brand-name').textContent = t('录音笔', 'Palaver');
+    $('hero-tip').textContent = t('轻点开始录音', 'Tap to start recording');
+    $('in-title').placeholder = t('给这次录音起个名字（可选）', 'Name this recording (optional)');
+    $('btn-model-status').title = t('本地模型状态', 'Local model status');
+    $('recent-label').textContent = t('最近录音', 'Recent recordings');
+    $('rec-live-title').placeholder = t('未命名录音', 'Untitled recording');
+    $('rec-foot').textContent = t('录音只保存在本机 · 停止后可转写为文字', 'Saved on this computer only · Transcribe after stopping');
+    $('stop-label').textContent = t('结束', 'Stop');
+    $('btn-pause').setAttribute('aria-label', t('暂停', 'Pause'));
+    $('btn-stop').setAttribute('aria-label', t('停止', 'Stop'));
+    $('btn-record').setAttribute('aria-label', t('开始录音', 'Start recording'));
+    $('btn-back').setAttribute('aria-label', t('返回', 'Back'));
+    $('btn-reveal').title = t('在访达中显示', 'Reveal in Finder');
+    $('btn-delete').title = t('删除', 'Delete');
+    $('d-top-title').textContent = t('录音详情', 'Recording details');
+    $('tab-transcript-label').textContent = t('转写', 'Transcript');
+    $('tab-minutes-label').textContent = t('纪要', 'Minutes');
+    $('step-diarize').textContent = t('区分说话人', 'Diarize');
+    $('step-asr').textContent = t('识别文字', 'Transcribe');
+    $('step-organize').textContent = t('整理稿子', 'Assemble');
+    $('retranscribe-label').textContent = t('重新转写', 'Transcribe again');
+    $('agent-label').textContent = t('发给智能体生成纪要', 'Send to agent for minutes');
+    $('d-minutes').placeholder = t('写完或发给智能体后，纪要会出现在这里…', 'Minutes appear here after you write them or send them to the agent…');
+    $('source-label').textContent = srcLabel(S.source);
+    var menu = $('source-menu');
+    var items = [
+      ['both', '麦克风 + 系统声音', 'Mic + system audio', '线上会议、视频、通话都录进去', 'Meetings, videos and calls'],
+      ['system', '仅系统声音', 'System audio only', '只录电脑播放的声音，不录周围环境', 'Only what this computer plays'],
+      ['mic', '仅麦克风', 'Microphone only', '面对面交谈、口述笔记', 'In-person talks and voice notes'],
+    ];
+    items.forEach(function (it) {
+      var b = menu.querySelector('button[data-src="' + it[0] + '"]');
+      if (!b) return;
+      b.querySelector('b').textContent = t(it[1], it[2]);
+      b.querySelector('i').textContent = t(it[3], it[4]);
+    });
+    $('mempty').innerHTML = '<b>' + esc(t('还没有录音', 'No recordings yet')) + '</b>' + esc(t('点上面的按钮，记下第一段声音', 'Tap the button above to capture your first one'));
+  }
+
+  // ---------- waveforms ----------
+  function buildWave(el, n, kind) {
+    el.innerHTML = '';
+    for (var i = 0; i < n; i++) {
+      var bar = document.createElement('i');
+      if (kind === 'rec') {
+        var x = (i - (n - 1) / 2) / ((n - 1) / 2);
+        bar.style.setProperty('--plv-k', (0.55 + 0.55 * Math.cos(x * Math.PI / 2)).toFixed(2));
+      }
+      el.appendChild(bar);
+    }
+  }
+  buildWave($('rec-wave'), 34, 'rec');
+  buildWave($('p-wave'), 46, 'static');
+
+  function renderPlayerWave(seed, hasTranscript) {
+    var bars = $('p-wave').children;
+    for (var i = 0; i < bars.length; i++) {
+      var a = Math.abs(Math.sin((i + seed) * 0.55) * Math.cos((i + seed) * 0.21));
+      bars[i].style.height = Math.max(3, Math.round((hasTranscript ? 7 : 4) + a * (hasTranscript ? 17 : 10))) + 'px';
+    }
+  }
+
+  // ---------- views ----------
+  function setView(view) {
+    S.view = view;
+    $('app').dataset.view = view;
+    $('v-home').classList.toggle('plv-on', view === 'home');
+    $('v-rec').classList.toggle('plv-on', view === 'rec');
+    $('v-detail').classList.toggle('plv-on', view === 'detail');
+  }
+
+  // ---------- recording UI ----------
+  var rafOn = false;
+  var smoothLevel = 0.12;
+  function waveLoop() {
+    if (!rafOn) return;
+    var rec = S.status && S.status.recording;
+    if (rec && rec.active && S.view === 'rec') {
+      var target = rec.paused ? 0.04 : (rec.level != null ? rec.level : 0.08);
+      smoothLevel += (target - smoothLevel) * 0.32;
+      $('rec-wave').style.setProperty('--plv-lvl', smoothLevel.toFixed(3));
+    }
+    requestAnimationFrame(waveLoop);
+  }
+  function startWaveLoop() { if (!rafOn) { rafOn = true; requestAnimationFrame(waveLoop); } }
+
+  function updateRecordingUI() {
+    var rec = S.status && S.status.recording;
+    if (!rec || !rec.active) return;
+    var paused = !!rec.paused;
+    var elapsed = rec.elapsedSec + (paused ? 0 : (Date.now() - S.statusFetchedAt) / 1000);
+    $('rec-clock').textContent = fmtClock(elapsed);
+    $('v-rec').classList.toggle('plv-paused', paused);
+    $('rec-status').classList.toggle('plv-paused', paused);
+    $('rec-status-text').textContent = paused ? t('已暂停', 'Paused') : t('正在录音', 'Recording');
+    $('pause-ic').innerHTML = '<use href="#i-' + (paused ? 'play' : 'pause') + '"/>';
+    $('pause-label').textContent = paused ? t('继续', 'Resume') : t('暂停', 'Pause');
+    $('rec-src').textContent = srcLabel(rec.source || 'both');
+    if (S.recMeetingId !== rec.meetingId) {
+      S.recMeetingId = rec.meetingId;
+      var title = '';
+      for (var i = 0; i < S.list.length; i++) if (S.list[i].id === rec.meetingId) title = S.list[i].title;
+      if (!title && S.current && S.current.meta.id === rec.meetingId) title = S.current.meta.title;
+      $('rec-live-title').value = title || t('未命名录音', 'Untitled recording');
+    }
+  }
+
+  // ---------- header / banner ----------
+  function renderHeaderStatus() {
+    var a = S.status && S.status.assets;
+    var dot = $('model-dot');
+    var txt = $('model-text');
+    if (!a) { dot.className = 'plv-sdot plv-warn'; txt.textContent = t('模型未下载', 'Models missing'); return; }
+    var job = S.status.job;
+    var preparing = job && job.kind === 'prepare' && job.state === 'running';
+    if (preparing) {
+      dot.className = 'plv-sdot plv-warn';
+      txt.textContent = t('模型下载中 ', 'Downloading models ') + (job.percent || 0) + '%';
+    } else if (a.ready) {
+      dot.className = 'plv-sdot plv-ok';
+      txt.textContent = t('本地模型就绪', 'Models ready');
+    } else {
+      dot.className = 'plv-sdot plv-warn';
+      txt.textContent = t('模型未下载', 'Models missing');
+    }
+  }
+
+  function renderBanner() {
+    var el = $('model-banner');
+    if (!S.status || !S.status.assets) { el.hidden = true; el.innerHTML = ''; return; }
+    var job = S.status.job;
+    var preparing = job && job.kind === 'prepare' && job.state === 'running';
+    if (preparing) {
+      el.hidden = false;
+      el.className = 'plv-banner';
+      el.innerHTML = '<div class="plv-grow"><b>' + esc(t('正在下载本地语音模型', 'Downloading local speech models')) + '</b>' +
+        '<i>' + esc(job.message || '') + '</i>' +
+        '<div class="plv-job-bar"><i style="width:' + (job.percent || 0) + '%"></i></div></div>';
+      return;
+    }
+    if (job && job.kind === 'prepare' && job.state === 'error') {
+      el.hidden = false;
+      el.className = 'plv-banner plv-err';
+      el.innerHTML = '<div class="plv-grow"><b>' + esc(t('模型下载失败', 'Model download failed')) + '</b><i>' + esc(job.error || '') + '</i></div>' +
+        '<button class="plv-cta plv-sm" id="banner-dl">' + esc(t('重试', 'Retry')) + '</button>';
+      $('banner-dl').addEventListener('click', function () { ensureModelsThen(function () {}); });
+      return;
+    }
+    if (S.status.assets.ready) { el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false;
+    el.className = 'plv-banner';
+    el.innerHTML = '<div class="plv-grow"><b>' + esc(t('首次使用需下载本地语音模型', 'Download local speech models first')) + '</b>' +
+      '<i>' + esc(t('约 316 MB，只下载一次；音频不会离开本机。录音可以先开始。', 'About 316 MB, once; audio never leaves this computer. You can record first.')) + '</i></div>' +
+      '<button class="plv-cta plv-sm" id="banner-dl">' + esc(t('下载', 'Download')) + '</button>';
+    $('banner-dl').addEventListener('click', function () { ensureModelsThen(function () {}); });
+  }
+
+  // ---------- list ----------
+  function statusChip(m) {
+    var rec = S.status && S.status.recording;
+    if (rec && rec.active && rec.meetingId === m.id) return '<span class="plv-chip plv-live">' + esc(t('录音中', 'Recording')) + '</span>';
+    if (m.status === 'transcribing') return '<span class="plv-chip plv-todo">' + esc(t('转写中', 'Transcribing')) + '</span>';
+    if (m.hasMinutes) return '<span class="plv-chip plv-min">' + esc(t('有纪要', 'Minutes')) + '</span>';
+    if (m.hasTranscript) return '<span class="plv-chip plv-done">' + esc(t('已转写', 'Transcribed')) + '</span>';
+    if (m.status === 'failed') return '<span class="plv-chip plv-todo">' + esc(t('失败', 'Failed')) + '</span>';
+    return '<span class="plv-chip plv-todo">' + esc(t('待转写', 'Not transcribed')) + '</span>';
+  }
+  function renderList() {
+    var ul = $('mlist');
+    var list = S.list || [];
+    $('meet-count').textContent = String(list.length);
+    $('mempty').hidden = list.length > 0;
+    ul.innerHTML = list.map(function (m, i) {
+      var parts = [fmtDate(m.createdAt)];
+      if (m.durationSec > 0) parts.push(fmtDur(m.durationSec));
+      if (m.source) parts.push(srcShort(m.source));
+      var sub = parts.map(function (p) { return '<span>' + esc(p) + '</span>'; }).join('<span class="plv-dot"></span>');
+      return '<li class="plv-mitem" data-id="' + esc(m.id) + '" data-tone="' + (m.hasTranscript ? 'blue' : 'gray') + '" style="animation-delay:' + Math.min(i * 40, 240) + 'ms">' +
+        '<span class="plv-mic-ic">' + ic(m.hasTranscript ? 'wave' : 'mic') + '</span>' +
+        '<div class="plv-mitem-main"><div class="plv-mitem-title">' + esc(m.title) + '</div>' +
+        '<div class="plv-mitem-sub">' + sub + '</div></div>' + statusChip(m) + '</li>';
+    }).join('');
+  }
+  $('mlist').addEventListener('click', function (e) {
+    var li = e.target.closest('.plv-mitem');
+    if (li && li.dataset.id) openMeeting(li.dataset.id);
+  });
+
+  async function refreshList() {
+    try {
+      var r = await svc('list_meetings');
+      S.list = r.meetings || [];
+      renderList();
+    } catch (e) { /* keep old list */ }
+  }
+
+  // ---------- status / state ----------
   async function refreshStatus() {
     try {
       var st = await svc('status');
       applyState(st);
+      return st;
     } catch (e) {
-      $('hdr-assets-text').textContent = t('服务未启动', 'Service offline');
-      $('hdr-assets-dot').className = 'plv-dot warn';
+      $('model-text').textContent = t('服务未启动', 'Service offline');
+      $('model-dot').className = 'plv-sdot plv-warn';
+      return null;
     }
   }
 
@@ -434,25 +773,40 @@ input, textarea, select { font: inherit; color: inherit; }
     if (!st || !st.assets) return;
     var prev = S.status;
     S.status = st;
-    lastStatusAt = Date.now();
+    S.statusFetchedAt = Date.now();
+
     // recording ended?
     if (prev && prev.recording && prev.recording.active && st.recording && !st.recording.active) {
       refreshList();
-      if (S.current && S.current.meta.id === prev.recording.meetingId) reloadCurrent();
-      refreshStatus();
+      if (S.view === 'rec') { S.recMeetingId = null; setView('home'); }
+      if (S.current && S.current.meta.id === prev.recording.meetingId) reloadCurrent(true);
     }
     // job transitions
     if (st.job && st.job.state !== 'running' && S.jobHandledId !== st.job.id) {
       S.jobHandledId = st.job.id;
       onJobFinished(st.job);
     }
-    sync();
+    var jobKey = st.job ? [st.job.id, st.job.state, st.job.phase, st.job.percent, st.job.message, st.job.meetingId].join('|') : '';
+    var aKey = st.assets.ready ? '1' : '0';
+    var rec = st.recording && st.recording.active ? st.recording : null;
+    var rKey = rec ? rec.meetingId + ':' + (rec.paused ? '1' : '0') : '0';
+    var key = aKey + '|' + jobKey + '|' + rKey;
+    if (key !== S.renderKey) {
+      S.renderKey = key;
+      renderHeaderStatus();
+      renderBanner();
+      renderList();
+      if (S.current && S.view === 'detail') renderDetail();
+    }
+    if (rec && S.view === 'rec') updateRecordingUI();
+    updateStatusLine();
   }
 
   function onJobFinished(job) {
     if (job.state === 'error') {
       if (job.kind === 'transcribe') toast(t('转写失败：', 'Transcription failed: ') + (job.error || ''));
       if (job.kind === 'prepare') toast(t('模型下载失败：', 'Model download failed: ') + (job.error || ''));
+      if (S.current && job.meetingId === S.current.meta.id) reloadCurrent(true);
       return;
     }
     if (job.kind === 'prepare') {
@@ -467,80 +821,46 @@ input, textarea, select { font: inherit; color: inherit; }
     if (job.kind === 'transcribe') {
       toast(job.message || t('转写完成', 'Transcription finished'));
       refreshList();
-      if (S.current && S.current.meta.id === job.meetingId) reloadCurrent();
+      if (S.current && S.current.meta.id === job.meetingId) reloadCurrent(true);
     }
   }
 
-  async function refreshList() {
-    try {
-      var r = await svc('list_meetings');
-      S.list = r.meetings || [];
-      renderList();
-    } catch (e) { /* keep old list */ }
+  // ---------- source menu ----------
+  function closeSourceMenu() {
+    var menu = $('source-menu');
+    if (menu.hidden) return;
+    menu.hidden = true; menu.classList.remove('plv-enter');
+    $('btn-source').classList.remove('plv-open');
+    $('btn-source').setAttribute('aria-expanded', 'false');
   }
-
-  async function openMeeting(id, silent) {
-    try {
-      var m = await svc('get_meeting', { id: id });
-      var prevMtime = S.lastMinutesMtime;
-      var agentWrote = !!(S.waitingMinutesAt && S.current && S.current.meta.id === id && m.meta.minutesUpdatedAt && m.meta.minutesUpdatedAt !== prevMtime);
-      var keepDraft = S.current && S.current.meta.id === id && S.minutesDirty;
-      S.current = m;
-      S.view = 'detail';
-      if (!keepDraft || agentWrote) {
-        S.minutesDirty = false;
-        S.minutesDraft = m.minutes || '';
-      }
-      S.lastMinutesMtime = m.meta.minutesUpdatedAt || null;
-      if (agentWrote) {
-        S.waitingMinutesAt = 0;
-        $('m-save-state').textContent = t('纪要已更新', 'Minutes updated');
-        toast(t('智能体已写入纪要', 'The agent wrote the minutes'));
-      }
-      if (document.activeElement !== $('m-title')) $('m-title').value = m.meta.title || '';
-      sync();
-    } catch (e) {
-      if (!silent) toast(e.message || t('打开会议失败', 'Failed to open meeting'));
-      S.view = 'home';
-      sync();
-    }
-  }
-
-  async function reloadCurrent(silent) {
-    if (!S.current) return;
-    await openMeeting(S.current.meta.id, silent !== false);
-  }
+  $('btn-source').addEventListener('click', function (e) {
+    e.stopPropagation();
+    var menu = $('source-menu');
+    if (menu.hidden) {
+      menu.hidden = false; menu.classList.add('plv-enter');
+      $('btn-source').classList.add('plv-open');
+      $('btn-source').setAttribute('aria-expanded', 'true');
+    } else closeSourceMenu();
+  });
+  $('source-menu').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-src]');
+    if (!b) return;
+    e.stopPropagation();
+    S.source = b.dataset.src;
+    $('source-label').textContent = srcLabel(S.source);
+    Array.prototype.forEach.call($('source-menu').querySelectorAll('button'), function (x) { x.classList.toggle('plv-on', x === b); });
+    closeSourceMenu();
+  });
+  document.addEventListener('click', closeSourceMenu);
 
   // ---------- actions ----------
-  async function doStartRecording() {
-    var title = $('rec-title').value.trim();
-    var btn = $('btn-start');
-    btn.disabled = true;
-    try {
-      await svc('start_recording', { title: title, source: S.source });
-      $('rec-title').value = '';
-      var st = await svc('status');
-      applyState(st);
-      if (st.recording && st.recording.meetingId) {
-        await refreshList();
-        await openMeeting(st.recording.meetingId);
-      }
-    } catch (e) {
-      btn.disabled = false;
-      handleActionError(e);
-      return;
-    }
-    btn.disabled = false;
-    refreshStatus();
-  }
-
   function handleActionError(e) {
     var code = e && e.code;
     if (code === 'mic_permission_denied' || code === 'screen_permission_denied' || code === 'system_start_failed') {
       var isMic = code === 'mic_permission_denied';
       openModal({
         title: t('需要系统权限', 'Permission needed'),
-        text: e.message || '',
+        text: (e && e.message) || '',
         okText: t('打开系统设置', 'Open System Settings'),
         cancelText: t('知道了', 'Got it'),
       }).then(function (ok) {
@@ -551,62 +871,259 @@ input, textarea, select { font: inherit; color: inherit; }
     toast((e && e.message) || t('操作失败', 'Operation failed'));
   }
 
-  async function doStopRecording() {
+  async function doStartRecording() {
+    closeSourceMenu();
+    var rec = S.status && S.status.recording;
+    if (rec && rec.active) { setView('rec'); updateRecordingUI(); return; }
+    if (S.starting) return;
+    S.starting = true;
     try {
-      await svc('stop_recording');
+      var title = $('in-title').value.trim();
+      var res = await svc('start_recording', { title: title, source: S.source });
+      $('in-title').value = '';
+      S.recMeetingId = res.meetingId;
+      $('rec-live-title').value = res.title && res.title !== t('未命名录音', 'Untitled recording') && res.title !== '未命名录音' ? res.title : t('未命名录音', 'Untitled recording');
+      $('rec-src').textContent = srcLabel(S.source);
+      smoothLevel = 0.12;
+      $('rec-wave').style.setProperty('--plv-lvl', '0.12');
+      setView('rec');
+      startWaveLoop();
       await refreshStatus();
       await refreshList();
-      if (S.current) await openMeeting(S.current.meta.id, true);
-      var st = await svc('status');
-      applyState(st);
-    } catch (e) { toast((e && e.message) || t('停止失败', 'Stop failed')); }
+      updateRecordingUI();
+    } catch (e) {
+      handleActionError(e);
+    }
+    S.starting = false;
   }
 
+  async function doStopRecording() {
+    try {
+      var res = await svc('stop_recording');
+      await refreshStatus();
+      await refreshList();
+      S.recMeetingId = null;
+      if (res && res.meetingId) await openMeeting(res.meetingId);
+      else setView('home');
+      if (res && res.durationSec > 0 && res.durationSec < 1) toast(t('录音太短，已保存但可能没有内容', 'Very short recording — saved, but it may have no content'));
+    } catch (e) {
+      toast((e && e.message) || t('停止失败', 'Stop failed'));
+    }
+  }
+
+  $('btn-record').addEventListener('click', doStartRecording);
+  $('in-title').addEventListener('keydown', function (e) { if (e.key === 'Enter') doStartRecording(); });
+  $('btn-stop').addEventListener('click', doStopRecording);
+  $('btn-pause').addEventListener('click', async function () {
+    var rec = S.status && S.status.recording;
+    if (!rec || !rec.active) return;
+    try {
+      await svc(rec.paused ? 'resume_recording' : 'pause_recording');
+      await refreshStatus();
+      updateRecordingUI();
+    } catch (e) { toast((e && e.message) || t('操作失败', 'Operation failed')); }
+  });
+  $('rec-live-title').addEventListener('change', async function () {
+    var rec = S.status && S.status.recording;
+    if (!rec || !rec.active) return;
+    var v = $('rec-live-title').value.trim();
+    if (!v) {
+      var item = null;
+      for (var i = 0; i < S.list.length; i++) if (S.list[i].id === rec.meetingId) item = S.list[i];
+      $('rec-live-title').value = item ? item.title : '';
+      return;
+    }
+    try {
+      var r = await svc('update_meeting', { id: rec.meetingId, title: v });
+      for (var j = 0; j < S.list.length; j++) if (S.list[j].id === rec.meetingId) S.list[j].title = r.meta.title;
+      if (S.current && S.current.meta.id === rec.meetingId) { S.current.meta = r.meta; }
+      renderList();
+    } catch (e) { toast((e && e.message) || t('保存失败', 'Save failed')); }
+  });
+
+  // ---------- models ----------
   async function ensureModelsThen(action) {
     var st = S.status;
     if (!st || !st.assets) { await refreshStatus(); st = S.status; }
-    if (st.assets.ready) { action(); return; }
-    if (st.job && st.job.state === 'running' && st.job.kind === 'prepare') {
+    if (st && st.assets && st.assets.ready) { action(); return; }
+    if (st && st.job && st.job.state === 'running' && st.job.kind === 'prepare') {
       S.pendingTranscribe = action.pendingId || null;
       toast(t('模型正在下载，请稍候', 'Models are downloading, please wait'));
       return;
     }
     var ok = await openModal({
       title: t('下载本地语音模型', 'Download local speech models'),
-      text: t('首次使用需要下载转写运行时与模型（约 310 MB，只下载一次）。下载全部在本机完成，音频不会上传。', 'First use downloads the local runtime and models (~310 MB, once). Audio never leaves this computer.'),
+      text: t('首次使用需要下载转写运行时与模型（约 316 MB，只下载一次）。下载全部在本机完成，音频不会上传。', 'First use downloads the local runtime and models (~316 MB, once). Audio never leaves this computer.'),
       okText: t('开始下载', 'Download'),
     });
     if (!ok) return;
     try {
       S.pendingTranscribe = action.pendingId || null;
       await svc('prepare_models');
-      refreshStatus();
-    } catch (e) { toast(e.message || t('下载启动失败', 'Could not start download')); }
-  }
-
-  async function startTranscribe(id) {
-    try {
-      await svc('transcribe', { id: id });
-      S.jobHandledId = null;
       await refreshStatus();
-      if (S.current && S.current.meta.id === id) await openMeeting(id, true);
-    } catch (e) { toast(e.message || t('转写启动失败', 'Could not start transcription')); }
+    } catch (e) { toast((e && e.message) || t('下载启动失败', 'Could not start download')); }
+  }
+  $('btn-model-status').addEventListener('click', function () {
+    var a = S.status && S.status.assets;
+    if (a && a.ready) { refreshStatus(); refreshList(); }
+    else ensureModelsThen(function () {});
+  });
+
+  // ---------- detail ----------
+  async function openMeeting(id, silent) {
+    try {
+      var m = await svc('get_meeting', { id: id });
+      var prevMtime = S.lastMinutesMtime;
+      var agentWrote = !!(S.waitingMinutesAt && S.current && S.current.meta.id === id && m.meta.minutesUpdatedAt && m.meta.minutesUpdatedAt !== prevMtime);
+      var keepDraft = S.current && S.current.meta.id === id && S.minutesDirty;
+      var sameMeeting = S.current && S.current.meta.id === id;
+      S.current = m;
+      if (!sameMeeting) {
+        S.tab = 'transcript';
+        $('min-state').textContent = '';
+        $('min-state').classList.remove('plv-waiting-dots');
+      }
+      if (!keepDraft || agentWrote) {
+        S.minutesDirty = false;
+        S.minutesDraft = m.minutes || '';
+      }
+      S.lastMinutesMtime = m.meta.minutesUpdatedAt || null;
+      if (agentWrote) {
+        S.waitingMinutesAt = 0;
+        clearTimeout(S.pollTimer);
+        toast(t('智能体已写入纪要', 'The agent wrote the minutes'));
+        setView('detail');
+        renderDetail();
+        flashMinutes();
+        return;
+      }
+      setView('detail');
+      renderDetail();
+    } catch (e) {
+      if (!silent) toast((e && e.message) || t('打开录音失败', 'Failed to open recording'));
+      if (!silent) { S.view = 'home'; setView('home'); }
+    }
   }
 
-  function doTranscribe() {
+  async function reloadCurrent(silent) {
     if (!S.current) return;
-    var id = S.current.meta.id;
-    var clk = function () { return startTranscribe(id); };
-    clk.pendingId = id;
-    ensureModelsThen(clk);
+    await openMeeting(S.current.meta.id, silent !== false);
   }
 
-  async function doRenameSpeaker(spk) {
+  function renderDetail() {
+    var m = S.current;
+    if (!m) return;
+    var meta = m.meta;
+    if (document.activeElement !== $('d-title')) $('d-title').value = meta.title || '';
+    var metaParts = [fmtDate(meta.createdAt)];
+    if (meta.durationSec > 0) metaParts.push(fmtDur(meta.durationSec));
+    if (meta.source) metaParts.push(srcLabel(meta.source));
+    $('d-meta').innerHTML = metaParts.map(function (p) { return '<span>' + esc(p) + '</span>'; }).join('<span class="plv-dot"></span>');
+    $('p-dur').textContent = fmtClock(meta.durationSec || 0);
+    var seed = (String(meta.id) || '3').split('').reduce(function (a, c) { return a + c.charCodeAt(0); }, 0) % 97;
+    renderPlayerWave(seed % 47, (m.transcript && m.transcript.length > 0) || false);
+
+    var rec = S.status && S.status.recording;
+    var isRecThis = !!(rec && rec.active && rec.meetingId === meta.id);
+    var job = S.status && S.status.job;
+    var jobHere = !!(job && job.kind === 'transcribe' && job.state === 'running' && job.meetingId === meta.id);
+    var rows = m.transcript || [];
+    var hasRows = rows.length > 0;
+
+    // job card
+    var jc = $('job-card');
+    jc.hidden = !jobHere;
+    if (jobHere) {
+      var pct = job.percent || 0;
+      $('job-pct').textContent = pct + '%';
+      $('job-fill').style.width = pct + '%';
+      $('job-phase').textContent = job.message || t('处理中', 'Working');
+      var idx;
+      if (job.phase === 'done' || pct >= 100) idx = 3;
+      else if (job.phase === 'asr') idx = pct >= 95 ? 2 : 1;
+      else idx = 0;
+      [$('step-diarize'), $('step-asr'), $('step-organize')].forEach(function (el, i) {
+        el.classList.toggle('plv-done', i < idx || pct >= 100);
+        el.classList.toggle('plv-cur', i === idx && pct < 100);
+      });
+    }
+
+    // empty state
+    var empty = $('t-empty');
+    var showEmpty = !hasRows && !jobHere;
+    empty.hidden = !showEmpty;
+    $('btn-transcribe').hidden = false;
+    $('btn-transcribe').disabled = false;
+    if (showEmpty) {
+      if (isRecThis) {
+        $('t-empty-title').textContent = t('正在录音', 'Recording in progress');
+        $('t-empty-sub').textContent = t('停止后即可转写为文字', 'Stop recording to transcribe');
+        $('btn-transcribe').hidden = true;
+      } else if (meta.status === 'failed' && meta.error) {
+        $('t-empty-title').textContent = t('转写失败', 'Transcription failed');
+        $('t-empty-sub').textContent = meta.error;
+        $('transcribe-label').textContent = t('重新转写', 'Transcribe again');
+      } else {
+        $('t-empty-title').textContent = t('这段录音还没有转写', 'This recording is not transcribed yet');
+        $('t-empty-sub').textContent = t('全部在本机处理，只需几分钟', 'Runs entirely on this computer — a few minutes');
+        $('transcribe-label').textContent = t('开始转写', 'Transcribe');
+      }
+    }
+    $('btn-retranscribe').hidden = !hasRows || jobHere;
+    renderTranscript();
+
+    // minutes pane
+    var ta = $('d-minutes');
+    if (!S.minutesDirty && document.activeElement !== ta) ta.value = S.minutesDraft;
+    $('btn-save-min').disabled = !S.minutesDirty;
+    $('btn-agent').hidden = !S.bound;
+    $('tab-min-dot').hidden = !((m.minutes || '').trim());
+    if (S.waitingMinutesAt) {
+      $('min-state').textContent = t('已发给智能体，正在写纪要', 'Sent to agent, writing minutes');
+      $('min-state').classList.add('plv-waiting-dots');
+    } else {
+      $('min-state').classList.remove('plv-waiting-dots');
+      if (!S.minutesDirty && ($('min-state').textContent === t('未保存', 'Unsaved') || $('min-state').textContent === '')) $('min-state').textContent = '';
+    }
+    setTab(S.tab, true);
+  }
+
+  function renderTranscript() {
+    var m = S.current;
+    if (!m) return;
+    var rows = m.transcript || [];
+    var box = $('t-list');
+    box.innerHTML = rows.map(function (r, i) {
+      return '<div class="plv-turn" style="animation-delay:' + Math.min(i * 45, 300) + 'ms">' +
+        '<span class="plv-spk-av" style="background:' + speakerColor(r.speaker) + '">' + esc(spkLabel(r.speaker)) + '</span>' +
+        '<div class="plv-turn-body"><div class="plv-turn-head">' +
+        '<button class="plv-spk-name" data-spk="' + esc(r.speaker) + '" title="' + esc(t('点击改名', 'Click to rename')) + '">' + esc(speakerName(m.meta, r.speaker)) + '</button>' +
+        '<span class="plv-turn-time">' + esc(fmtClock(r.start)) + '</span></div>' +
+        '<div class="plv-turn-text">' + esc(r.text) + '</div></div></div>';
+    }).join('');
+  }
+  $('t-list').addEventListener('click', function (e) {
+    var b = e.target.closest('.plv-spk-name');
+    if (b && b.dataset.spk) renameSpeaker(b.dataset.spk);
+  });
+
+  function setTab(tab, silent) {
+    S.tab = tab;
+    $('d-tabs').dataset.tab = tab;
+    Array.prototype.forEach.call($('d-tabs').querySelectorAll('.plv-tab'), function (b) { b.classList.toggle('plv-on', b.dataset.tab === tab); });
+    $('pane-transcript').classList.toggle('plv-on', tab === 'transcript');
+    $('pane-minutes').classList.toggle('plv-on', tab === 'minutes');
+  }
+  Array.prototype.forEach.call($('d-tabs').querySelectorAll('.plv-tab'), function (b) {
+    b.addEventListener('click', function () { setTab(b.dataset.tab); });
+  });
+
+  async function renameSpeaker(spk) {
     if (!S.current) return;
     var cur = speakerName(S.current.meta, spk);
     var name = await openModal({
       title: t('修改说话人名字', 'Rename speaker'),
-      text: t('这个名字只保存在本场会议里。', 'This name is stored with this meeting only.'),
+      text: t('只影响显示，不会重新分段。', 'Display name only — segments stay as they are.'),
       input: true,
       initial: cur,
       placeholder: t('例如：张三', 'e.g. Alice'),
@@ -614,37 +1131,72 @@ input, textarea, select { font: inherit; color: inherit; }
     });
     if (name === null) return;
     name = String(name).trim();
-    if (!name) return;
+    if (!name || name === cur) return;
     try {
       var speakers = {};
       speakers[spk] = name;
       var r = await svc('update_meeting', { id: S.current.meta.id, speakers: speakers });
       S.current.meta = r.meta;
       renderTranscript();
-    } catch (e) { toast(e.message || t('重命名失败', 'Rename failed')); }
+    } catch (e) { toast((e && e.message) || t('重命名失败', 'Rename failed')); }
   }
 
-  async function doSaveMinutes(showToast) {
+  function flashMinutes() {
+    var ta = $('d-minutes');
+    ta.classList.remove('plv-flash');
+    void ta.offsetWidth;
+    ta.classList.add('plv-flash');
+  }
+
+  async function saveMinutes(showToast) {
     if (!S.current || S.minutesSaving) return;
     S.minutesSaving = true;
     try {
-      var md = $('m-minutes').value;
+      var md = $('d-minutes').value;
       var r = await svc('save_minutes', { id: S.current.meta.id, markdown: md });
       S.current.meta = r.meta;
       S.current.minutes = md;
       S.minutesDirty = false;
       S.minutesDraft = md;
       S.lastMinutesMtime = r.meta.minutesUpdatedAt || null;
-      $('m-save-state').textContent = t('已保存', 'Saved');
+      $('min-state').classList.remove('plv-waiting-dots');
+      $('min-state').textContent = t('已保存', 'Saved');
       $('btn-save-min').disabled = true;
+      $('tab-min-dot').hidden = !md.trim();
       if (showToast) toast(t('纪要已保存', 'Minutes saved'));
-    } catch (e) { toast(e.message || t('保存失败', 'Save failed')); }
+    } catch (e) { toast((e && e.message) || t('保存失败', 'Save failed')); }
     S.minutesSaving = false;
   }
+  $('btn-save-min').addEventListener('click', function () { saveMinutes(true); });
+  $('d-minutes').addEventListener('input', function () {
+    S.minutesDirty = true;
+    S.minutesDraft = $('d-minutes').value;
+    $('btn-save-min').disabled = false;
+    $('min-state').classList.remove('plv-waiting-dots');
+    $('min-state').textContent = t('未保存', 'Unsaved');
+  });
+
+  async function doTranscribe() {
+    if (!S.current) return;
+    var id = S.current.meta.id;
+    var action = function () { startTranscribe(id); };
+    action.pendingId = id;
+    ensureModelsThen(action);
+  }
+  async function startTranscribe(id) {
+    try {
+      await svc('transcribe', { id: id });
+      S.jobHandledId = null;
+      await refreshStatus();
+      if (S.current && S.current.meta.id === id) renderDetail();
+    } catch (e) { toast((e && e.message) || t('转写启动失败', 'Could not start transcription')); }
+  }
+  $('btn-transcribe').addEventListener('click', doTranscribe);
+  $('btn-retranscribe').addEventListener('click', doTranscribe);
 
   async function doSendToAgent() {
     if (!S.current) return;
-    if (!isSessionBound()) {
+    if (!S.bound) {
       toast(t('请先在会话里打开「录音笔」，再从会话右侧栏进入', 'Open Palaver from a session first'));
       return;
     }
@@ -652,17 +1204,17 @@ input, textarea, select { font: inherit; color: inherit; }
       toast(t('还没有转写稿，先完成转写', 'No transcript yet — transcribe first'));
       return;
     }
-    if (S.minutesDirty) await doSaveMinutes(false);
+    if (S.minutesDirty) await saveMinutes(false);
     var meta = S.current.meta;
-    var selection = t(
-      '会议目录：{dir}\n标题：{title}\n时长：{dur}\n转写稿文件：{dir}/transcript.md\n纪要目标文件：{dir}/minutes.md'.replace('{dir}', S.current.dir).replace('{title}', meta.title).replace('{dur}', formatDuration(meta.durationSec)),
-      'Meeting folder: {dir}\nTitle: {title}\nDuration: {dur}\nTranscript: {dir}/transcript.md\nMinutes file: {dir}/minutes.md'.replace('{dir}', S.current.dir).replace('{title}', meta.title).replace('{dur}', formatDuration(meta.durationSec))
-    );
+    var dir = S.current.dir;
+    var zh = '会议目录：' + dir + '\n标题：' + meta.title + '\n时长：' + fmtDur(meta.durationSec) + '\n转写稿文件：' + dir + '/transcript.md\n纪要目标文件：' + dir + '/minutes.md';
+    var en = 'Recording folder: ' + dir + '\nTitle: ' + meta.title + '\nDuration: ' + fmtDur(meta.durationSec) + '\nTranscript: ' + dir + '/transcript.md\nMinutes file: ' + dir + '/minutes.md';
     try {
-      await space.session.send('make-minutes', selection);
+      await space.session.send('make-minutes', t(zh, en));
       S.waitingMinutesAt = Date.now();
       S.lastMinutesMtime = meta.minutesUpdatedAt || null;
-      $('m-save-state').textContent = t('已发给智能体，等待写入 minutes.md…', 'Sent to agent, waiting for minutes.md…');
+      $('min-state').textContent = t('已发给智能体，正在写纪要', 'Sent to agent, writing minutes');
+      $('min-state').classList.add('plv-waiting-dots');
       toast(t('已发给智能体', 'Sent to the agent'));
       pollMinutes();
     } catch (e) {
@@ -672,35 +1224,46 @@ input, textarea, select { font: inherit; color: inherit; }
       else toast(t('发送失败：', 'Send failed: ') + ((e && e.message) || e));
     }
   }
+  $('btn-agent').addEventListener('click', doSendToAgent);
 
   function pollMinutes() {
     if (!S.waitingMinutesAt) return;
-    if (Date.now() - S.waitingMinutesAt > 180000) { S.waitingMinutesAt = 0; return; }
-    setTimeout(async function () {
+    if (Date.now() - S.waitingMinutesAt > 180000) {
+      S.waitingMinutesAt = 0;
+      $('min-state').classList.remove('plv-waiting-dots');
+      $('min-state').textContent = '';
+      return;
+    }
+    clearTimeout(S.pollTimer);
+    S.pollTimer = setTimeout(async function () {
       if (!S.waitingMinutesAt || !S.current) return;
+      var id = S.current.meta.id;
       try {
-        var m = await svc('get_meeting', { id: S.current.meta.id });
+        var m = await svc('get_meeting', { id: id });
         if (m.meta.minutesUpdatedAt && m.meta.minutesUpdatedAt !== S.lastMinutesMtime) {
           S.current = m;
           S.lastMinutesMtime = m.meta.minutesUpdatedAt;
           S.minutesDirty = false;
           S.minutesDraft = m.minutes || '';
-          $('m-minutes').value = S.minutesDraft;
+          $('d-minutes').value = S.minutesDraft;
           S.waitingMinutesAt = 0;
-          $('m-save-state').textContent = t('纪要已更新', 'Minutes updated');
+          $('min-state').classList.remove('plv-waiting-dots');
+          $('min-state').textContent = t('纪要已更新', 'Minutes updated');
+          $('tab-min-dot').hidden = !S.minutesDraft.trim();
           toast(t('智能体已写入纪要', 'The agent wrote the minutes'));
+          flashMinutes();
           return;
         }
       } catch (e) { /* retry */ }
       pollMinutes();
-    }, 3000);
+    }, 2000);
   }
 
   async function doDelete() {
     if (!S.current) return;
     var ok = await openModal({
-      title: t('删除这场会议？', 'Delete this meeting?'),
-      text: t('会议文件夹会移到 ~/Palaver/.trash，之后仍可手动找回。', 'The meeting folder moves to ~/Palaver/.trash and can still be recovered by hand.'),
+      title: t('删除这段录音？', 'Delete this recording?'),
+      text: t('会移到 ~/Palaver/.trash，之后还能找回。', 'It moves to ~/Palaver/.trash and can still be recovered.'),
       okText: t('删除', 'Delete'),
       danger: true,
     });
@@ -708,265 +1271,48 @@ input, textarea, select { font: inherit; color: inherit; }
     try {
       await svc('delete_meeting', { id: S.current.meta.id });
       S.current = null;
-      S.view = 'home';
+      S.waitingMinutesAt = 0;
+      clearTimeout(S.pollTimer);
+      if (S.view === 'detail') { S.view = 'home'; setView('home'); }
       await refreshList();
-      sync();
-    } catch (e) { toast(e.message || t('删除失败', 'Delete failed')); }
+      toast(t('已移到废纸篓', 'Moved to trash'));
+    } catch (e) { toast((e && e.message) || t('删除失败', 'Delete failed')); }
   }
+  $('btn-delete').addEventListener('click', doDelete);
 
-  // ---------- rendering ----------
-  function sync() {
-    var inDetail = S.view === 'detail' && !!S.current;
-    $('view-home').hidden = inDetail;
-    $('view-detail').hidden = !inDetail;
-    if (S.view === 'detail' && !S.current) { S.view = 'home'; $('view-home').hidden = false; $('view-detail').hidden = true; }
-    renderHeader();
-    renderHomeBanner();
-    renderLive();
-    if (inDetail) renderDetail();
-    updateStatusLine();
-  }
-
-  function renderHeader() {
-    var a = S.status && S.status.assets;
-    var dot = $('hdr-assets-dot');
-    var txt = $('hdr-assets-text');
-    if (!a) { dot.className = 'plv-dot'; txt.textContent = ''; return; }
-    var preparing = S.status.job && S.status.job.kind === 'prepare' && S.status.job.state === 'running';
-    if (preparing) { dot.className = 'plv-dot warn'; txt.textContent = t('模型下载中 ', 'Downloading ') + (S.status.job.percent || 0) + '%'; }
-    else if (a.ready) { dot.className = 'plv-dot ok'; txt.textContent = t('本地模型就绪', 'Models ready'); }
-    else { dot.className = 'plv-dot warn'; txt.textContent = t('模型未下载', 'Models missing'); }
-  }
-
-  function renderHomeBanner() {
-    var el = $('home-banner');
-    if (!S.status || !S.status.assets) { el.innerHTML = ''; return; }
-    var job = S.status.job;
-    var preparing = job && job.kind === 'prepare' && job.state === 'running';
-    if (preparing) {
-      el.innerHTML = '<div class="plv-banner"><div class="plv-grow"><strong>' + esc(t('正在下载本地语音模型', 'Downloading local speech models')) + '</strong>' +
-        '<p>' + esc(job.message || '') + '</p>' +
-        '<div class="plv-progress" style="margin-top:8px"><i style="width:' + (job.percent || 0) + '%"></i></div></div></div>';
-      return;
-    }
-    if (job && job.kind === 'prepare' && job.state === 'error') {
-      el.innerHTML = '<div class="plv-banner err"><div class="plv-grow"><strong>' + esc(t('模型下载失败', 'Model download failed')) + '</strong><p>' + esc(job.error || '') + '</p></div>' +
-        '<button class="plv-btn sm" id="banner-dl">' + esc(t('重试', 'Retry')) + '</button></div>';
-      var b = $('banner-dl'); if (b) b.addEventListener('click', function () { ensureModelsThen(function () {}); });
-      return;
-    }
-    if (S.status.assets.ready) { el.innerHTML = ''; return; }
-    el.innerHTML = '<div class="plv-banner"><div class="plv-grow"><strong>' + esc(t('首次使用需下载本地语音模型', 'Download local speech models first')) + '</strong>' +
-      '<p>' + esc(t('约 310 MB，只下载一次；转录全部在本机完成，音频不会上传。录音可以先开始。', 'About 310 MB, once; transcription runs locally and audio never leaves this computer. You can record first.')) + '</p></div>' +
-      '<button class="plv-btn sm primary" id="banner-dl">' + esc(t('下载模型', 'Download')) + '</button></div>';
-    var btn = $('banner-dl'); if (btn) btn.addEventListener('click', function () { ensureModelsThen(function () {}); });
-  }
-
-  function recordElapsed() {
-    if (!S.status || !S.status.recording || !S.status.recording.active) return 0;
-    return S.status.recording.elapsedSec + (Date.now() - S.statusFetchedAt) / 1000;
-  }
-  var lastStatusAt = Date.now();
-  Object.defineProperty(S, 'statusFetchedAt', { get: function () { return lastStatusAt; }, set: function (v) { lastStatusAt = v; } });
-
-  function renderLive() {
-    var rec = S.status && S.status.recording;
-    var active = !!(rec && rec.active);
-    $('home-live').hidden = !active;
-    if (active) {
-      $('home-live-time').textContent = formatClock(recordElapsed());
-      var item = null;
-      for (var i = 0; i < S.list.length; i++) if (S.list[i].id === rec.meetingId) item = S.list[i];
-      $('home-live-title').textContent = item ? item.title : '';
-    }
-    // permissions hint
-    var p = S.status && S.status.permissions;
-    var hint = $('perm-hint');
-    if (p) {
-      var missing = [];
-      if (p.mic === 'denied' || p.mic === 'restricted') missing.push(t('麦克风未授权', 'Microphone denied'));
-      if (!p.screen) missing.push(t('录屏与系统录音未授权', 'Screen & system audio denied'));
-      hint.textContent = missing.length ? missing.join(' · ') : '';
-      hint.style.color = missing.length ? 'var(--plv-red)' : '';
-    }
-  }
-
-  function renderList() {
-    var ul = $('meeting-list');
-    var empty = $('list-empty');
-    var rec = S.status && S.status.recording;
-    var activeId = rec && rec.active ? rec.meetingId : null;
-    if (!S.list.length) {
-      ul.innerHTML = '';
-      empty.hidden = false;
-      empty.textContent = t('还没有会议。点击上面的「开始录音」记下第一场。', 'No meetings yet. Use “Start recording” above.');
-      return;
-    }
-    empty.hidden = true;
-    ul.innerHTML = S.list.map(function (m) {
-      var badge;
-      if (activeId === m.id) badge = '<span class="plv-badge rec">' + esc(t('录音中', 'Recording')) + '</span>';
-      else if (m.status === 'transcribing') badge = '<span class="plv-badge warn">' + esc(t('转写中', 'Transcribing')) + '</span>';
-      else if (m.hasMinutes) badge = '<span class="plv-badge ok">' + esc(t('有纪要', 'Minutes')) + '</span>';
-      else if (m.hasTranscript) badge = '<span class="plv-badge ok">' + esc(t('已转写', 'Transcribed')) + '</span>';
-      else if (m.status === 'failed') badge = '<span class="plv-badge warn">' + esc(t('失败', 'Failed')) + '</span>';
-      else badge = '<span class="plv-badge">' + esc(t('待转写', 'Not transcribed')) + '</span>';
-      var sub = formatDate(m.createdAt);
-      if (m.durationSec > 0) sub += ' · ' + formatDuration(m.durationSec);
-      if (m.tracks && m.tracks.length) sub += ' · ' + m.tracks.map(function (x) { return x === 'mic' ? t('麦克风', 'Mic') : t('系统', 'System'); }).join('+');
-      return '<li class="plv-item" data-id="' + esc(m.id) + '"><div class="plv-item-main"><div class="plv-item-title">' + esc(m.title) + '</div>' +
-        '<div class="plv-item-sub">' + esc(sub) + '</div></div>' + badge + '</li>';
-    }).join('');
-  }
-  $('meeting-list').addEventListener('click', function (e) {
-    var li = e.target.closest('.plv-item');
-    if (li && li.dataset.id) openMeeting(li.dataset.id);
-  });
-
-  function renderDetail() {
-    var m = S.current;
-    if (!m) return;
-    var meta = m.meta;
-    var rec = S.status && S.status.recording;
-    var isRecThis = !!(rec && rec.active && rec.meetingId === meta.id);
-    var job = S.status && S.status.job;
-    var jobHere = job && job.state === 'running' && job.meetingId === meta.id;
-
-    var metaParts = [formatDate(meta.createdAt)];
-    if (meta.durationSec > 0) metaParts.push(formatDuration(meta.durationSec));
-    if (meta.source) metaParts.push(sourceLabel(meta.source));
-    $('m-meta').textContent = metaParts.join(' · ');
-
-    var tbtn = $('btn-transcribe');
-    tbtn.hidden = isRecThis;
-    tbtn.disabled = !!jobHere;
-    tbtn.textContent = m.transcript && m.transcript.length ? t('重新转写', 'Transcribe again') : t('开始转写', 'Transcribe');
-    $('btn-stop').hidden = !isRecThis;
-    $('btn-delete').disabled = isRecThis;
-    $('btn-reveal').disabled = false;
-
-    if (jobHere) {
-      $('m-job').hidden = false;
-      $('m-job-bar').style.width = (job.percent || 0) + '%';
-      $('m-job-msg').textContent = job.message || '';
-      $('m-job-pct').textContent = (job.percent || 0) + '%';
-    } else if (job && job.state === 'error' && job.meetingId === meta.id) {
-      $('m-job').hidden = false;
-      $('m-job-bar').style.width = '100%';
-      $('m-job-bar').style.background = 'var(--plv-red)';
-      $('m-job-msg').textContent = t('转写失败：', 'Failed: ') + (job.error || '');
-      $('m-job-pct').textContent = '';
-    } else {
-      $('m-job').hidden = true;
-      $('m-job-bar').style.background = '';
-    }
-    if (meta.status === 'failed' && meta.error && !jobHere) {
-      $('m-job').hidden = false;
-      $('m-job-bar').style.width = '100%';
-      $('m-job-bar').style.background = 'var(--plv-red)';
-      $('m-job-msg').textContent = meta.error;
-      $('m-job-pct').textContent = '';
-    }
-
-    renderTranscript();
-
-    var ta = $('m-minutes');
-    if (!S.minutesDirty && document.activeElement !== ta) {
-      ta.value = S.minutesDraft;
-    }
-    ta.placeholder = t('还没有纪要。转写完成后点「发给智能体生成纪要」，或自己在这里写。', 'No minutes yet. Transcribe, then send to the agent, or write here.');
-    $('btn-save-min').disabled = !S.minutesDirty;
-    $('btn-agent-min').hidden = !S.bound;
+  $('btn-back').addEventListener('click', async function () {
     if (S.waitingMinutesAt) {
-      $('m-save-state').textContent = t('等待智能体写入 minutes.md…', 'Waiting for minutes.md…');
-    } else if (!S.minutesDirty) {
-      if ($('m-save-state').textContent === '' || $('m-save-state').textContent === t('未保存', 'Unsaved')) $('m-save-state').textContent = '';
+      S.waitingMinutesAt = 0;
+      clearTimeout(S.pollTimer);
+      $('min-state').classList.remove('plv-waiting-dots');
+      $('min-state').textContent = '';
     }
-  }
-
-  function renderTranscript() {
-    var m = S.current;
-    if (!m) return;
-    var rows = m.transcript || [];
-    $('m-tcount').textContent = rows.length ? t(rows.length + ' 段', rows.length + ' turns') : '';
-    var box = $('m-transcript');
-    if (!rows.length) {
-      var rec = S.status && S.status.recording;
-      var isRec = rec && rec.active && rec.meetingId === m.meta.id;
-      var msg;
-      if (isRec) msg = t('录音进行中，停止后即可转写。', 'Recording in progress — stop to transcribe.');
-      else if (m.meta.status === 'failed' && m.meta.error) msg = m.meta.error;
-      else msg = t('还没有转写。点上方「开始转写」，音频只在本机处理。', 'Not transcribed yet. Click “Transcribe” above — audio is processed on this machine.');
-      box.innerHTML = '<div class="plv-transcript-empty">' + esc(msg) + '</div>';
-      return;
-    }
-    box.innerHTML = rows.map(function (r) {
-      return '<div class="plv-turn"><div class="plv-turn-time">' + esc(formatClock(r.start)) + '</div><div class="plv-turn-body">' +
-        '<button class="plv-spk" data-spk="' + esc(r.speaker) + '" title="' + esc(t('点击改名', 'Click to rename')) + '">' + esc(speakerName(m.meta, r.speaker)) + '</button>' +
-        '<div class="plv-turn-text">' + esc(r.text) + '</div></div></div>';
-    }).join('');
-  }
-  $('m-transcript').addEventListener('click', function (e) {
-    var b = e.target.closest('.plv-spk');
-    if (b && b.dataset.spk) doRenameSpeaker(b.dataset.spk);
+    S.current = null;
+    setView('home');
+    await refreshList();
   });
-
-  function updateStatusLine() {
-    try {
-      if (!(window.space && space.ui && typeof space.ui.status === 'function')) return;
-      var rec = S.status && S.status.recording;
-      if (rec && rec.active) {
-        var txt = '● ' + formatClock(recordElapsed());
-        space.ui.status(txt, t('录音笔录音中 · ', 'Palaver recording · ') + txt);
-      } else {
-        space.ui.status('', '');
-      }
-    } catch (e) { /* optional */ }
-  }
-
-  // ---------- events ----------
-  $('btn-refresh').addEventListener('click', function () { refreshStatus(); refreshList(); if (S.current) reloadCurrent(); });
-  $('btn-back').addEventListener('click', function () { S.view = 'home'; S.current = null; S.minutesDirty = false; refreshList(); sync(); });
-  $('src-seg').addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-src]');
-    if (!b) return;
-    S.source = b.dataset.src;
-    Array.prototype.forEach.call($('src-seg').children, function (x) { x.classList.toggle('on', x === b); });
-  });
-  $('btn-start').addEventListener('click', doStartRecording);
-  $('btn-home-stop').addEventListener('click', doStopRecording);
-  $('btn-stop').addEventListener('click', doStopRecording);
-  $('btn-transcribe').addEventListener('click', doTranscribe);
   $('btn-reveal').addEventListener('click', function () {
     if (!S.current) return;
-    svc('reveal_meeting', { id: S.current.meta.id }).catch(function (e) { toast(e.message || ''); });
+    svc('reveal_meeting', { id: S.current.meta.id }).then(function () {
+      toast(t('已在访达中打开', 'Revealed in Finder'));
+    }).catch(function (e) { toast((e && e.message) || ''); });
   });
-  $('btn-delete').addEventListener('click', doDelete);
-  $('btn-save-min').addEventListener('click', function () { doSaveMinutes(true); });
-  $('btn-agent-min').addEventListener('click', doSendToAgent);
-  $('m-minutes').addEventListener('input', function () {
-    S.minutesDirty = true;
-    S.minutesDraft = $('m-minutes').value;
-    $('btn-save-min').disabled = false;
-    $('m-save-state').textContent = t('未保存', 'Unsaved');
-  });
-  $('m-title').addEventListener('change', async function () {
+  $('d-title').addEventListener('change', async function () {
     if (!S.current) return;
-    var v = $('m-title').value.trim();
-    if (!v || v === S.current.meta.title) { $('m-title').value = S.current.meta.title; return; }
+    var v = $('d-title').value.trim();
+    if (!v || v === S.current.meta.title) { $('d-title').value = S.current.meta.title; return; }
     try {
       var r = await svc('update_meeting', { id: S.current.meta.id, title: v });
       S.current.meta = r.meta;
       refreshList();
       toast(t('标题已更新', 'Title updated'));
-    } catch (e) { toast(e.message || t('保存失败', 'Save failed')); }
+    } catch (e) { toast((e && e.message) || t('保存失败', 'Save failed')); }
   });
-  $('m-title').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('m-title').blur(); });
-  // Ctrl/Cmd+S saves minutes while editing.
+  $('d-title').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('d-title').blur(); });
   document.addEventListener('keydown', function (e) {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's' && S.view === 'detail' && S.current) {
       e.preventDefault();
-      if (S.minutesDirty) doSaveMinutes(true);
+      if (S.minutesDirty) saveMinutes(true);
     }
   });
   window.addEventListener('focus', function () {
@@ -974,53 +1320,71 @@ input, textarea, select { font: inherit; color: inherit; }
     refreshStatus();
   });
 
-  // ---------- boot ----------
+  function updateStatusLine() {
+    try {
+      if (!(window.space && space.ui && typeof space.ui.status === 'function')) return;
+      var rec = S.status && S.status.recording;
+      if (rec && rec.active) {
+        var elapsed = rec.elapsedSec + (rec.paused ? 0 : (Date.now() - S.statusFetchedAt) / 1000);
+        var txt = (rec.paused ? '⏸ ' : '● ') + fmtClock(elapsed);
+        space.ui.status(txt, t('录音笔录音中 · ', 'Palaver recording · ') + txt);
+      } else {
+        space.ui.status('', '');
+      }
+    } catch (e) { /* optional */ }
+  }
+
+  // ---------- ticking ----------
   function oneTick() {
-    renderLive();
+    if (S.view === 'rec') {
+      var rec = S.status && S.status.recording;
+      if (rec && rec.active) updateRecordingUI();
+    }
     updateStatusLine();
   }
 
+  // ---------- boot ----------
   async function boot() {
+    applyStaticLang();
     S.bound = isSessionBound();
-    // default source button highlight
-    Array.prototype.forEach.call($('src-seg').children, function (x) { x.classList.toggle('on', x.dataset.src === S.source); });
-    $('rec-title').placeholder = t('会议主题（可选，默认按时间命名）', 'Meeting title (optional)');
-    $('rec-title').addEventListener('keydown', function (e) { if (e.key === 'Enter') doStartRecording(); });
-    $('btn-start').innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="7"/></svg><span>' + esc(t('开始录音', 'Start recording')) + '</span>';
-    $('list-head-text').textContent = t('历史会议', 'Meetings');
-    $('btn-delete').textContent = t('删除', 'Delete');
-    $('btn-reveal').textContent = t('在访达中显示', 'Reveal in Finder');
-    $('btn-save-min').textContent = t('保存纪要', 'Save minutes');
-    $('btn-agent-min').textContent = t('发给智能体生成纪要', 'Send to agent for minutes');
-    $('btn-stop').textContent = t('停止录音', 'Stop recording');
-    $('btn-home-stop').textContent = t('停止录音', 'Stop recording');
     try { if (window.space && space.ui && space.ui.title) space.ui.title(t('录音笔', 'Palaver')); } catch (e) {}
-    try { if (window.space && space.ui && space.ui.toast) { /* use local toast */ } } catch (e) {}
-
+    startWaveLoop();
     await refreshStatus();
     await refreshList();
-    sync();
-
-    // Live stream from the service (progress notifications); polling is the fallback.
+    renderHeaderStatus();
+    renderBanner();
+    renderList();
+    var rec = S.status && S.status.recording;
+    if (rec && rec.active) {
+      S.recMeetingId = null;
+      setView('rec');
+      updateRecordingUI();
+      if (!$('rec-live-title').value) {
+        try {
+          var m = await svc('get_meeting', { id: rec.meetingId });
+          $('rec-live-title').value = m.meta.title || '';
+        } catch (e) { /* ignore */ }
+      }
+    } else {
+      setView('home');
+    }
     try {
-      if (window.space && space.service && typeof space.service.onStream === 'function') {
+      if (window.space && window.space.service && typeof space.service.onStream === 'function') {
         space.service.onStream(SERVICE, function (evt) {
           var st = evt && (evt.state || (evt.params && evt.params.state));
-          if (st && st.assets) { lastStatusAt = Date.now(); applyState(st); }
+          if (st && st.assets) applyState(st);
         });
       }
     } catch (e) { /* polling still works */ }
-
     setInterval(function () {
       var st = S.status;
       var busy = st && ((st.job && st.job.state === 'running') || (st.recording && st.recording.active));
       if (busy || S.waitingMinutesAt) refreshStatus();
     }, 1500);
-    setInterval(oneTick, 1000);
+    setInterval(oneTick, 250);
     setInterval(refreshList, 8000);
     setInterval(function () {
-      if (!S.current) return;
-      // Keep title/speaker names fresh when the agent edits minutes.md.
+      if (!S.current || S.view !== 'detail') return;
       var st = S.status;
       var jobHere = st && st.job && st.job.state === 'running' && st.job.meetingId === S.current.meta.id;
       if (!jobHere) reloadCurrent(true);
@@ -1029,7 +1393,6 @@ input, textarea, select { font: inherit; color: inherit; }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
-})();
-</script>
+})();</script>
 </body>
 </html>
