@@ -143,7 +143,8 @@ SUITE_EMPTY_MODELS = r"""
     q('#mlist .plv-mitem').click();
     await waitFor(() => q('#v-detail').classList.contains('plv-on'), 3000);
     assert('detail opens from list', q('#v-detail').classList.contains('plv-on') && q('#d-title').value === '产品周会', q('#d-title').value);
-    assert('detail has no minutes/timeline tabs', !q('#d-tabs') && q('#pane-minutes') && q('#t-list'));
+    assert('detail has audio panel above minutes/timeline tabs', q('#audio-panel') && q('#d-tabs') && qa('.plv-dtab').length === 2 && q('#audio-panel').getBoundingClientRect().top < q('#d-tabs').getBoundingClientRect().top, qa('.plv-dtab').length);
+    assert('detail defaults to timeline tab without minutes', q('#pane-transcript').classList.contains('plv-on') && !q('#pane-minutes').classList.contains('plv-on'));
     assert('transcribe button present', q('#transcribe-label').textContent === '开始转写' && !q('#btn-transcribe').hidden, q('#transcribe-label').textContent);
     q('#btn-transcribe').click();
     await waitFor(() => !q('#modal').hidden, 2000);
@@ -169,17 +170,26 @@ SUITE_FLOW = r"""
     await waitFor(() => q('#v-detail').classList.contains('plv-on') && q('#d-title').value === '产品周会', 3000);
     assert('detail view opens', q('#v-detail').classList.contains('plv-on') && !q('#v-home').classList.contains('plv-on'));
     assert('detail header shows date and speaker pill', /^\d{4}\/\d\d\/\d\d \d\d:\d\d$/.test(q('#d-date-text').textContent) && q('#d-spk-count').textContent === '共 1 人', q('#d-date-text').textContent + ' | ' + q('#d-spk-count').textContent);
-    assert('detail has two sections and no tabs', !q('#d-tabs') && !q('#tab-timeline') && qa('#v-detail .plv-d-sec').length === 2, qa('#v-detail .plv-d-sec').length);
+    assert('detail has audio above tabbed document', q('#audio-panel').getBoundingClientRect().bottom <= q('#d-tabs').getBoundingClientRect().top + 2 && qa('.plv-dtab').length === 2, [q('#audio-panel').getBoundingClientRect().bottom, q('#d-tabs').getBoundingClientRect().top]);
+    assert('no leftover old section wrappers', !q('#pane-minutes .plv-d-sec') && !q('.plv-sec-audio') && !q('.plv-tl-head'));
     assert('audio card shows duration', q('#p-dur').textContent === '00:04', q('#p-dur').textContent);
     assert('timeline empty says no text yet', !q('#tl-empty').hidden && q('#tl-empty-title').textContent === '暂未检测到文字内容', q('#tl-empty-title').textContent);
     assert('transcribe button idle', q('#transcribe-label').textContent === '开始转写' && !q('#btn-transcribe').disabled, q('#transcribe-label').textContent);
-    assert('transcribe lives in timeline header', q('#btn-transcribe').closest('.plv-tl-head') && !q('#btn-transcribe').hidden);
-    assert('minutes and timeline show together', getComputedStyle(q('#pane-minutes')).display !== 'none' && getComputedStyle(q('.plv-sec-audio')).display !== 'none');
+    assert('transcribe lives in timeline pane toolbar', q('#btn-transcribe').closest('#pane-transcript') && q('#btn-transcribe').closest('.plv-pane-bar') && !q('#btn-transcribe').hidden);
+    assert('timeline is default tab, minutes hidden', getComputedStyle(q('#pane-transcript')).display !== 'none' && getComputedStyle(q('#pane-minutes')).display === 'none');
+    q('#d-tab-minutes').click();
+    await wait(80);
+    assert('minutes tab switches panes', getComputedStyle(q('#pane-minutes')).display !== 'none' && getComputedStyle(q('#pane-transcript')).display === 'none' && q('#d-tab-minutes').getAttribute('aria-selected') === 'true');
+    assert('minutes and timeline never show together', getComputedStyle(q('#pane-minutes')).display !== 'none' && getComputedStyle(q('#pane-transcript')).display === 'none');
+    assert('empty minutes shows clean empty panel, not raw textarea', q('#min-box').classList.contains('plv-empty') && getComputedStyle(q('#min-empty')).display !== 'none' && getComputedStyle(q('#d-minutes')).display === 'none');
     assert('agent button visible when bound', !q('#btn-agent').hidden);
     q('#btn-agent').click();
     await wait(150);
     assert('send without transcript gives toast', sawToast('先完成转写'), JSON.stringify(window.__tlog));
     assert('nothing sent yet', window.__sent.length === 0, window.__sent.length);
+    q('#d-tab-transcript').click();
+    await wait(80);
+    assert('timeline tab switches back', getComputedStyle(q('#pane-transcript')).display !== 'none' && q('#pane-minutes').classList.contains('plv-on') === false);
 
     // --- transcribe ---
     q('#btn-transcribe').click();
@@ -206,10 +216,26 @@ SUITE_FLOW = r"""
       assert('speaker rename persisted in meta', g1.meta.speakers && g1.meta.speakers.S1 === '张三', JSON.stringify(g1.meta.speakers));
     }
 
+    // --- detail refresh stability / scroll ---
+    const turnEl = q('.plv-turn');
+    const dbody = q('#d-body');
+    assert('detail has one main scroll container', getComputedStyle(dbody).overflowY === 'auto' && getComputedStyle(q('#pane-transcript')).overflowY === 'visible' && getComputedStyle(q('#min-box')).overflowY === 'visible' && getComputedStyle(q('#d-minutes')).overflowY === 'hidden');
+    assert('transcript turns have no entrance animation', getComputedStyle(turnEl).animationName === 'none', getComputedStyle(turnEl).animationName);
+    dbody.scrollTop = 0;
+    await wait(6800);
+    assert('detail refresh does not rebuild transcript DOM', q('.plv-turn') === turnEl, 'turn element recreated');
+    assert('detail refresh keeps scroll position', q('#d-body').scrollTop === dbody.scrollTop, q('#d-body').scrollTop + ' vs ' + dbody.scrollTop);
+
     // --- minutes ---
-    assert('minutes section stays beside audio and timeline', q('#pane-minutes') && q('#btn-agent').closest('.plv-sec-minutes'));
-    assert('empty minutes box is highlighted', q('#min-box').classList.contains('plv-empty'), q('#min-box').className);
+    q('#d-tab-minutes').click();
+    await wait(80);
+    assert('minutes tab shows minutes pane', getComputedStyle(q('#pane-minutes')).display !== 'none' && getComputedStyle(q('#pane-transcript')).display === 'none');
+    assert('agent button lives in minutes pane', q('#btn-agent').closest('#pane-minutes'));
+    assert('empty minutes box is clean empty state', q('#min-box').classList.contains('plv-empty') && getComputedStyle(q('#min-empty')).display !== 'none', q('#min-box').className);
     assert('save button disabled while clean', q('#btn-save-min').disabled);
+    q('#btn-write-min').click();
+    await wait(80);
+    assert('write button opens minutes editor', q('#min-box').classList.contains('plv-editing') && getComputedStyle(q('#d-minutes')).display !== 'none' && getComputedStyle(q('#min-empty')).display === 'none');
     typeInto(q('#d-minutes'), '## 摘要\n讨论开放时间。\n');
     await wait(80);
     assert('minutes box leaves empty state', !q('#min-box').classList.contains('plv-empty'));
@@ -220,7 +246,7 @@ SUITE_FLOW = r"""
     assert('minutes saved', q('#min-state').textContent === '已保存', q('#min-state').textContent);
     assert('saved toast shown', sawToast('纪要已保存'), JSON.stringify(window.__tlog));
     assert('save button disabled again', q('#btn-save-min').disabled);
-    assert('minutes dot appears next to minutes title', !q('#tab-min-dot').hidden);
+    assert('saved minutes render as clean preview', q('#min-box').classList.contains('plv-previewing') && getComputedStyle(q('#min-view')).display !== 'none' && q('#min-view').textContent.indexOf('讨论开放时间') >= 0 && getComputedStyle(q('#d-minutes')).display === 'none');
     const g2 = JSON.parse((await call('get_meeting', { id: '20261221-101500' })).content[0].text).data;
     assert('minutes.md written', (g2.minutes || '').indexOf('讨论开放时间') >= 0, g2.minutes);
     assert('meta minutesUpdatedAt set', typeof g2.meta.minutesUpdatedAt === 'number' && g2.meta.minutesUpdatedAt > 0, g2.meta.minutesUpdatedAt);
@@ -239,6 +265,7 @@ SUITE_FLOW = r"""
     await call('save_minutes', { id: '20261221-101500', markdown: '## 摘要\n智能体写的纪要。\n\n## 待办事项\n- 确认开放时间（负责人：待确认）\n' });
     const updated = await waitFor(() => q('#d-minutes').value.indexOf('智能体写的纪要') >= 0, 8000, 200);
     assert('agent minutes appear in textarea', !!updated, q('#d-minutes').value.slice(0, 60));
+    assert('agent minutes auto-switch to minutes preview', q('#pane-minutes').classList.contains('plv-on') && q('#min-view').textContent.indexOf('智能体写的纪要') >= 0, q('#min-view').textContent.slice(0, 80));
     assert('updated hint shown', q('#min-state').textContent === '纪要已更新' || sawToast('智能体已写入纪要'), q('#min-state').textContent + ' | ' + JSON.stringify(window.__tlog));
 
     // --- rename title ---
@@ -263,6 +290,7 @@ SUITE_FLOW = r"""
     q('#mlist .plv-mitem').click();
     await waitFor(() => q('#v-detail').classList.contains('plv-on'), 3000);
     await wait(200);
+    assert('reopening a meeting with minutes defaults to minutes tab', q('#pane-minutes').classList.contains('plv-on') && !q('#pane-transcript').classList.contains('plv-on') && q('#min-view').textContent.indexOf('智能体写的纪要') >= 0, q('#min-view').textContent.slice(0, 60));
     q('#btn-delete').click();
     await waitFor(() => !q('#modal').hidden, 2000);
     assert('delete confirm modal opens', q('#modal-title').textContent.indexOf('删除这段录音') >= 0, q('#modal-title').textContent);
