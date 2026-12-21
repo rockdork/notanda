@@ -387,8 +387,16 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 }
 @media (max-width: 520px) {
   .plv-topbar { padding: 0 16px; height: 60px; }
-  .plv-home-wrap { padding: 28px 16px 36px; }
+  .plv-home-wrap { padding: 24px 14px 32px; }
   .plv-home-recent { margin-top: 28px; }
+  .plv-mitem { gap: 8px; padding: 11px 8px 11px 10px; }
+  .plv-mic-tile { width: 32px; height: 32px; border-radius: 9px; }
+  .plv-mic-tile svg { width: 14px; height: 14px; }
+  .plv-mitem-title { font-size: 13.5px; }
+  .plv-mitem-sub { font-size: 11px; gap: 4px; }
+  .plv-chip { font-size: 11px; gap: 4px; }
+  .plv-mitem-more { width: 26px; height: 26px; border-radius: 7px; }
+  .plv-mitem-more svg { width: 15px; height: 15px; }
   .plv-v-rec { padding: 0 16px 30px; }
   .plv-rec-topbar { height: 54px; }
   .plv-rec-wrap { padding-top: 4px; }
@@ -405,6 +413,15 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
   .plv-black-pill { padding: 0 12px; }
   .plv-black-pill span { display: none; }
   .plv-d-spk-pill::before { margin-right: 2px; }
+}
+@media (max-width: 350px) {
+  .plv-home-wrap { padding: 22px 10px 28px; }
+  .plv-mitem { gap: 6px; padding: 10px 6px 10px 10px; }
+  .plv-mic-tile { display: none; }
+  .plv-mitem-title { font-size: 13px; }
+  .plv-mitem-sub { font-size: 10.5px; gap: 4px; }
+  .plv-chip { font-size: 10.5px; gap: 3px; }
+  .plv-chip::before { width: 4px; height: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .plv-app *, .plv-app *::before, .plv-app *::after { animation-duration: .001ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
