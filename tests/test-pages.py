@@ -161,6 +161,7 @@ SUITE_FLOW = r"""
     assert('status chip ready', document.getElementById('model-dot').className.indexOf('plv-ok') >= 0 && document.getElementById('model-text').textContent.indexOf('本地模型就绪') >= 0, document.getElementById('model-text').textContent);
     assert('no download banner when ready', !q('#banner-dl'));
     assert('home has no source picker or title input', !q('#btn-source') && !q('#source-menu') && !q('#in-title'));
+    assert('recording page does not fake live transcription', !q('.plv-typing') && q('#rec-live-badge').textContent === '录音中' && q('#rec-live-hint').textContent.indexOf('结束后自动转写') >= 0, JSON.stringify({ badge: q('#rec-live-badge').textContent, hint: q('#rec-live-hint').textContent }));
     assert('views: only home active at boot', q('#v-home').classList.contains('plv-on') && !q('#v-rec').classList.contains('plv-on') && !q('#v-detail').classList.contains('plv-on'));
     await waitFor(() => q('#mlist .plv-mitem'), 3000);
     assert('meeting list renders one item', qa('#mlist .plv-mitem').length === 1, qa('#mlist .plv-mitem').length);

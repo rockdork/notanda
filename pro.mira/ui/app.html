@@ -209,11 +209,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 .plv-live-badge::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--plv-red); animation: plv-pulse 1.6s ease-in-out infinite; }
 .plv-v-rec.plv-paused .plv-live-badge::before { background: var(--plv-dot); animation: none; }
 .plv-live-time { font-size: 14.5px; font-weight: 500; color: var(--plv-sub); font-variant-numeric: tabular-nums; }
-.plv-typing { display: flex; gap: 4px; margin-top: 16px; height: 6px; align-items: center; }
-.plv-typing i { width: 4px; height: 4px; border-radius: 50%; background: var(--plv-sub); animation: plv-blink 1.2s ease-in-out infinite; }
-.plv-typing i:nth-child(2) { animation-delay: .18s; }
-.plv-typing i:nth-child(3) { animation-delay: .36s; }
-.plv-v-rec.plv-paused .plv-typing i { animation-play-state: paused; opacity: .45; }
 .plv-live-hint { margin-top: 10px; font-size: 12.5px; color: var(--plv-sub); line-height: 1.6; }
 .plv-blue-empty { display: flex; align-items: center; gap: 9px; background: var(--plv-blue-soft); border: 1px solid var(--plv-blue-line); color: var(--plv-blue); border-radius: 12px; padding: 16px 18px; font-size: 13.5px; font-weight: 500; min-height: 62px; }
 .plv-blue-empty svg { width: 17px; height: 17px; flex: 0 0 auto; }
@@ -510,10 +505,9 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
         <div class="plv-rec-note"><svg><use href="#i-spark"/></svg><span id="rec-note-text">录音结束后自动转写，保存在本机</span></div>
         <div class="plv-rec-live">
           <div class="plv-rec-live-head">
-            <span class="plv-live-badge" id="rec-live-badge">实时逐字稿</span>
+            <span class="plv-live-badge" id="rec-live-badge">录音中</span>
             <span class="plv-live-time" id="rec-live-time">00:00</span>
           </div>
-          <div class="plv-typing" aria-hidden="true"><i></i><i></i><i></i></div>
           <div class="plv-live-hint" id="rec-live-hint">正在录音…结束后自动转写为逐字稿</div>
         </div>
       </div>
@@ -868,6 +862,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     $('rec-tab-minutes-label').textContent = t('纪要', 'Minutes');
     $('rec-tab-transcript-label').textContent = t('逐字稿', 'Transcript');
     $('rec-note-text').textContent = t('录音结束后自动转写，保存在本机', 'Transcribed automatically after you stop; saved on this device');
+    $('rec-live-badge').textContent = t('录音中', 'Recording');
     $('rec-live-hint').textContent = t('正在录音…结束后自动转写为逐字稿', 'Recording… transcript is generated after you stop');
     $('rec-min-empty').textContent = t('录音结束后可生成纪要', 'Minutes can be generated after you stop');
     $('reveal-label').textContent = t('在访达中显示', 'Reveal in Finder');
