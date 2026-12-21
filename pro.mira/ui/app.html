@@ -159,16 +159,16 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 .plv-rec-pane .plv-blue-empty { margin-top: 16px; }
 
 /* ---------- detail ---------- */
-.plv-v-detail { align-items: center; padding: 18px 32px 22px; }
-.plv-d-head { width: 100%; max-width: 1120px; margin: 0 auto; flex: 0 0 auto; display: flex; align-items: flex-start; gap: 12px; padding-bottom: 18px; }
-.plv-circle-btn { width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, .78); border: 1px solid #e1e4e9; display: grid; place-items: center; color: #3a404a; flex: 0 0 auto; transition: background .15s, color .15s, border-color .15s; }
-.plv-circle-btn:hover { background: #fff; border-color: #d4d8de; }
+.plv-v-detail { align-items: center; padding: 0; background: #fff; }
+.plv-d-head { width: 100%; max-width: 880px; margin: 0 auto; flex: 0 0 auto; display: flex; align-items: flex-start; gap: 12px; padding: 20px 28px 16px; }
+.plv-circle-btn { width: 34px; height: 34px; border-radius: 50%; background: #fff; border: 1px solid #e1e4e9; display: grid; place-items: center; color: #3a404a; flex: 0 0 auto; transition: background .15s, color .15s, border-color .15s; }
+.plv-circle-btn:hover { background: #f8f9fb; border-color: #d4d8de; }
 .plv-circle-btn svg { width: 15px; height: 15px; }
 .plv-circle-btn.plv-danger:hover { background: var(--plv-red-soft); color: var(--plv-red); border-color: #f6d5d5; }
 .plv-d-headmain { flex: 1 1 auto; min-width: 0; padding-top: 1px; }
 .plv-d-title { display: block; width: 100%; border: 0; outline: none; background: transparent; padding: 3px 6px; margin-left: -6px; border-radius: 8px; font-size: 25px; line-height: 1.28; font-weight: 600; letter-spacing: -.45px; color: var(--plv-ink); transition: background .15s, box-shadow .15s; }
-.plv-d-title:hover { background: rgba(17, 24, 39, .045); }
-.plv-d-title:focus { background: #fff; box-shadow: 0 0 0 2px rgba(37, 99, 235, .18); }
+.plv-d-title:hover { background: #f5f6f8; }
+.plv-d-title:focus { background: #f8f9fb; box-shadow: 0 0 0 2px rgba(37, 99, 235, .18); }
 .plv-d-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 11px; margin-top: 6px; padding-left: 1px; font-size: 12.5px; color: #8b919d; font-variant-numeric: tabular-nums; }
 .plv-d-date { display: inline-flex; align-items: center; gap: 5px; }
 .plv-d-date svg { width: 13px; height: 13px; }
@@ -180,32 +180,28 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 .plv-black-pill:hover { background: #2d3037; }
 .plv-black-pill:active { transform: scale(.98); }
 .plv-black-pill svg { width: 13px; height: 13px; }
-.plv-d-body { width: 100%; max-width: 1120px; margin: 0 auto; flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding-bottom: 2px; }
-.plv-d-grid { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr); align-items: stretch; background: #fff; border: 1px solid var(--plv-line); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(16, 24, 40, .02); }
-.plv-card { background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
-.plv-d-left { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-self: stretch; padding: 20px 24px 18px; background: #fff; }
-.plv-d-right { min-width: 0; align-self: stretch; padding: 22px 24px 24px; background: #fbfbfc; border-left: 1px solid var(--plv-line-soft); }
-.plv-d-tabs { display: inline-flex; align-items: center; align-self: flex-start; gap: 3px; padding: 0; border-radius: 0; background: transparent; }
-.plv-d-tabs .plv-ptab { height: 30px; padding: 0 13px; border-radius: 8px; font-size: 13px; color: #727985; }
-.plv-d-tabs .plv-ptab.plv-on { background: var(--plv-blue-soft); color: var(--plv-blue); font-weight: 600; }
-.plv-tab-dot { width: 4.5px; height: 4.5px; border-radius: 50%; background: currentColor; display: inline-block; margin-left: 1px; }
-.plv-pane { display: none; flex: 1 1 auto; flex-direction: column; min-height: 0; }
-.plv-pane.plv-on { display: flex; }
-#pane-minutes { margin-top: 14px; }
-#pane-timeline { margin-top: 12px; overflow-y: auto; }
-.plv-min-box { position: relative; flex: 1 1 auto; min-height: 280px; display: flex; flex-direction: column; border-radius: 12px; background: transparent; border: 1px solid transparent; transition: background .2s, border-color .2s; }
+.plv-d-body { width: 100%; max-width: 880px; margin: 0 auto; flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 28px 56px; }
+.plv-d-sec { display: block; }
+.plv-d-sec + .plv-d-sec { margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--plv-line-soft); }
+.plv-d-sec-head { display: flex; align-items: center; gap: 9px; min-height: 32px; margin-bottom: 10px; }
+.plv-d-sec-title { margin: 0; font-size: 13px; line-height: 1.4; font-weight: 600; letter-spacing: .1px; color: #3d434d; }
+.plv-tab-dot { width: 4.5px; height: 4.5px; border-radius: 50%; background: var(--plv-blue); display: inline-block; flex: 0 0 auto; }
+.plv-min-state { margin-left: 1px; font-size: 12px; color: var(--plv-sub); }
+.plv-min-state.plv-waiting-dots::after { content: ""; animation: plv-dots 1.2s steps(4, end) infinite; }
+.plv-min-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.plv-min-box { position: relative; display: flex; flex-direction: column; border-radius: 12px; background: transparent; border: 1px solid transparent; transition: background .2s, border-color .2s; }
 .plv-min-box:not(.plv-empty):not(.plv-previewing) { background: #f8f9fb; border-color: #eef0f3; }
-.plv-min-box.plv-empty { flex: 0 0 auto; min-height: 78px; background: var(--plv-blue-soft); border-color: #dce8ff; }
-.plv-min-spark { display: none; position: absolute; left: 18px; top: 26px; width: 24px; height: 24px; padding: 3px; color: var(--plv-blue); pointer-events: none; }
+.plv-min-box.plv-empty { min-height: 74px; background: var(--plv-blue-soft); border-color: #dce8ff; }
+.plv-min-spark { display: none; position: absolute; left: 18px; top: 25px; width: 22px; height: 22px; padding: 3px; color: var(--plv-blue); pointer-events: none; }
 .plv-min-box.plv-empty .plv-min-spark { display: block; }
-.plv-min-ta { display: block; flex: 1 1 auto; width: 100%; min-height: 286px; padding: 10px 6px 20px; border: 0; outline: none; resize: none; background: transparent; font-size: 14px; line-height: 1.78; color: #1e222a; border-radius: 12px; }
+.plv-min-ta { display: block; width: 100%; min-height: 180px; padding: 4px 0 8px; border: 0; outline: none; resize: none; background: transparent; font-size: 14px; line-height: 1.8; color: #1e222a; border-radius: 12px; }
 .plv-min-ta::placeholder { color: #a0a7b2; }
-.plv-min-box.plv-empty .plv-min-ta { flex: 0 0 auto; height: 78px; min-height: 78px; padding: 27px 18px 14px 54px; }
-.plv-min-box:not(.plv-empty):not(.plv-previewing) .plv-min-ta { padding: 18px 20px; }
+.plv-min-box.plv-empty .plv-min-ta { height: 74px; min-height: 74px; padding: 25px 18px 14px 52px; }
+.plv-min-box:not(.plv-empty):not(.plv-previewing) .plv-min-ta { padding: 16px 18px; }
 .plv-min-box.plv-empty .plv-min-ta::placeholder { color: var(--plv-blue); font-weight: 500; opacity: 1; }
 .plv-min-ta.plv-flash { animation: plv-flash 1.1s ease; }
 .plv-min-box.plv-flash { animation: plv-box-flash 1.1s ease; }
-.plv-min-view { display: none; flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px 2px 20px; font-size: 14px; line-height: 1.78; color: #272c34; cursor: text; }
+.plv-min-view { display: none; padding: 2px 0 8px; font-size: 14px; line-height: 1.82; color: #272c34; cursor: text; }
 .plv-min-view > :first-child { margin-top: 0; }
 .plv-min-view h1 { margin: 4px 0 10px; font-size: 19px; line-height: 1.4; font-weight: 600; letter-spacing: -.2px; color: #13161c; }
 .plv-min-view h2 { margin: 18px 0 7px; font-size: 15px; line-height: 1.45; font-weight: 600; color: #14171d; }
@@ -219,43 +215,13 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 .plv-min-box.plv-previewing .plv-min-ta { display: none; }
 .plv-min-box.plv-previewing .plv-min-view { display: block; }
 .plv-min-box.plv-previewing .plv-min-spark { display: none; }
-.plv-min-bar { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--plv-line-soft); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.plv-min-state { font-size: 12px; color: var(--plv-sub); }
-.plv-min-state.plv-waiting-dots::after { content: ""; animation: plv-dots 1.2s steps(4, end) infinite; }
-.plv-min-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-.plv-t-empty { text-align: center; padding: 62px 16px 48px; }
-.plv-t-empty-ic { width: 32px; height: 32px; margin: 0 auto 12px; color: #b3bcc9; display: grid; place-items: center; }
-.plv-t-empty-ic svg { width: 24px; height: 24px; }
-.plv-t-empty-title { font-size: 13.5px; font-weight: 600; color: #3e444f; }
-.plv-t-empty-sub { margin-top: 6px; font-size: 12.5px; color: #949ba7; line-height: 1.65; }
-.plv-t-empty .plv-cta { margin-top: 16px; }
-.plv-t-list { margin-top: 2px; }
-.plv-turn { display: flex; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--plv-line-soft); animation: plv-in .24s ease both; }
-.plv-turn:last-child { border-bottom: 0; }
-.plv-spk-av { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; color: #fff; font-size: 10.5px; font-weight: 600; display: grid; place-items: center; margin-top: 1px; }
-.plv-turn-body { flex: 1 1 auto; min-width: 0; }
-.plv-turn-head { display: flex; align-items: center; gap: 7px; }
-.plv-spk-name { font-size: 12px; font-weight: 600; color: var(--plv-blue); padding: 0; border-radius: 0; }
-.plv-spk-name:hover { text-decoration: underline; text-underline-offset: 2px; }
-.plv-turn-time { font-size: 11px; color: #9aa1ad; font-variant-numeric: tabular-nums; }
-.plv-turn-text { margin-top: 3px; font-size: 13.5px; line-height: 1.72; color: #282d35; word-break: break-word; }
-.plv-text-btn { margin-top: 12px; display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #8b929e; padding: 4px 0; }
-.plv-text-btn:hover { color: var(--plv-blue); }
-.plv-text-btn svg { width: 13px; height: 13px; }
-.plv-job-card { background: #f4f8ff; border: 1px solid #e3edff; border-radius: 10px; padding: 11px 13px; margin-bottom: 12px; }
-.plv-job-row { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: #345eae; margin-bottom: 8px; }
-.plv-job-pct { font-variant-numeric: tabular-nums; color: var(--plv-blue); font-weight: 600; }
-.plv-job-steps { display: flex; align-items: center; gap: 8px; margin-top: 9px; font-size: 11px; color: #a0a6af; }
-.plv-job-steps i { flex: 1 1 auto; height: 1px; background: #d9e4f8; }
-.plv-job-steps span.plv-done { color: #48505a; }
-.plv-job-steps span.plv-cur { color: var(--plv-blue); font-weight: 600; }
-.plv-audio-head { font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--plv-ink); }
-.plv-audio-slider { position: relative; height: 16px; margin-top: 18px; }
-.plv-audio-slider::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 999px; background: #e4e7ec; }
+.plv-audio-panel { background: #f7f8fa; border: 1px solid #eef0f3; border-radius: 12px; padding: 12px 16px; }
+.plv-audio-slider { position: relative; height: 16px; margin-top: 2px; }
+.plv-audio-slider::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 999px; background: #dfe3e9; }
 .plv-audio-knob { position: absolute; left: 0; top: 50%; width: 13px; height: 13px; margin-top: -6.5px; border-radius: 50%; background: #fff; border: 3px solid var(--plv-blue); box-shadow: 0 1px 2px rgba(16, 24, 40, .16); }
-.plv-audio-ctrl { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.plv-audio-ctrl { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
 .plv-audio-play { width: 32px; height: 32px; border-radius: 50%; border: 1px solid #d7dbe2; background: #fff; display: grid; place-items: center; color: #1c2027; flex: 0 0 auto; transition: border-color .15s, color .15s, background .15s; }
-.plv-audio-play:hover { background: #f8f9fb; border-color: #c8d4f2; color: var(--plv-blue); }
+.plv-audio-play:hover { background: #fff; border-color: #c8d4f2; color: var(--plv-blue); }
 .plv-audio-play:active { transform: scale(.95); }
 .plv-audio-play svg { width: 11px; height: 11px; margin-left: 1.5px; }
 .plv-audio-vol { color: #98a0ab; display: grid; place-items: center; }
@@ -263,20 +229,33 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 .plv-audio-time { font-size: 12.5px; color: #6f7682; font-variant-numeric: tabular-nums; }
 .plv-audio-time b { font-weight: 400; color: #9aa1ad; }
 .plv-audio-speed { font-size: 12.5px; color: #555c68; background: transparent; padding: 4px 8px; border-radius: 6px; transition: background .15s; }
-.plv-audio-speed:hover { background: #f3f4f6; }
-.plv-audio-divider { height: 1px; background: var(--plv-line-soft); margin: 16px 0 14px; }
-.plv-a-empty { display: flex; align-items: center; gap: 7px; color: #8a919d; font-size: 12.5px; min-height: 34px; flex-wrap: wrap; }
-.plv-a-info { width: 14px; height: 14px; border-radius: 50%; border: 1.4px solid #adb4bf; display: inline-grid; place-items: center; font-size: 9px; font-style: italic; font-weight: 600; flex: 0 0 auto; }
-.plv-a-empty .plv-cta { margin-left: auto; }
-.plv-a-tx { display: flex; flex-direction: column; gap: 12px; }
-.plv-a-row { display: flex; gap: 10px; font-size: 12.5px; line-height: 1.7; }
-.plv-a-t { flex: 0 0 36px; color: #9aa1ad; font-size: 11.5px; font-variant-numeric: tabular-nums; padding-top: 1px; }
-.plv-a-body { color: #2c313a; min-width: 0; }
-.plv-a-body b { display: inline; font-size: 12px; font-weight: 600; color: var(--plv-blue); margin-right: 6px; }
-.plv-a-more { align-self: flex-start; font-size: 12px; color: var(--plv-blue); padding: 3px 0; }
-.plv-a-more:hover { text-decoration: underline; text-underline-offset: 2px; }
-.plv-a-status-ok { font-size: 12.5px; color: #8b929e; display: flex; align-items: center; gap: 6px; }
-.plv-a-status-ok svg { width: 14px; height: 14px; color: var(--plv-green); }
+.plv-audio-speed:hover { background: #eef0f3; }
+.plv-tl-head { display: flex; align-items: center; gap: 10px; min-height: 32px; margin-top: 20px; margin-bottom: 6px; }
+.plv-text-btn { margin: 0; display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: #8b929e; padding: 4px 2px; }
+.plv-text-btn:hover { color: var(--plv-blue); }
+.plv-text-btn svg { width: 13px; height: 13px; }
+.plv-job-card { background: #f4f8ff; border: 1px solid #e3edff; border-radius: 10px; padding: 11px 13px; margin: 8px 0 10px; }
+.plv-job-row { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: #345eae; margin-bottom: 8px; }
+.plv-job-pct { font-variant-numeric: tabular-nums; color: var(--plv-blue); font-weight: 600; }
+.plv-job-steps { display: flex; align-items: center; gap: 8px; margin-top: 9px; font-size: 11px; color: #a0a6af; }
+.plv-job-steps i { flex: 1 1 auto; height: 1px; background: #d9e4f8; }
+.plv-job-steps span.plv-done { color: #48505a; }
+.plv-job-steps span.plv-cur { color: var(--plv-blue); font-weight: 600; }
+.plv-t-empty { display: flex; align-items: flex-start; gap: 10px; padding: 18px 0 8px; }
+.plv-t-empty-ic { width: 18px; height: 18px; margin-top: 1px; color: #b3bcc9; flex: 0 0 auto; display: grid; place-items: center; }
+.plv-t-empty-ic svg { width: 16px; height: 16px; }
+.plv-t-empty-title { font-size: 13.5px; font-weight: 600; color: #3e444f; }
+.plv-t-empty-sub { margin-top: 4px; font-size: 12.5px; color: #949ba7; line-height: 1.6; }
+.plv-t-list { margin-top: 2px; }
+.plv-turn { display: flex; gap: 10px; padding: 13px 0; border-bottom: 1px solid var(--plv-line-soft); animation: plv-in .24s ease both; }
+.plv-turn:last-child { border-bottom: 0; }
+.plv-spk-av { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; color: #fff; font-size: 10.5px; font-weight: 600; display: grid; place-items: center; margin-top: 1px; }
+.plv-turn-body { flex: 1 1 auto; min-width: 0; }
+.plv-turn-head { display: flex; align-items: center; gap: 7px; }
+.plv-spk-name { font-size: 12px; font-weight: 600; color: var(--plv-blue); padding: 0; border-radius: 0; }
+.plv-spk-name:hover { text-decoration: underline; text-underline-offset: 2px; }
+.plv-turn-time { font-size: 11.5px; color: #9aa1ad; font-variant-numeric: tabular-nums; }
+.plv-turn-text { max-width: 720px; margin-top: 3px; font-size: 13.5px; line-height: 1.75; color: #282d35; word-break: break-word; }
 
 /* ---------- modal / toast ---------- */
 .plv-modal-mask { position: absolute; inset: 0; background: rgba(15, 18, 25, .32); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 50; animation: plv-fade .15s ease; }
@@ -304,14 +283,10 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 @media (max-width: 800px) {
   .plv-home-wrap { padding: 28px 32px 40px; }
   .plv-home-recent { margin-top: 32px; }
-  .plv-v-detail { padding: 14px 18px 18px; }
-  .plv-d-grid { grid-template-columns: 1fr; align-items: stretch; border-radius: 12px; }
-  .plv-d-left { min-height: 420px; align-self: auto; padding: 18px 20px 16px; border-bottom: 1px solid var(--plv-line-soft); }
-  .plv-d-right { border-left: 0; padding: 20px 20px 22px; }
+  .plv-d-head { padding: 18px 20px 14px; }
+  .plv-d-body { padding: 0 20px 44px; }
   .plv-d-title { font-size: 21px; }
-  .plv-min-ta { min-height: 220px; }
-  .plv-min-box { min-height: 220px; }
-  .plv-d-body { overflow-y: visible; }
+  .plv-min-ta { min-height: 160px; }
 }
 @media (max-width: 520px) {
   .plv-topbar { padding: 0 16px; height: 60px; }
@@ -325,14 +300,14 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
   .plv-rec-clock { min-width: 52px; font-size: 18.5px; }
   .plv-round-btn.plv-pause { width: 36px; height: 36px; }
   .plv-round-btn.plv-stop { width: 40px; height: 40px; }
-  .plv-v-detail { padding: 12px 12px 16px; }
-  .plv-d-head { gap: 8px; padding-bottom: 14px; }
+  .plv-v-detail { padding: 0; }
+  .plv-d-head { gap: 8px; padding: 16px 16px 12px; }
+  .plv-d-body { padding: 0 16px 40px; }
   .plv-d-title { font-size: 19px; padding-left: 4px; margin-left: -4px; }
   .plv-d-actions { gap: 6px; }
   .plv-black-pill { padding: 0 12px; }
   .plv-black-pill span { display: none; }
-  .plv-d-left { min-height: 360px; padding: 16px 16px 14px; }
-  .plv-d-right { padding: 18px 16px 20px; }
+  .plv-d-sec + .plv-d-sec { margin-top: 22px; padding-top: 20px; }
   .plv-d-spk-pill::before { margin-right: 2px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -433,38 +408,27 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
       </div>
     </header>
     <div class="plv-d-body">
-      <div class="plv-d-grid">
-        <section class="plv-card plv-d-left">
-          <div class="plv-d-tabs" id="d-tabs" data-tab="minutes" role="tablist">
-            <button class="plv-ptab plv-on" data-tab="minutes" role="tab"><span id="tab-minutes-label">纪要</span><span class="plv-tab-dot" id="tab-min-dot" hidden></span></button>
-            <button class="plv-ptab" data-tab="timeline" role="tab"><span id="tab-timeline-label">时间轴</span></button>
+      <section class="plv-d-sec plv-sec-minutes" id="pane-minutes">
+        <div class="plv-d-sec-head">
+          <h2 class="plv-d-sec-title" id="tab-minutes-label">纪要</h2>
+          <span class="plv-tab-dot" id="tab-min-dot" hidden></span>
+          <span class="plv-min-state" id="min-state"></span>
+          <div class="plv-min-actions">
+            <button class="plv-ghost" id="btn-save-min" disabled><span id="save-label">保存</span></button>
+            <button class="plv-cta" id="btn-agent"><svg><use href="#i-spark"/></svg><span id="agent-label">发给智能体生成纪要</span></button>
           </div>
-          <div class="plv-pane plv-on" id="pane-minutes">
-            <div class="plv-min-box plv-empty" id="min-box">
-              <svg class="plv-min-spark"><use href="#i-spark"/></svg>
-              <div class="plv-min-view" id="min-view" hidden></div>
-              <textarea class="plv-min-ta" id="d-minutes" placeholder="内容不足，暂未生成总结"></textarea>
-            </div>
-            <div class="plv-min-bar">
-              <span class="plv-min-state" id="min-state"></span>
-              <div class="plv-min-actions">
-                <button class="plv-ghost" id="btn-save-min" disabled><span id="save-label">保存</span></button>
-                <button class="plv-cta" id="btn-agent"><svg><use href="#i-spark"/></svg><span id="agent-label">发给智能体生成纪要</span></button>
-              </div>
-            </div>
-          </div>
-          <div class="plv-pane" id="pane-timeline">
-            <div class="plv-t-empty" id="tl-empty">
-              <div class="plv-t-empty-ic"><svg><use href="#i-wave"/></svg></div>
-              <div class="plv-t-empty-title" id="tl-empty-title">还没有逐字稿</div>
-              <div class="plv-t-empty-sub" id="tl-empty-sub">在右侧点「开始转写」，转写完成后会按时间显示在这里</div>
-            </div>
-            <div class="plv-t-list" id="t-list"></div>
-            <button class="plv-text-btn" id="btn-retranscribe" hidden><svg><use href="#i-refresh"/></svg><span id="retranscribe-label">重新转写</span></button>
-          </div>
-        </section>
-        <section class="plv-card plv-d-right">
-          <div class="plv-audio-head" id="audio-title">音频</div>
+        </div>
+        <div class="plv-min-box plv-empty" id="min-box">
+          <svg class="plv-min-spark"><use href="#i-spark"/></svg>
+          <div class="plv-min-view" id="min-view" hidden></div>
+          <textarea class="plv-min-ta" id="d-minutes" placeholder="内容不足，暂未生成总结"></textarea>
+        </div>
+      </section>
+      <section class="plv-d-sec plv-sec-audio">
+        <div class="plv-d-sec-head">
+          <h2 class="plv-d-sec-title" id="audio-title">音频</h2>
+        </div>
+        <div class="plv-audio-panel">
           <div class="plv-audio-slider" aria-hidden="true"><span class="plv-audio-knob"></span></div>
           <div class="plv-audio-ctrl">
             <button class="plv-audio-play" id="btn-audio-play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
@@ -473,19 +437,27 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
             <span class="plv-grow"></span>
             <span class="plv-audio-speed" id="audio-speed">倍速</span>
           </div>
-          <div class="plv-audio-divider"></div>
-          <div class="plv-job-card" id="job-card" hidden>
-            <div class="plv-job-row"><span id="job-phase">区分说话人</span><span class="plv-job-pct" id="job-pct">0%</span></div>
-            <div class="plv-job-bar"><i id="job-fill"></i></div>
-            <div class="plv-job-steps" id="job-steps"><span data-step="diarize" id="step-diarize">区分说话人</span><i></i><span data-step="asr" id="step-asr">识别文字</span><i></i><span data-step="done" id="step-organize">整理稿子</span></div>
+        </div>
+        <div class="plv-tl-head">
+          <h2 class="plv-d-sec-title" id="tab-timeline-label">时间轴</h2>
+          <div class="plv-grow"></div>
+          <button class="plv-text-btn" id="btn-retranscribe" hidden><svg><use href="#i-refresh"/></svg><span id="retranscribe-label">重新转写</span></button>
+          <button class="plv-cta plv-sm" id="btn-transcribe"><svg><use href="#i-spark"/></svg><span id="transcribe-label">开始转写</span></button>
+        </div>
+        <div class="plv-job-card" id="job-card" hidden>
+          <div class="plv-job-row"><span id="job-phase">区分说话人</span><span class="plv-job-pct" id="job-pct">0%</span></div>
+          <div class="plv-job-bar"><i id="job-fill"></i></div>
+          <div class="plv-job-steps" id="job-steps"><span data-step="diarize" id="step-diarize">区分说话人</span><i></i><span data-step="asr" id="step-asr">识别文字</span><i></i><span data-step="done" id="step-organize">整理稿子</span></div>
+        </div>
+        <div class="plv-t-empty" id="tl-empty">
+          <span class="plv-t-empty-ic"><svg><use href="#i-wave"/></svg></span>
+          <div class="plv-t-empty-body">
+            <div class="plv-t-empty-title" id="tl-empty-title">暂未检测到文字内容</div>
+            <div class="plv-t-empty-sub" id="tl-empty-sub">点上方「开始转写」，完成后按时间显示在这里</div>
           </div>
-          <div class="plv-a-empty" id="a-empty">
-            <span class="plv-a-info">i</span><span id="a-empty-text">暂未检测到文字内容</span>
-            <button class="plv-cta plv-sm" id="btn-transcribe"><svg><use href="#i-spark"/></svg><span id="transcribe-label">开始转写</span></button>
-          </div>
-          <div class="plv-a-tx" id="a-tx"></div>
-        </section>
-      </div>
+        </div>
+        <div class="plv-t-list" id="t-list"></div>
+      </section>
     </div>
   </section>
 
@@ -606,7 +578,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     current: null,
     bound: false,
     starting: false,
-    tab: 'minutes',
     recTab: 'transcript',
     minutesDirty: false,
     minutesDraft: '',
@@ -693,12 +664,11 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     $('tab-timeline-label').textContent = t('时间轴', 'Timeline');
     $('save-label').textContent = t('保存', 'Save');
     $('agent-label').textContent = t('发给智能体生成纪要', 'Send to agent for minutes');
-    $('tl-empty-title').textContent = t('还没有逐字稿', 'No transcript yet');
-    $('tl-empty-sub').textContent = t('在右侧点「开始转写」，转写完成后会按时间显示在这里', 'Click “Transcribe” on the right; segments appear here in order');
+    $('tl-empty-title').textContent = t('暂未检测到文字内容', 'No text detected yet');
+    $('tl-empty-sub').textContent = t('点上方「开始转写」，完成后按时间显示在这里', 'Click “Transcribe” above; segments appear here in order');
     $('retranscribe-label').textContent = t('重新转写', 'Transcribe again');
     $('audio-title').textContent = t('音频', 'Audio');
     $('audio-speed').textContent = t('倍速', 'Speed');
-    $('a-empty-text').textContent = t('暂未检测到文字内容', 'No text detected yet');
     $('transcribe-label').textContent = t('开始转写', 'Transcribe');
     $('step-diarize').textContent = t('区分说话人', 'Diarize');
     $('step-asr').textContent = t('识别文字', 'Transcribe');
@@ -1046,7 +1016,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
       var sameMeeting = S.current && S.current.meta.id === id;
       S.current = m;
       if (!sameMeeting) {
-        S.tab = 'minutes';
         S.minutesEditing = false;
         $('min-state').textContent = '';
         $('min-state').classList.remove('plv-waiting-dots');
@@ -1195,30 +1164,33 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
       });
     }
 
-    $('a-empty').hidden = hasRows || jobHere;
-    $('a-tx').hidden = !hasRows || jobHere;
-    $('btn-transcribe').hidden = false;
     $('btn-transcribe').disabled = false;
-    if (!hasRows && !jobHere) {
-      if (isRecThis) {
-        $('a-empty-text').textContent = t('正在录音', 'Recording in progress');
-        $('btn-transcribe').hidden = true;
-      } else if (meta.status === 'failed' && meta.error) {
-        $('a-empty-text').textContent = t('转写失败：', 'Transcription failed: ') + meta.error;
-        $('transcribe-label').textContent = t('重新转写', 'Transcribe again');
-      } else {
-        $('a-empty-text').textContent = t('暂未检测到文字内容', 'No text detected yet');
-        $('transcribe-label').textContent = t('开始转写', 'Transcribe');
-      }
-    }
     $('tl-empty').hidden = hasRows || jobHere;
     $('btn-retranscribe').hidden = !hasRows || jobHere;
+    if (!hasRows && !jobHere) {
+      $('btn-transcribe').hidden = false;
+      if (isRecThis) {
+        $('btn-transcribe').hidden = true;
+        $('tl-empty-title').textContent = t('正在录音', 'Recording in progress');
+        $('tl-empty-sub').textContent = t('结束后会自动转写并显示在这里', 'Transcript will appear here after you stop');
+      } else if (meta.status === 'failed' && meta.error) {
+        $('tl-empty-title').textContent = t('转写失败', 'Transcription failed');
+        $('tl-empty-sub').textContent = meta.error;
+        $('transcribe-label').textContent = t('重新转写', 'Transcribe again');
+      } else {
+        $('tl-empty-title').textContent = t('暂未检测到文字内容', 'No text detected yet');
+        $('tl-empty-sub').textContent = t('点上方「开始转写」，完成后按时间显示在这里', 'Click “Transcribe” above; segments appear here in order');
+        $('transcribe-label').textContent = t('开始转写', 'Transcribe');
+      }
+    } else {
+      $('btn-transcribe').hidden = true;
+    }
     renderTranscript();
 
     var ta = $('d-minutes');
     if (!S.minutesDirty && document.activeElement !== ta) ta.value = S.minutesDraft;
     ta.placeholder = hasRows
-      ? t('还没有纪要，可以直接在这里写，或点下方发给智能体生成', 'No minutes yet — write here or send to the agent below')
+      ? t('还没有纪要，可以直接在这里写，或点上方发给智能体生成', 'No minutes yet — write here or send to the agent above')
       : t('内容不足，暂未生成总结', 'Not enough content to summarize yet');
     syncMinutesView(S.minutesEditing && document.activeElement === ta);
     $('btn-save-min').disabled = !S.minutesDirty;
@@ -1231,7 +1203,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
       $('min-state').classList.remove('plv-waiting-dots');
       if (!S.minutesDirty && ($('min-state').textContent === t('未保存', 'Unsaved') || $('min-state').textContent === '')) $('min-state').textContent = '';
     }
-    setTab(S.tab, true);
   }
 
   function renderTranscript() {
@@ -1246,32 +1217,10 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
         '<span class="plv-turn-time">' + esc(fmtClock(r.start)) + '</span></div>' +
         '<div class="plv-turn-text">' + esc(r.text) + '</div></div></div>';
     }).join('');
-
-    var preview = rows.slice(0, 4).map(function (r) {
-      return '<div class="plv-a-row"><span class="plv-a-t">' + esc(fmtClock(r.start)) + '</span>' +
-        '<div class="plv-a-body"><b>' + esc(speakerName(m.meta, r.speaker)) + '</b>' + esc(r.text) + '</div></div>';
-    }).join('');
-    if (rows.length > 4) {
-      preview += '<button class="plv-a-more" id="btn-a-more">' + esc(t('查看完整时间轴（共 ' + rows.length + ' 段）', 'View full timeline (' + rows.length + ' segments)')) + '</button>';
-    }
-    $('a-tx').innerHTML = preview;
-    var more = $('btn-a-more');
-    if (more) more.addEventListener('click', function () { setTab('timeline'); });
   }
   $('t-list').addEventListener('click', function (e) {
     var b = e.target.closest('.plv-spk-name');
     if (b && b.dataset.spk) renameSpeaker(b.dataset.spk);
-  });
-
-  function setTab(tab, silent) {
-    S.tab = tab;
-    $('d-tabs').dataset.tab = tab;
-    Array.prototype.forEach.call($('d-tabs').querySelectorAll('.plv-ptab'), function (b) { b.classList.toggle('plv-on', b.dataset.tab === tab); });
-    $('pane-minutes').classList.toggle('plv-on', tab === 'minutes');
-    $('pane-timeline').classList.toggle('plv-on', tab === 'timeline');
-  }
-  Array.prototype.forEach.call($('d-tabs').querySelectorAll('.plv-ptab'), function (b) {
-    b.addEventListener('click', function () { setTab(b.dataset.tab); });
   });
 
   async function renameSpeaker(spk) {

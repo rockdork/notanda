@@ -143,7 +143,7 @@ SUITE_EMPTY_MODELS = r"""
     q('#mlist .plv-mitem').click();
     await waitFor(() => q('#v-detail').classList.contains('plv-on'), 3000);
     assert('detail opens from list', q('#v-detail').classList.contains('plv-on') && q('#d-title').value === '产品周会', q('#d-title').value);
-    assert('detail defaults to minutes tab', q('#d-tabs').dataset.tab === 'minutes' && q('#pane-minutes').classList.contains('plv-on'));
+    assert('detail has no minutes/timeline tabs', !q('#d-tabs') && q('#pane-minutes') && q('#t-list'));
     assert('transcribe button present', q('#transcribe-label').textContent === '开始转写' && !q('#btn-transcribe').hidden, q('#transcribe-label').textContent);
     q('#btn-transcribe').click();
     await waitFor(() => !q('#modal').hidden, 2000);
@@ -169,17 +169,12 @@ SUITE_FLOW = r"""
     await waitFor(() => q('#v-detail').classList.contains('plv-on') && q('#d-title').value === '产品周会', 3000);
     assert('detail view opens', q('#v-detail').classList.contains('plv-on') && !q('#v-home').classList.contains('plv-on'));
     assert('detail header shows date and speaker pill', /^\d{4}\/\d\d\/\d\d \d\d:\d\d$/.test(q('#d-date-text').textContent) && q('#d-spk-count').textContent === '共 1 人', q('#d-date-text').textContent + ' | ' + q('#d-spk-count').textContent);
-    assert('detail defaults to minutes tab', q('#d-tabs').dataset.tab === 'minutes' && q('#pane-minutes').classList.contains('plv-on'));
+    assert('detail has two sections and no tabs', !q('#d-tabs') && !q('#tab-timeline') && qa('#v-detail .plv-d-sec').length === 2, qa('#v-detail .plv-d-sec').length);
     assert('audio card shows duration', q('#p-dur').textContent === '00:04', q('#p-dur').textContent);
-    assert('audio empty says no text yet', !q('#a-empty').hidden && q('#a-empty-text').textContent === '暂未检测到文字内容', q('#a-empty-text').textContent);
+    assert('timeline empty says no text yet', !q('#tl-empty').hidden && q('#tl-empty-title').textContent === '暂未检测到文字内容', q('#tl-empty-title').textContent);
     assert('transcribe button idle', q('#transcribe-label').textContent === '开始转写' && !q('#btn-transcribe').disabled, q('#transcribe-label').textContent);
-    q('#d-tabs .plv-ptab[data-tab="timeline"]').click();
-    await wait(100);
-    assert('timeline tab switches panes', q('#pane-timeline').classList.contains('plv-on') && !q('#pane-minutes').classList.contains('plv-on'));
-    assert('timeline empty hint', q('#tl-empty') && !q('#tl-empty').hidden && q('#tl-empty-title').textContent.indexOf('还没有逐字稿') >= 0, q('#tl-empty-title').textContent);
-    q('#d-tabs .plv-ptab[data-tab="minutes"]').click();
-    await wait(80);
-    assert('minutes tab switches back', q('#pane-minutes').classList.contains('plv-on') && !q('#pane-timeline').classList.contains('plv-on'));
+    assert('transcribe lives in timeline header', q('#btn-transcribe').closest('.plv-tl-head') && !q('#btn-transcribe').hidden);
+    assert('minutes and timeline show together', getComputedStyle(q('#pane-minutes')).display !== 'none' && getComputedStyle(q('.plv-sec-audio')).display !== 'none');
     assert('agent button visible when bound', !q('#btn-agent').hidden);
     q('#btn-agent').click();
     await wait(150);
@@ -196,13 +191,10 @@ SUITE_FLOW = r"""
       assert('transcript text recognized', q('.plv-turn-text').textContent.indexOf('9点') >= 0, q('.plv-turn-text').textContent);
       assert('transcript time shown', /^\d\d:\d\d$/.test(q('.plv-turn-time').textContent), q('.plv-turn-time').textContent);
       assert('speaker chip defaults to S1 label', q('.plv-spk-name').textContent === '发言人 1', q('.plv-spk-name').textContent);
-      assert('audio card renders transcript preview', q('#a-empty').hidden && !q('#a-tx').hidden && qa('#a-tx .plv-a-row').length >= 1, qa('#a-tx .plv-a-row').length);
+      assert('timeline lists transcript turns', q('#tl-empty').hidden && qa('#t-list .plv-turn').length >= 1 && !q('#a-tx'), qa('#t-list .plv-turn').length);
       assert('retranscribe button shown after transcript', !q('#btn-retranscribe').hidden && q('#retranscribe-label').textContent === '重新转写', q('#retranscribe-label').textContent);
       assert('job bar hides after done', q('#job-card').hidden);
-      // --- rename speaker (timeline tab) ---
-      q('#d-tabs .plv-ptab[data-tab="timeline"]').click();
-      await wait(120);
-      assert('timeline shows transcript turns', q('#pane-timeline').classList.contains('plv-on') && qa('.plv-turn').length >= 1 && q('#tl-empty').hidden);
+      // --- rename speaker (inline in timeline) ---
       q('.plv-spk-name').click();
       await waitFor(() => !q('#modal').hidden && !q('#modal-input').hidden, 2000);
       assert('rename modal opens with input', !q('#modal').hidden && !q('#modal-input').hidden && q('#modal-title').textContent.indexOf('修改说话人名字') >= 0, q('#modal-title').textContent);
@@ -215,9 +207,7 @@ SUITE_FLOW = r"""
     }
 
     // --- minutes ---
-    q('#d-tabs .plv-ptab[data-tab="minutes"]').click();
-    await wait(120);
-    assert('minutes tab switches panes', q('#pane-minutes').classList.contains('plv-on') && !q('#pane-timeline').classList.contains('plv-on'));
+    assert('minutes section stays beside audio and timeline', q('#pane-minutes') && q('#btn-agent').closest('.plv-sec-minutes'));
     assert('empty minutes box is highlighted', q('#min-box').classList.contains('plv-empty'), q('#min-box').className);
     assert('save button disabled while clean', q('#btn-save-min').disabled);
     typeInto(q('#d-minutes'), '## 摘要\n讨论开放时间。\n');
@@ -230,7 +220,7 @@ SUITE_FLOW = r"""
     assert('minutes saved', q('#min-state').textContent === '已保存', q('#min-state').textContent);
     assert('saved toast shown', sawToast('纪要已保存'), JSON.stringify(window.__tlog));
     assert('save button disabled again', q('#btn-save-min').disabled);
-    assert('minutes dot appears on tab', !q('#tab-min-dot').hidden);
+    assert('minutes dot appears next to minutes title', !q('#tab-min-dot').hidden);
     const g2 = JSON.parse((await call('get_meeting', { id: '20261221-101500' })).content[0].text).data;
     assert('minutes.md written', (g2.minutes || '').indexOf('讨论开放时间') >= 0, g2.minutes);
     assert('meta minutesUpdatedAt set', typeof g2.meta.minutesUpdatedAt === 'number' && g2.meta.minutesUpdatedAt > 0, g2.meta.minutesUpdatedAt);
