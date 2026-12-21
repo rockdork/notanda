@@ -17,12 +17,12 @@
 | 能力 | 状态 | 说明 |
 |---|---|---|
 | 录音（双轨 / 仅系统 / 仅麦克风） | ✅ | Swift helper `palaver-capture`：ScreenCaptureKit 系统音频 + CoreAudio 麦克风，16 kHz 单声道 WAV；界面固定默认双轨（不提供来源选择），服务仍支持 `source` 参数；新录音默认命名 `YYYYMMDD录音文件`；经 `service-smoke` 实测系统声音录制并转写 |
-| 录音中状态与计时 | ✅ | 状态推送 `recording`（含 `paused`、`elapsedSec`、`level`：双轨 RMS 归一化 0..1）；三屏腾讯会议风格 UI：首页大圆按钮（无来源选择、无标题输入）→ 录制页（标题/日期 + 圆角控制卡：蓝色点状进度线、计时、暂停/继续、红色结束钮 + 纪要/逐字稿 Tab）→ 详情页（返回、可改名大标题、日期/共 N 人、在访达中显示/删除；两栏：纪要/时间轴 Tab + 音频卡片与转写状态/片段预览）；`space.ui.status` 同步 |
+| 录音中状态与计时 | ✅ | 状态推送 `recording`（含 `paused`、`elapsedSec`、`level`：双轨 RMS 归一化 0..1）；三屏腾讯会议风格 UI：首页左栏「开始录音」（无来源选择、无标题输入）与最近录音 → 录制页（标题/日期 + 圆角控制卡：蓝色点状进度线、计时、暂停/继续、红色结束钮 + 纪要/逐字稿 Tab）→ 详情页（返回、可改名大标题、日期/共 N 人、在访达中显示/删除；两栏：纪要/时间轴 Tab + 音频卡片与转写状态/片段预览）；`space.ui.status` 同步 |
 | 暂停 / 继续 | ✅ | `pause_recording` / `resume_recording`：向采集 helper 发 SIGSTOP/SIGCONT，暂停期间不计入时长、电平归零；`service-smoke` 实测计时冻结与恢复 |
 | 历史会议列表 | ✅ | 倒序、状态徽标、空态 |
 | 本地转写（时间戳 + 说话人） | ✅ | 任务队列 + 进度推送；输出 `transcript.jsonl` / `transcript.md`；用 `zh.wav` 实测通过 |
 | 说话人改名 / 会议改名 | ✅ | 写入 `meta.json`，转写稿 Markdown 同步 |
-| 纪要编辑 / 保存 | ✅ | 手写 `minutes.md`；保存后按钮置灰、提示「已保存」 |
+| 纪要编辑 / 保存 | ✅ | 手写 `minutes.md`；保存后按钮置灰、提示「已保存」；非空内容按 Markdown 预览（标题/列表/加粗），点击进入编辑 |
 | 发给智能体生成纪要 | ✅ | `space.session.send('make-minutes', selection)`，轮询 `minutesUpdatedAt` 刷新并提示 |
 | 模型 / 运行时一键下载与校验 | ✅ | 系统 curl、代理探测、断点续传、重试、镜像回退、SHA-256 校验；本机实测 38 秒下完全部资产 |
 | 权限检测与跳转系统设置 | ✅ | 麦克风 / 屏幕录制状态；打开系统设置对应页 |
@@ -45,7 +45,7 @@
 
 | 形态 | 清单位置 | 说明 |
 |---|---|---|
-| 录音笔面板 | `contributes.apps[id=palaver]`，`ui: pro.mira/ui/app.html`，`scope: session`，`surfaces: [desktop, web]`，`status: true` | 三屏：首页（大圆录音按钮 + 最近录音）/ 录制页（标题/日期 + 圆角控制卡：点状进度线、计时、暂停/继续/结束 + 纪要/逐字稿 Tab）/ 详情页（可改名标题、日期/人数、在访达中显示/删除；两栏：纪要/时间轴 Tab + 音频卡片与转写预览，试听按钮暂为占位提示）；会话内可「发给智能体生成纪要」 |
+| 录音笔面板 | `contributes.apps[id=palaver]`，`ui: pro.mira/ui/app.html`，`scope: session`，`surfaces: [desktop, web]`，`status: true` | 三屏：首页（「开始录音」+ 最近录音）/ 录制页（标题/日期 + 圆角控制卡：点状进度线、计时、暂停/继续/结束 + 纪要/逐字稿 Tab）/ 详情页（可改名标题、日期/人数、在访达中显示/删除；两栏：纪要/时间轴 Tab + 音频卡片与转写预览，试听按钮暂为占位提示）；纪要支持 Markdown 预览与点击编辑；会话内可「发给智能体生成纪要」 |
 | 服务 | `extensions["pro.mira"].services[id=palaver-core]`，`.mcp.json` 里 `node pro.mira/service/server.mjs` | 页面通过 `space.service.call('palaver-core', tool, args)` 调用，服务 idle 600 秒后由宿主回收 |
 
 清单权限：`host:service`、`session:prompt`；`requires: { host: local, os: [darwin] }`。
@@ -106,4 +106,4 @@
 
 ## 变更日志
 
-- **0.1.0**（2026-12-21）：首个版本；中文名「录音笔」，英文名 Palaver；平台 id `palaver`、服务 `palaver-core`、会议目录 `~/Palaver/`、应用支持目录 `~/Library/Application Support/Palaver/`、采集 helper `palaver-capture`。录音（双轨/系统/麦克风）、暂停/继续与真实电平波形、本地转写与说话人区分、说话人改名、纪要编辑保存、发给智能体生成纪要、模型下载与校验、权限检测、访达显示、可恢复删除、中英双语。界面为三屏腾讯会议风格 UI（固定浅灰底白卡 + `plv-` 前缀：首页大圆录音按钮无来源/标题输入 → 录制页标题日期 + 圆角控制卡点状进度线/计时/暂停结束 + 纪要/逐字稿 Tab → 详情页可改名标题 + 两栏纪要/时间轴与音频/转写预览，试听按钮占位）；新录音默认标题 `YYYYMMDD录音文件`；74 项无头 Chrome 页面回归（empty-models / flow / unbound）通过；端到端服务冒烟含暂停计时冻结断言与默认标题断言（本机需授予屏幕录制权限）。
+- **0.1.0**（2026-12-21）：首个版本；中文名「录音笔」，英文名 Palaver；平台 id `palaver`、服务 `palaver-core`、会议目录 `~/Palaver/`、应用支持目录 `~/Library/Application Support/Palaver/`、采集 helper `palaver-capture`。录音（双轨/系统/麦克风）、暂停/继续与真实电平波形、本地转写与说话人区分、说话人改名、纪要编辑保存、发给智能体生成纪要、模型下载与校验、权限检测、访达显示、可恢复删除、中英双语。界面为三屏腾讯会议风格 UI（固定浅灰底白卡 + `plv-` 前缀：首页左栏「开始录音」+ 右栏最近录音列表 → 录制页标题日期 + 圆角控制卡点状进度线/计时/暂停结束 + 纪要/逐字稿 Tab → 详情页可改名标题 + 两栏纪要/时间轴与音频/转写预览，纪要 Markdown 预览与点击编辑，试听按钮占位）；新录音默认标题 `YYYYMMDD录音文件`；74 项无头 Chrome 页面回归（empty-models / flow / unbound）通过；端到端服务冒烟含暂停计时冻结断言与默认标题断言（本机需授予屏幕录制权限）。
