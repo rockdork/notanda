@@ -206,7 +206,7 @@ SUITE_FLOW = r"""
 
     assert('timeline empty says no text yet', !q('#tl-empty').hidden && q('#tl-empty-title').textContent === '暂未检测到文字内容', q('#tl-empty-title').textContent);
     assert('transcribe button idle', q('#transcribe-label').textContent === '开始转写' && !q('#btn-transcribe').disabled, q('#transcribe-label').textContent);
-    assert('transcribe lives in timeline empty actions below hint', q('#btn-transcribe').closest('#tl-empty-actions') && !q('#btn-transcribe').closest('.plv-pane-bar') && q('#tl-bar').hidden && q('#btn-transcribe').getBoundingClientRect().top > q('#tl-empty-sub').getBoundingClientRect().bottom && !q('#btn-transcribe').hidden, JSON.stringify({ parent: q('#btn-transcribe').parentElement.id, barHidden: q('#tl-bar').hidden }));
+    assert('transcribe matches manual-write style below hint', q('#btn-transcribe').classList.contains('plv-ghost') && q('#btn-write-min').classList.contains('plv-ghost') && getComputedStyle(q('#btn-transcribe')).height === getComputedStyle(q('#btn-write-min')).height && getComputedStyle(q('#btn-transcribe')).borderColor === getComputedStyle(q('#btn-write-min')).borderColor && getComputedStyle(q('#btn-transcribe')).color === getComputedStyle(q('#btn-write-min')).color && getComputedStyle(q('#btn-transcribe')).fontSize === getComputedStyle(q('#btn-write-min')).fontSize && q('#btn-transcribe').closest('#tl-empty-actions') && !q('.plv-pane-bar') && q('#btn-transcribe').getBoundingClientRect().top > q('#tl-empty-sub').getBoundingClientRect().bottom && !q('#btn-transcribe').hidden, JSON.stringify({ parent: q('#btn-transcribe').parentElement.id, color1: getComputedStyle(q('#btn-transcribe')).color, color2: getComputedStyle(q('#btn-write-min')).color }));
     assert('timeline is default tab, minutes hidden', getComputedStyle(q('#pane-transcript')).display !== 'none' && getComputedStyle(q('#pane-minutes')).display === 'none');
     q('#d-tab-minutes').click();
     await wait(80);
@@ -234,7 +234,7 @@ SUITE_FLOW = r"""
       assert('speaker number follows theme accent', !q('.plv-spk-av').getAttribute('style') && avBg === playBg, avBg + ' vs ' + playBg);
       assert('timeline lists transcript turns', q('#tl-empty').hidden && qa('#t-list .plv-turn').length >= 1 && !q('#a-tx'), qa('#t-list .plv-turn').length);
       assert('agent CTA switches to minutes label after transcript', q('#agent-empty-label').textContent === '发给智能体生成纪要', q('#agent-empty-label').textContent);
-      assert('retranscribe button shown after transcript', !q('#btn-retranscribe').hidden && q('#retranscribe-label').textContent === '重新转写', q('#retranscribe-label').textContent);
+      assert('retranscribe sits at right of tab row as distinct pill', !q('#btn-retranscribe').hidden && q('#retranscribe-label').textContent === '重新转写' && q('#btn-retranscribe').closest('.plv-d-tabs-row') && !q('#btn-retranscribe').closest('#pane-transcript') && q('#btn-retranscribe').getBoundingClientRect().right <= q('.plv-d-tabs-row').getBoundingClientRect().right + 1 && q('#btn-retranscribe').getBoundingClientRect().left > q('#d-tab-transcript').getBoundingClientRect().right && getComputedStyle(q('#btn-retranscribe')).height === '26px', q('#retranscribe-label').textContent);
       assert('job bar hides after done', q('#job-card').hidden);
       // --- rename speaker (inline in timeline) ---
       q('.plv-spk-name').click();

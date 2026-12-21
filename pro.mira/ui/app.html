@@ -266,14 +266,17 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 .plv-audio-speed { height: 24px; padding: 0 8px; border-radius: 7px; font-size: 12px; font-weight: 500; color: var(--plv-sub); transition: background .15s, color .15s; }
 .plv-audio-speed:hover { background: var(--plv-hover); color: var(--plv-text); }
 .plv-doc { display: block; }
-.plv-d-tabs { display: flex; align-items: center; gap: 22px; border-bottom: 1px solid var(--plv-line-soft); }
+.plv-d-tabs-row { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--plv-line-soft); }
+.plv-d-tabs { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 22px; }
 .plv-dtab { position: relative; height: 42px; display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 500; color: var(--plv-sub); transition: color .15s; }
 .plv-dtab:hover { color: var(--plv-text); }
 .plv-dtab.plv-on { color: var(--plv-ink); font-weight: 600; }
 .plv-dtab.plv-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px 2px 0 0; background: var(--plv-blue); }
+.plv-d-tabs-action { flex: 0 0 auto; height: 26px; padding: 0 9px; border-radius: 7px; border: 1px solid var(--plv-line-soft); background: transparent; color: var(--plv-sub); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 5px; transition: color .15s, background .15s, border-color .15s; }
+.plv-d-tabs-action:hover { color: var(--plv-blue); background: var(--plv-blue-soft); border-color: var(--plv-blue-line); }
+.plv-d-tabs-action svg { width: 12px; height: 12px; }
 .plv-pane { display: none; padding-top: 12px; }
 .plv-pane.plv-on { display: block; }
-.plv-pane-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 28px; margin-bottom: 6px; }
 .plv-min-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 30px; margin-bottom: 6px; }
 .plv-min-state { margin-right: auto; font-size: 12px; color: var(--plv-sub); }
 .plv-min-state.plv-waiting-dots::after { content: ""; animation: plv-dots 1.2s steps(4, end) infinite; }
@@ -288,7 +291,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 .plv-min-empty-sub { margin-top: 4px; max-width: 430px; font-size: 12.5px; line-height: 1.65; color: var(--plv-sub); }
 .plv-min-empty-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
 .plv-min-box.plv-waiting .plv-min-empty-actions { display: none; }
-.plv-min-empty-actions .plv-text-btn { padding: 5px 4px; color: var(--plv-text); font-weight: 500; }
 .plv-ghost.plv-sm { height: 28px; padding: 0 11px; font-size: 12px; border-radius: 8px; }
 .plv-min-box { position: relative; display: block; }
 .plv-min-box.plv-empty:not(.plv-editing) .plv-min-ta,
@@ -556,9 +558,12 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
         <div class="plv-job-steps" id="job-steps"><span data-step="diarize" id="step-diarize">区分说话人</span><i></i><span data-step="asr" id="step-asr">识别文字</span><i></i><span data-step="done" id="step-organize">整理稿子</span></div>
       </div>
       <section class="plv-doc">
-        <div class="plv-d-tabs" id="d-tabs" role="tablist">
-          <button class="plv-dtab plv-on" id="d-tab-minutes" data-dtab="minutes" role="tab" aria-selected="true"><span id="tab-minutes-label">纪要</span></button>
-          <button class="plv-dtab" id="d-tab-transcript" data-dtab="transcript" role="tab" aria-selected="false"><span id="tab-timeline-label">时间轴</span></button>
+        <div class="plv-d-tabs-row">
+          <div class="plv-d-tabs" id="d-tabs" role="tablist">
+            <button class="plv-dtab plv-on" id="d-tab-minutes" data-dtab="minutes" role="tab" aria-selected="true"><span id="tab-minutes-label">纪要</span></button>
+            <button class="plv-dtab" id="d-tab-transcript" data-dtab="transcript" role="tab" aria-selected="false"><span id="tab-timeline-label">时间轴</span></button>
+          </div>
+          <button class="plv-d-tabs-action" id="btn-retranscribe" hidden><svg><use href="#i-refresh"/></svg><span id="retranscribe-label">重新转写</span></button>
         </div>
         <div class="plv-pane plv-on" id="pane-minutes" role="tabpanel">
           <div class="plv-min-bar" id="min-bar" hidden>
@@ -576,7 +581,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
                 <div class="plv-min-empty-sub" id="min-empty-sub">转写完成后，可以让智能体生成纪要，也可以手动整理。</div>
                 <div class="plv-min-empty-actions" id="min-empty-actions">
                   <button class="plv-cta plv-sm" id="btn-agent-empty" hidden><svg><use href="#i-spark"/></svg><span id="agent-empty-label">发给智能体生成纪要</span></button>
-                  <button class="plv-text-btn" id="btn-write-min"><span id="write-min-label">手动写纪要</span></button>
+                  <button class="plv-ghost plv-sm" id="btn-write-min"><span id="write-min-label">手动写纪要</span></button>
                 </div>
               </div>
             </div>
@@ -585,17 +590,13 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
           </div>
         </div>
         <div class="plv-pane" id="pane-transcript" role="tabpanel">
-          <div class="plv-pane-bar" id="tl-bar" hidden>
-            <span class="plv-grow"></span>
-            <button class="plv-text-btn" id="btn-retranscribe" hidden><svg><use href="#i-refresh"/></svg><span id="retranscribe-label">重新转写</span></button>
-          </div>
           <div class="plv-t-empty" id="tl-empty">
             <span class="plv-t-empty-ic"><svg><use href="#i-wave"/></svg></span>
             <div class="plv-t-empty-body">
               <div class="plv-t-empty-title" id="tl-empty-title">暂未检测到文字内容</div>
               <div class="plv-t-empty-sub" id="tl-empty-sub">点下方「开始转写」，完成后按时间显示在这里</div>
               <div class="plv-t-empty-actions" id="tl-empty-actions">
-                <button class="plv-cta plv-sm" id="btn-transcribe"><svg><use href="#i-spark"/></svg><span id="transcribe-label">开始转写</span></button>
+                <button class="plv-ghost plv-sm" id="btn-transcribe"><span id="transcribe-label">开始转写</span></button>
               </div>
             </div>
           </div>
@@ -1646,7 +1647,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     }
 
     $('btn-transcribe').disabled = false;
-    $('tl-bar').hidden = !hasRows || jobHere;
     $('tl-empty').hidden = hasRows || jobHere;
     $('btn-retranscribe').hidden = !hasRows || jobHere;
     if (!hasRows && !jobHere) {
