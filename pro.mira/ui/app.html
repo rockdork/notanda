@@ -1574,9 +1574,12 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     $('btn-save-min').disabled = !S.minutesDirty;
     $('btn-cancel-edit').hidden = !editing;
     $('btn-edit-min').hidden = editing || empty || waiting;
-    $('btn-agent').hidden = !S.bound || editing || empty || waiting || !hasRows;
-    $('btn-agent-empty').hidden = !S.bound || !hasRows || waiting;
+    $('btn-agent').hidden = !S.bound || editing || empty || waiting;
+    $('btn-agent-empty').hidden = !S.bound || waiting;
     $('btn-write-min').hidden = waiting;
+    $('agent-empty-label').textContent = hasRows
+      ? t('发给智能体生成纪要', 'Send to agent for minutes')
+      : t('交给智能体转写并整理', 'Ask agent to transcribe & write minutes');
     if (editing) autoGrowMinutes();
     var sig = (empty ? 'e' : 'v') + '|' + (editing ? '1' : '0') + '|' + (preview ? val : '');
     view.hidden = !preview;
@@ -1678,7 +1681,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
       : t('内容不足，暂未生成总结', 'Not enough content to summarize yet');
     $('min-empty-sub').textContent = hasRows
       ? t('可以让智能体根据逐字稿生成纪要，也可以手动整理。', 'Let the agent draft minutes from the transcript, or write them manually.')
-      : t('转写完成后可以让智能体生成纪要，也可以直接手动写。', 'After transcription the agent can draft minutes, or you can write them manually.');
+      : t('可以交给智能体先转写再整理纪要，也可以直接手动写。', 'Ask the agent to transcribe and draft minutes, or write them manually.');
     syncMinutesView(S.minutesEditing, force);
     if (S.waitingMinutesAt) {
       $('min-state').textContent = t('已发给智能体，正在写纪要', 'Sent to agent, writing minutes');
@@ -1804,15 +1807,12 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
       toast(t('请先在会话里打开「录音笔」，再从会话右侧栏进入', 'Open Palaver from a session first'));
       return;
     }
-    if (!S.current.transcript || !S.current.transcript.length) {
-      toast(t('还没有转写稿，先完成转写', 'No transcript yet — transcribe first'));
-      return;
-    }
     if (S.minutesDirty) await saveMinutes(false);
     var meta = S.current.meta;
     var dir = S.current.dir;
-    var zh = '会议目录：' + dir + '\n标题：' + meta.title + '\n时长：' + fmtDur(meta.durationSec) + '\n转写稿文件：' + dir + '/transcript.md\n纪要目标文件：' + dir + '/minutes.md';
-    var en = 'Recording folder: ' + dir + '\nTitle: ' + meta.title + '\nDuration: ' + fmtDur(meta.durationSec) + '\nTranscript: ' + dir + '/transcript.md\nMinutes file: ' + dir + '/minutes.md';
+    var hasRows = !!(S.current.transcript && S.current.transcript.length);
+    var zh = '会议编号：' + meta.id + '\n会议目录：' + dir + '\n标题：' + meta.title + '\n时长：' + fmtDur(meta.durationSec) + '\n转写状态：' + (hasRows ? '已有逐字稿' : '尚未转写') + '\n转写稿文件：' + dir + '/transcript.md\n纪要目标文件：' + dir + '/minutes.md';
+    var en = 'Meeting ID: ' + meta.id + '\nRecording folder: ' + dir + '\nTitle: ' + meta.title + '\nDuration: ' + fmtDur(meta.durationSec) + '\nTranscript status: ' + (hasRows ? 'ready' : 'not transcribed yet') + '\nTranscript: ' + dir + '/transcript.md\nMinutes file: ' + dir + '/minutes.md';
     try {
       await space.session.send('make-minutes', t(zh, en));
       S.waitingMinutesAt = Date.now();

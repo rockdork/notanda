@@ -213,7 +213,7 @@ SUITE_FLOW = r"""
     assert('minutes tab switches panes', getComputedStyle(q('#pane-minutes')).display !== 'none' && getComputedStyle(q('#pane-transcript')).display === 'none' && q('#d-tab-minutes').getAttribute('aria-selected') === 'true');
     assert('minutes and timeline never show together', getComputedStyle(q('#pane-minutes')).display !== 'none' && getComputedStyle(q('#pane-transcript')).display === 'none');
     assert('empty minutes hides duplicate toolbar and shows clean empty state', q('#min-bar').hidden && getComputedStyle(q('#min-empty')).display !== 'none' && getComputedStyle(q('#d-minutes')).display === 'none');
-    assert('no invalid agent or save action before transcript', q('#btn-agent-empty').hidden && q('#btn-agent').hidden && q('#btn-save-min').hidden);
+    assert('agent transcribe+organize CTA available before transcript', !q('#btn-agent-empty').hidden && q('#agent-empty-label').textContent === '交给智能体转写并整理' && q('#btn-agent').hidden && q('#btn-save-min').hidden, JSON.stringify({ hidden: q('#btn-agent-empty').hidden, label: q('#agent-empty-label').textContent }));
     assert('manual write action available before transcript', !q('#btn-write-min').hidden && q('#write-min-label').textContent === '手动写纪要', q('#write-min-label').textContent);
     q('#d-tab-transcript').click();
     await wait(80);
@@ -233,6 +233,7 @@ SUITE_FLOW = r"""
       const playBg = getComputedStyle(q('#btn-audio-play')).backgroundColor;
       assert('speaker number follows theme accent', !q('.plv-spk-av').getAttribute('style') && avBg === playBg, avBg + ' vs ' + playBg);
       assert('timeline lists transcript turns', q('#tl-empty').hidden && qa('#t-list .plv-turn').length >= 1 && !q('#a-tx'), qa('#t-list .plv-turn').length);
+      assert('agent CTA switches to minutes label after transcript', q('#agent-empty-label').textContent === '发给智能体生成纪要', q('#agent-empty-label').textContent);
       assert('retranscribe button shown after transcript', !q('#btn-retranscribe').hidden && q('#retranscribe-label').textContent === '重新转写', q('#retranscribe-label').textContent);
       assert('job bar hides after done', q('#job-card').hidden);
       // --- rename speaker (inline in timeline) ---
@@ -304,7 +305,7 @@ SUITE_FLOW = r"""
     if (sent) {
       const s0 = window.__sent[0];
       assert('send prompt id make-minutes', s0.id === 'make-minutes', s0.id);
-      assert('send selection names meeting dir + files', s0.selection.indexOf('20261221-101500') >= 0 && s0.selection.indexOf('transcript.md') >= 0 && s0.selection.indexOf('minutes.md') >= 0, s0.selection.slice(0, 140));
+      assert('send selection names meeting id, dir, transcript state and files', s0.selection.indexOf('会议编号：20261221-101500') >= 0 && s0.selection.indexOf('已有逐字稿') >= 0 && s0.selection.indexOf('transcript.md') >= 0 && s0.selection.indexOf('minutes.md') >= 0, s0.selection.slice(0, 200));
       assert('waiting hint shown', q('#min-state').textContent.indexOf('正在写纪要') >= 0 && q('#min-state').classList.contains('plv-waiting-dots'), q('#min-state').textContent + ' / ' + q('#min-state').className);
     }
     // Simulate the agent writing minutes.md through the same service.
@@ -362,6 +363,12 @@ SUITE_SWITCH = r"""
     await openByTitle('会议 B');
     await wait(250);
     assert('meeting B timeline clears previous transcript', qa('#t-list .plv-turn').length === 0 && !q('#tl-empty').hidden, JSON.stringify({ turns: qa('#t-list .plv-turn').length, text: q('#t-list').textContent.slice(0,80), emptyHidden: q('#tl-empty').hidden }));
+    q('#d-tab-minutes').click();
+    await wait(120);
+    assert('untranscribed minutes offers agent transcribe action', !q('#btn-agent-empty').hidden && q('#agent-empty-label').textContent === '交给智能体转写并整理', JSON.stringify({ hidden: q('#btn-agent-empty').hidden, label: q('#agent-empty-label').textContent }));
+    q('#btn-agent-empty').click();
+    await waitFor(() => window.__sent.length === 1, 2000);
+    assert('untranscribed agent send carries meeting id and state', window.__sent.length === 1 && window.__sent[0].id === 'make-minutes' && window.__sent[0].selection.indexOf('会议编号：20261221-102000') >= 0 && window.__sent[0].selection.indexOf('尚未转写') >= 0, JSON.stringify(window.__sent[0] || null).slice(0, 220));
     await backHome();
     await openByTitle('会议 A');
     await waitFor(() => q('.plv-turn-text'), 3000);
@@ -745,7 +752,7 @@ def run_suite(httpd, name, app_ready, body, bound=True, listen=False, seed_fn=No
     print("== %s: %d passed, %d failed ==" % (name, len(passed), len(failed)))
     for l in failed:
         print("  " + l)
-    if st.sent and name != "flow":
+    if st.sent and name not in ("flow", "switch"):
         print("  (unexpected session.send: %d)" % len(st.sent))
     return len(passed), len(failed)
 
