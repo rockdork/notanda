@@ -270,16 +270,22 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 .plv-pane { display: none; padding-top: 12px; }
 .plv-pane.plv-on { display: block; }
 .plv-pane-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 28px; margin-bottom: 6px; }
-.plv-min-state { font-size: 12px; color: var(--plv-sub); }
+.plv-min-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 30px; margin-bottom: 6px; }
+.plv-min-state { margin-right: auto; font-size: 12px; color: var(--plv-sub); }
 .plv-min-state.plv-waiting-dots::after { content: ""; animation: plv-dots 1.2s steps(4, end) infinite; }
-.plv-min-empty { display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 46px 20px 52px; }
+.plv-min-link { padding: 4px 6px; border-radius: 6px; color: var(--plv-sub); }
+.plv-min-link:hover { background: var(--plv-hover); color: var(--plv-ink); }
+.plv-min-empty { display: none; align-items: flex-start; gap: 12px; padding: 18px 0 20px; }
 .plv-min-box.plv-empty:not(.plv-editing) .plv-min-empty { display: flex; }
-.plv-min-empty-ic { width: 38px; height: 38px; border-radius: 12px; background: var(--plv-blue-soft); color: var(--plv-blue); display: grid; place-items: center; margin-bottom: 12px; }
-.plv-min-empty-ic svg { width: 17px; height: 17px; }
-.plv-min-empty-title { font-size: 13.5px; font-weight: 600; color: var(--plv-text); }
-.plv-min-empty-sub { margin-top: 5px; max-width: 310px; font-size: 12.5px; line-height: 1.65; color: var(--plv-sub); }
-.plv-min-empty-btn { margin-top: 14px; height: 30px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--plv-line); background: var(--plv-card); font-size: 12.5px; font-weight: 500; color: var(--plv-text); transition: background .15s; }
-.plv-min-empty-btn:hover { background: var(--plv-hover); }
+.plv-min-empty-ic { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 10px; background: var(--plv-blue-soft); color: var(--plv-blue); display: grid; place-items: center; margin-top: 1px; }
+.plv-min-empty-ic svg { width: 15px; height: 15px; }
+.plv-min-empty-main { flex: 1 1 auto; min-width: 0; }
+.plv-min-empty-title { font-size: 14px; font-weight: 600; color: var(--plv-ink); }
+.plv-min-empty-sub { margin-top: 4px; max-width: 430px; font-size: 12.5px; line-height: 1.65; color: var(--plv-sub); }
+.plv-min-empty-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.plv-min-box.plv-waiting .plv-min-empty-actions { display: none; }
+.plv-min-empty-actions .plv-text-btn { padding: 5px 4px; color: var(--plv-text); font-weight: 500; }
+.plv-ghost.plv-sm { height: 28px; padding: 0 11px; font-size: 12px; border-radius: 8px; }
 .plv-min-box { position: relative; display: block; }
 .plv-min-box.plv-empty:not(.plv-editing) .plv-min-ta,
 .plv-min-box.plv-empty:not(.plv-editing) .plv-min-view { display: none; }
@@ -300,7 +306,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 .plv-min-view li::marker { color: var(--plv-sub); }
 .plv-min-view strong { font-weight: 650; color: var(--plv-ink); }
 .plv-min-view code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; background: var(--plv-line-soft); padding: 1px 5px; border-radius: 4px; }
-.plv-ghost.plv-sm { height: 28px; padding: 0 11px; font-size: 12px; border-radius: 8px; }
 .plv-text-btn { margin: 0; display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--plv-sub); padding: 4px 2px; }
 .plv-text-btn:hover { color: var(--plv-blue); }
 .plv-text-btn svg { width: 13px; height: 13px; }
@@ -319,7 +324,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 .plv-t-list { margin-top: 2px; }
 .plv-turn { display: flex; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--plv-line-soft); }
 .plv-turn:last-child { border-bottom: 0; }
-.plv-spk-av { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; color: var(--plv-on-accent); font-size: 10.5px; font-weight: 600; display: grid; place-items: center; margin-top: 1px; }
+.plv-spk-av { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; background: var(--plv-accent-fill); color: var(--plv-on-accent); font-size: 10.5px; font-weight: 600; display: grid; place-items: center; margin-top: 1px; }
 .plv-turn-body { flex: 1 1 auto; min-width: 0; }
 .plv-turn-head { display: flex; align-items: center; gap: 7px; }
 .plv-spk-name { font-size: 12px; font-weight: 600; color: var(--plv-blue); padding: 0; border-radius: 0; }
@@ -548,18 +553,24 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
           <button class="plv-dtab" id="d-tab-transcript" data-dtab="transcript" role="tab" aria-selected="false"><span id="tab-timeline-label">时间轴</span></button>
         </div>
         <div class="plv-pane plv-on" id="pane-minutes" role="tabpanel">
-          <div class="plv-pane-bar">
+          <div class="plv-min-bar" id="min-bar" hidden>
             <span class="plv-min-state" id="min-state"></span>
-            <span class="plv-grow"></span>
-            <button class="plv-ghost plv-sm" id="btn-save-min" disabled><span id="save-label">保存</span></button>
-            <button class="plv-cta plv-sm" id="btn-agent"><svg><use href="#i-spark"/></svg><span id="agent-label">发给智能体生成纪要</span></button>
+            <button class="plv-text-btn plv-min-link" id="btn-agent" hidden><svg><use href="#i-spark"/></svg><span id="agent-label">交给智能体</span></button>
+            <button class="plv-text-btn plv-min-link" id="btn-edit-min" hidden><svg><use href="#i-edit"/></svg><span id="edit-label">编辑</span></button>
+            <button class="plv-ghost plv-sm" id="btn-cancel-edit" hidden><span id="cancel-edit-label">取消</span></button>
+            <button class="plv-cta plv-sm" id="btn-save-min" hidden disabled><span id="save-label">保存</span></button>
           </div>
           <div class="plv-min-box plv-empty" id="min-box">
             <div class="plv-min-empty" id="min-empty">
               <span class="plv-min-empty-ic"><svg><use href="#i-spark"/></svg></span>
-              <div class="plv-min-empty-title" id="min-empty-title">还没有纪要</div>
-              <div class="plv-min-empty-sub" id="min-empty-sub">转写完成后，可以让智能体生成纪要，也可以自己写。</div>
-              <button class="plv-min-empty-btn" id="btn-write-min"><span id="write-min-label">自己写</span></button>
+              <div class="plv-min-empty-main">
+                <div class="plv-min-empty-title" id="min-empty-title">还没有纪要</div>
+                <div class="plv-min-empty-sub" id="min-empty-sub">转写完成后，可以让智能体生成纪要，也可以手动整理。</div>
+                <div class="plv-min-empty-actions" id="min-empty-actions">
+                  <button class="plv-cta plv-sm" id="btn-agent-empty" hidden><svg><use href="#i-spark"/></svg><span id="agent-empty-label">发给智能体生成纪要</span></button>
+                  <button class="plv-text-btn" id="btn-write-min"><span id="write-min-label">手动写纪要</span></button>
+                </div>
+              </div>
             </div>
             <div class="plv-min-view" id="min-view" hidden></div>
             <textarea class="plv-min-ta" id="d-minutes" placeholder="在这里写纪要…"></textarea>
@@ -818,12 +829,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     var m = /^S(\d+)$/.exec(spk || '');
     return m ? m[1] : '?';
   }
-  var AV_COLORS = ['#3b6cff', '#f0932b', '#1fb36b', '#9b59b6', '#e84393', '#00a3a3'];
-  function speakerColor(spk) {
-    var m = /^S(\d+)$/.exec(spk || '');
-    var n = m ? parseInt(m[1], 10) : 1;
-    return AV_COLORS[(Math.max(1, n) - 1) % AV_COLORS.length];
-  }
   function speakerCount(rows) {
     var seen = {};
     var n = 0;
@@ -854,9 +859,12 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     $('tab-minutes-label').textContent = t('纪要', 'Minutes');
     $('tab-timeline-label').textContent = t('时间轴', 'Timeline');
     $('save-label').textContent = t('保存', 'Save');
-    $('agent-label').textContent = t('发给智能体生成纪要', 'Send to agent for minutes');
+    $('cancel-edit-label').textContent = t('取消', 'Cancel');
+    $('edit-label').textContent = t('编辑', 'Edit');
+    $('agent-label').textContent = t('交给智能体', 'Ask agent');
+    $('agent-empty-label').textContent = t('发给智能体生成纪要', 'Send to agent for minutes');
     $('min-empty-title').textContent = t('还没有纪要', 'No minutes yet');
-    $('write-min-label').textContent = t('自己写', 'Write it');
+    $('write-min-label').textContent = t('手动写纪要', 'Write manually');
     $('tl-empty-title').textContent = t('暂未检测到文字内容', 'No text detected yet');
     $('tl-empty-sub').textContent = t('点上方「开始转写」，完成后按时间显示在这里', 'Click “Transcribe” above; segments appear here in order');
     $('retranscribe-label').textContent = t('重新转写', 'Transcribe again');
@@ -1395,7 +1403,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     $('d-tab-transcript').setAttribute('aria-selected', !minOn ? 'true' : 'false');
     $('pane-minutes').classList.toggle('plv-on', minOn);
     $('pane-transcript').classList.toggle('plv-on', !minOn);
-    if (minOn) syncMinutesView(S.minutesEditing && document.activeElement === $('d-minutes'));
+    if (minOn) syncMinutesView(S.minutesEditing);
   }
   $('d-tab-minutes').addEventListener('click', function () { setDetailTab('minutes'); });
   $('d-tab-transcript').addEventListener('click', function () { setDetailTab('transcript'); });
@@ -1534,9 +1542,20 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     var val = ta.value;
     var empty = !val.trim();
     var preview = !empty && !editing;
+    var waiting = !!S.waitingMinutesAt;
+    var hasRows = !!(S.current && S.current.transcript && S.current.transcript.length);
     box.classList.toggle('plv-empty', empty);
     box.classList.toggle('plv-editing', !!editing);
     box.classList.toggle('plv-previewing', preview);
+    box.classList.toggle('plv-waiting', waiting);
+    $('min-bar').hidden = !(editing || !empty || waiting);
+    $('btn-save-min').hidden = !editing;
+    $('btn-save-min').disabled = !S.minutesDirty;
+    $('btn-cancel-edit').hidden = !editing;
+    $('btn-edit-min').hidden = editing || empty || waiting;
+    $('btn-agent').hidden = !S.bound || editing || empty || waiting || !hasRows;
+    $('btn-agent-empty').hidden = !S.bound || !hasRows || waiting;
+    $('btn-write-min').hidden = waiting;
     if (editing) autoGrowMinutes();
     var sig = (empty ? 'e' : 'v') + '|' + (editing ? '1' : '0') + '|' + (preview ? val : '');
     view.hidden = !preview;
@@ -1545,10 +1564,24 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     if (preview) view.innerHTML = renderMarkdown(val);
   }
 
+  function cancelMinutesEdit() {
+    if (!S.minutesEditing) return;
+    S.minutesEditing = false;
+    S.minutesDirty = false;
+    S.minutesDraft = (S.current && S.current.minutes) || '';
+    $('d-minutes').value = S.minutesDraft;
+    $('min-state').classList.remove('plv-waiting-dots');
+    $('min-state').textContent = S.waitingMinutesAt ? t('已发给智能体，正在写纪要', 'Sent to agent, writing minutes') : '';
+    if (S.waitingMinutesAt) $('min-state').classList.add('plv-waiting-dots');
+    syncMinutesView(false, true);
+  }
+
   function enterMinutesEdit() {
     var ta = $('d-minutes');
     if (S.minutesEditing) return;
     S.minutesEditing = true;
+    $('min-state').classList.remove('plv-waiting-dots');
+    $('min-state').textContent = '';
     syncMinutesView(true, true);
     ta.focus();
     try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) { /* ignore */ }
@@ -1617,16 +1650,14 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     }
 
     var ta = $('d-minutes');
-    if (!S.minutesDirty && document.activeElement !== ta) ta.value = S.minutesDraft;
+    if (!S.minutesDirty && !S.minutesEditing) ta.value = S.minutesDraft;
     ta.placeholder = hasRows
       ? t('在这里写纪要…', 'Write minutes here…')
       : t('内容不足，暂未生成总结', 'Not enough content to summarize yet');
     $('min-empty-sub').textContent = hasRows
-      ? t('可以让智能体根据逐字稿生成纪要，也可以自己写。', 'Let the agent draft minutes from the transcript, or write your own.')
-      : t('转写完成后可以生成纪要，也可以先自己写。', 'Generate minutes after transcription, or write your own now.');
-    syncMinutesView(S.minutesEditing && document.activeElement === ta, force);
-    $('btn-save-min').disabled = !S.minutesDirty;
-    $('btn-agent').hidden = !S.bound;
+      ? t('可以让智能体根据逐字稿生成纪要，也可以手动整理。', 'Let the agent draft minutes from the transcript, or write them manually.')
+      : t('转写完成后可以让智能体生成纪要，也可以直接手动写。', 'After transcription the agent can draft minutes, or you can write them manually.');
+    syncMinutesView(S.minutesEditing, force);
     if (S.waitingMinutesAt) {
       $('min-state').textContent = t('已发给智能体，正在写纪要', 'Sent to agent, writing minutes');
       $('min-state').classList.add('plv-waiting-dots');
@@ -1643,7 +1674,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     var rows = m.transcript || [];
     $('t-list').innerHTML = rows.map(function (r) {
       return '<div class="plv-turn">' +
-        '<span class="plv-spk-av" style="background:' + speakerColor(r.speaker) + '">' + esc(spkLabel(r.speaker)) + '</span>' +
+        '<span class="plv-spk-av">' + esc(spkLabel(r.speaker)) + '</span>' +
         '<div class="plv-turn-body"><div class="plv-turn-head">' +
         '<button class="plv-spk-name" data-spk="' + esc(r.speaker) + '" title="' + esc(t('点击改名', 'Click to rename')) + '">' + esc(speakerName(m.meta, r.speaker)) + '</button>' +
         '<span class="plv-turn-time">' + esc(fmtClock(r.start)) + '</span></div>' +
@@ -1710,26 +1741,22 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
   }
   $('btn-save-min').addEventListener('click', function () { saveMinutes(true); });
   $('d-minutes').addEventListener('input', function () {
-    S.minutesDirty = true;
+    var val = $('d-minutes').value;
     S.minutesEditing = true;
-    S.minutesDraft = $('d-minutes').value;
-    $('btn-save-min').disabled = false;
+    S.minutesDraft = val;
+    S.minutesDirty = val !== ((S.current && S.current.minutes) || '');
     syncMinutesView(true, true);
     $('min-state').classList.remove('plv-waiting-dots');
-    $('min-state').textContent = t('未保存', 'Unsaved');
-  });
-  $('d-minutes').addEventListener('focus', function () {
-    S.minutesEditing = true;
-    syncMinutesView(true, true);
-  });
-  $('d-minutes').addEventListener('blur', function () {
-    S.minutesEditing = false;
-    if (S.current) syncMinutesView(false, true);
+    $('min-state').textContent = S.minutesDirty ? t('未保存', 'Unsaved') : '';
   });
   $('min-box').addEventListener('click', function (e) {
     if (e.target === $('d-minutes')) return;
-    if (!S.minutesEditing) enterMinutesEdit();
+    if (e.target.closest('button')) return;
+    if (!S.minutesEditing && $('min-box').classList.contains('plv-previewing')) enterMinutesEdit();
   });
+  $('btn-edit-min').addEventListener('click', enterMinutesEdit);
+  $('btn-write-min').addEventListener('click', function (e) { e.stopPropagation(); enterMinutesEdit(); });
+  $('btn-cancel-edit').addEventListener('click', function (e) { e.stopPropagation(); cancelMinutesEdit(); });
 
   async function doTranscribe() {
     if (!S.current) return;
@@ -1770,6 +1797,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
       S.lastMinutesMtime = meta.minutesUpdatedAt || null;
       $('min-state').textContent = t('已发给智能体，正在写纪要', 'Sent to agent, writing minutes');
       $('min-state').classList.add('plv-waiting-dots');
+      syncMinutesView(S.minutesEditing, false);
       toast(t('已发给智能体', 'Sent to the agent'));
       pollMinutes();
     } catch (e) {
@@ -1780,6 +1808,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     }
   }
   $('btn-agent').addEventListener('click', doSendToAgent);
+  $('btn-agent-empty').addEventListener('click', doSendToAgent);
 
   function pollMinutes() {
     if (!S.waitingMinutesAt) return;
@@ -1787,6 +1816,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
       S.waitingMinutesAt = 0;
       $('min-state').classList.remove('plv-waiting-dots');
       $('min-state').textContent = '';
+      syncMinutesView(S.minutesEditing, false);
       return;
     }
     clearTimeout(S.pollTimer);
