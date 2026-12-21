@@ -325,6 +325,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 .plv-t-empty-ic svg { width: 16px; height: 16px; }
 .plv-t-empty-title { font-size: 13.5px; font-weight: 600; color: var(--plv-text); }
 .plv-t-empty-sub { margin-top: 4px; font-size: 12.5px; color: var(--plv-sub); line-height: 1.6; }
+.plv-t-empty-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
 .plv-t-list { margin-top: 2px; }
 .plv-turn { display: flex; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--plv-line-soft); }
 .plv-turn:last-child { border-bottom: 0; }
@@ -584,16 +585,18 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
           </div>
         </div>
         <div class="plv-pane" id="pane-transcript" role="tabpanel">
-          <div class="plv-pane-bar">
+          <div class="plv-pane-bar" id="tl-bar" hidden>
             <span class="plv-grow"></span>
             <button class="plv-text-btn" id="btn-retranscribe" hidden><svg><use href="#i-refresh"/></svg><span id="retranscribe-label">重新转写</span></button>
-            <button class="plv-cta plv-sm" id="btn-transcribe"><svg><use href="#i-spark"/></svg><span id="transcribe-label">开始转写</span></button>
           </div>
           <div class="plv-t-empty" id="tl-empty">
             <span class="plv-t-empty-ic"><svg><use href="#i-wave"/></svg></span>
             <div class="plv-t-empty-body">
               <div class="plv-t-empty-title" id="tl-empty-title">暂未检测到文字内容</div>
-              <div class="plv-t-empty-sub" id="tl-empty-sub">点上方「开始转写」，完成后按时间显示在这里</div>
+              <div class="plv-t-empty-sub" id="tl-empty-sub">点下方「开始转写」，完成后按时间显示在这里</div>
+              <div class="plv-t-empty-actions" id="tl-empty-actions">
+                <button class="plv-cta plv-sm" id="btn-transcribe"><svg><use href="#i-spark"/></svg><span id="transcribe-label">开始转写</span></button>
+              </div>
             </div>
           </div>
           <div class="plv-t-list" id="t-list"></div>
@@ -876,7 +879,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     $('min-empty-title').textContent = t('还没有纪要', 'No minutes yet');
     $('write-min-label').textContent = t('手动写纪要', 'Write manually');
     $('tl-empty-title').textContent = t('暂未检测到文字内容', 'No text detected yet');
-    $('tl-empty-sub').textContent = t('点上方「开始转写」，完成后按时间显示在这里', 'Click “Transcribe” above; segments appear here in order');
+    $('tl-empty-sub').textContent = t('点下方「开始转写」，完成后按时间显示在这里', 'Click “Transcribe” below; segments appear here in order');
     $('retranscribe-label').textContent = t('重新转写', 'Transcribe again');
     $('audio-panel').setAttribute('aria-label', t('音频', 'Audio'));
     updateSpeedUi();
@@ -1640,6 +1643,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     }
 
     $('btn-transcribe').disabled = false;
+    $('tl-bar').hidden = !hasRows || jobHere;
     $('tl-empty').hidden = hasRows || jobHere;
     $('btn-retranscribe').hidden = !hasRows || jobHere;
     if (!hasRows && !jobHere) {
@@ -1654,7 +1658,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
         $('transcribe-label').textContent = t('重新转写', 'Transcribe again');
       } else {
         $('tl-empty-title').textContent = t('暂未检测到文字内容', 'No text detected yet');
-        $('tl-empty-sub').textContent = t('点上方「开始转写」，完成后按时间显示在这里', 'Click “Transcribe” above; segments appear here in order');
+        $('tl-empty-sub').textContent = t('点下方「开始转写」，完成后按时间显示在这里', 'Click “Transcribe” below; segments appear here in order');
         $('transcribe-label').textContent = t('开始转写', 'Transcribe');
       }
     } else {

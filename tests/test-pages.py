@@ -206,7 +206,7 @@ SUITE_FLOW = r"""
 
     assert('timeline empty says no text yet', !q('#tl-empty').hidden && q('#tl-empty-title').textContent === '暂未检测到文字内容', q('#tl-empty-title').textContent);
     assert('transcribe button idle', q('#transcribe-label').textContent === '开始转写' && !q('#btn-transcribe').disabled, q('#transcribe-label').textContent);
-    assert('transcribe lives in timeline pane toolbar', q('#btn-transcribe').closest('#pane-transcript') && q('#btn-transcribe').closest('.plv-pane-bar') && !q('#btn-transcribe').hidden);
+    assert('transcribe lives in timeline empty actions below hint', q('#btn-transcribe').closest('#tl-empty-actions') && !q('#btn-transcribe').closest('.plv-pane-bar') && q('#tl-bar').hidden && q('#btn-transcribe').getBoundingClientRect().top > q('#tl-empty-sub').getBoundingClientRect().bottom && !q('#btn-transcribe').hidden, JSON.stringify({ parent: q('#btn-transcribe').parentElement.id, barHidden: q('#tl-bar').hidden }));
     assert('timeline is default tab, minutes hidden', getComputedStyle(q('#pane-transcript')).display !== 'none' && getComputedStyle(q('#pane-minutes')).display === 'none');
     q('#d-tab-minutes').click();
     await wait(80);
