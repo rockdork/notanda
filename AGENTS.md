@@ -36,6 +36,7 @@ pro.mira/service/           宿主无关的 Node 服务（零 npm 依赖）
   wav.mjs                   WAV 读写、混音、重采样辅助
   assets.mjs                运行时与模型清单（固定大小 + SHA-256）
   models.mjs                下载器（系统 curl + 系统代理/续传/重试/校验/解压）
+  export.mjs                导出（Markdown / TXT / SRT / 最小 OOXML .docx，零依赖）
 pro.mira/ui/app.html        面板页（自包含 HTML，内联 CSS/JS；源码真源，无构建）
 pro.mira/bin/palaver-capture     已编译采集 helper（需与 capture.swift 一致）
 docs/PRD.md                 需求、数据模型、非目标、技术约束、变更日志
@@ -46,9 +47,9 @@ tests/fixtures/zh.wav       测试音频（178 KB，取自 sherpa-onnx 示例语
 
 ## 本仓专属约束
 
-- **数据全是普通文件**：会议在 `~/Palaver/<id>/`（`meta.json`、`audio/`、`transcript.jsonl`、`transcript.md`、`minutes.md`）；运行时与模型在 `~/Library/Application Support/Palaver/`。🚫 不把会议写进 Mira 私有存储；测试隔离只用 env `PALAVER_DIR` / `PALAVER_APP_DIR`。
+- **数据全是普通文件**：会议在 `~/Palaver/<id>/`（`meta.json`、`audio/`、`transcript.jsonl`、`transcript.md`、`minutes.md`）；运行时与模型在 `~/Library/Application Support/Palaver/`。🚫 不把会议写进 Mira 私有存储；测试隔离用 env `PALAVER_DIR` / `PALAVER_APP_DIR` / `PALAVER_EXPORT_DIR`（加 `PALAVER_NO_REVEAL=1` 跳过访达显示）。
 - **core 不依赖宿主**：`pro.mira/service/` 只 import Node 标准库，不读 Mira 路径；对外唯一接口是 MCP（`palaver-core`）。新增依赖须先经用户确认。
-- **页面沙箱**：`app.html` 里禁止 `localStorage` / `alert` / 外链 / 网络请求；所有数据走 `space.service.call('palaver-core', tool, args)`；用户可见文字走 `t(zh, en)`；CSS 类名统一 `et-` 前缀；`[hidden]` 全局强制隐藏。
+- **页面沙箱**：`app.html` 里禁止 `localStorage` / `alert` / 外链 / 网络请求；所有数据走 `space.service.call('palaver-core', tool, args)`；用户可见文字走 `t(zh, en)`；CSS 类名统一 `plv-` 前缀；`[hidden]` 全局强制隐藏。
 - **前后端契约**：`server.mjs` 工具的入参 / 返回结构与状态推送字段（`assets` / `job` / `recording` / `permissions`）改动时，必须同步改 `app.html` 与 `tests/service-smoke.mjs`、`tests/test-pages.py`。
 - **模型下载只用系统 curl**（`models.mjs`）：Node `fetch` 直连 GitHub 在本机超时；代理顺序 `PALAVER_PROXY` → 环境变量 → `scutil --proxy`。每个文件必须校验大小与 SHA-256 才落正式路径。
 - **原生采集仅 macOS**：改 `native/capture.swift` 后跑 `npm run build:native`，并确认 `pro.mira/bin/palaver-capture` 已更新；采集权限由用户在系统设置里授予（麦克风 + 屏幕录制）。

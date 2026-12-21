@@ -18,6 +18,9 @@ export const STATE_DIR = path.join(APP_SUPPORT, 'state');
 export const MEETINGS_DIR = process.env.PALAVER_DIR
   || path.join(os.homedir(), 'Palaver');
 export const TRASH_DIR = path.join(MEETINGS_DIR, '.trash');
+// Where exports are written; defaults to ~/Downloads/Palaver.
+export const EXPORT_DIR = process.env.PALAVER_EXPORT_DIR
+  || path.join(os.homedir(), 'Downloads', 'Palaver');
 
 export const CAPTURE_BIN = path.join(PLUGIN_ROOT, 'pro.mira', 'bin', 'palaver-capture');
 

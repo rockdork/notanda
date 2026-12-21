@@ -7,9 +7,11 @@
 
 import { execFile, spawn } from 'node:child_process';
 import fs from 'node:fs';
+import path from 'node:path';
 import readline from 'node:readline';
 import { transcribeMeeting } from './asr.mjs';
 import { initRecorder, pauseRecording, recordingStatus, resumeRecording, setRecorderNotifier, startRecording, stopRecording } from './capture.mjs';
+import { exportMeeting } from './export.mjs';
 import { assetStatus, ensureAssets } from './models.mjs';
 import { APP_SUPPORT, CAPTURE_BIN, MEETINGS_DIR } from './paths.mjs';
 import {
@@ -229,6 +231,18 @@ const TOOLS = [
     },
   },
   {
+    name: 'export_meeting',
+    description: 'Export a meeting to a file (md, docx, txt, srt) under ~/Downloads/Palaver and reveal it in Finder.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string' },
+        format: { type: 'string', enum: ['md', 'docx', 'txt', 'srt'] },
+      },
+      required: ['id'],
+    },
+  },
+  {
     name: 'delete_meeting',
     description: 'Move a meeting folder to the meetings .trash folder (recoverable).',
     inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
@@ -310,12 +324,27 @@ async function callTool(name, args = {}) {
         patch.speakers = { ...(cur.speakers || {}), ...args.speakers };
       }
       const meta = patchMeta(args.id, patch);
-      writeTranscript(args.id, meta, readTranscript(args.id));
+      // Only refresh transcript.md when a transcript actually exists; writing an
+      // empty transcript.jsonl here would falsely mark untranscribed meetings as transcribed.
+      if (fs.existsSync(path.join(getMeeting(args.id).dir, 'transcript.jsonl'))) {
+        writeTranscript(args.id, meta, readTranscript(args.id));
+      }
       return ok({ meta });
     }
     case 'save_minutes': {
       const meta = writeMinutes(args.id, args.markdown ?? '');
       return ok({ meta });
+    }
+    case 'export_meeting': {
+      try {
+        const res = exportMeeting(args.id, args.format || 'md');
+        if (!process.env.PALAVER_NO_REVEAL) {
+          spawn('/usr/bin/open', ['-R', res.path], { stdio: 'ignore', detached: true }).unref();
+        }
+        return ok(res);
+      } catch (err) {
+        return fail(err.code || 'export_failed', err.message || String(err));
+      }
     }
     case 'delete_meeting': {
       const rec = recordingStatus();

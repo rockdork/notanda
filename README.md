@@ -5,9 +5,11 @@ Mira 插件：**本机录制（麦克风 + 系统声音）→ 本地转写（带
 ## 功能
 
 - **录音**：三屏界面（首页 → 录制页 → 详情页）。首页点「开始录音」按钮直接开始录音，默认同时录制麦克风与电脑声音，不用选来源、不用起标题；每段录音自动命名为 `YYYYMMDD录音文件`，之后在详情页可改名。录制页显示标题 / 日期、圆角控制卡（随音量明暗的蓝色点状进度线、计时、暂停 / 继续圆钮、红色结束钮），支持暂停 / 继续、结束；系统声音靠 macOS ScreenCaptureKit 采集，不需要装虚拟声卡。
-- **历史会议**：首页按时间倒序列出最近录音，只显示标题、日期时长和「录音中 / 待转写 / 已转写 / 有纪要」状态。点进去是详情页：顶部可改标题、在访达中显示、删除，并显示日期与「共 N 人」；下方是一页到底的白底文档式布局，不再分卡片或放 Tab——先「纪要」（空态提示「内容不足，暂未生成总结」+ 发给智能体），一条细分隔线后是音频控制条与「时间轴」（播放键目前为占位提示，暂未接入试听），完整逐字稿只在这里出现一次。
+- **历史会议**：首页按时间倒序列出最近录音，只显示标题、日期时长和「录音中 / 待转写 / 已转写 / 有纪要」状态。每行右侧有 `⋯` 操作菜单：重命名、导出、删除（带确认；录音中的会议禁止删除）。列表只在内容变化时重绘，不会定时闪烁。点进去是详情页：顶部可改标题、在访达中显示、删除，并显示日期与「共 N 人」；下方是一页到底的白底文档式布局，不再分卡片或放 Tab——先「纪要」（空态提示「内容不足，暂未生成总结」+ 发给智能体），一条细分隔线后是音频控制条与「时间轴」（播放键目前为占位提示，暂未接入试听），完整逐字稿只在这里出现一次。
 - **本地转写**：SenseVoice（中英日韩粤，int8 量化）+ pyannote 说话人分割 + CAM++ 声纹聚类。自动给每段标上时间戳和「发言人 1 / 2 …」，多说话人自动区分；点说话人标签可以改名，改名后转写稿 Markdown 同步更新。
 - **纪要**：转写完成后在详情页的「纪要」区直接点「发给智能体生成纪要」，把会议目录、标题、时长、`transcript.md` 和 `minutes.md` 路径发给当前会话的智能体；智能体写完 `minutes.md` 后自动刷新显示并提示「纪要已更新」。也可以直接在文本框里手写、点保存（或 Cmd/Ctrl+S）；已保存的纪要默认按 Markdown 预览，点内容即可进入编辑。
+- **导出**：在历史列表的 `⋯` 菜单里选「导出」，支持 Markdown（纪要 + 逐字稿）、Word（.docx）、纯文本、SRT 字幕（需已有逐字稿）；文件写到 `~/Downloads/Palaver/`，导出后自动在访达中显示。
+- **主题**：颜色从宿主 `--background / --card / --foreground / --border / --primary / --muted-foreground` 读取，浅色 / 深色随 Mira 主题切换。
 - **文件可见**：每场会议一个文件夹，「在访达中显示」一键打开；删除会移到 `~/Palaver/.trash/`，可找回。
 - **模型下载**：首次使用在面板里一键下载本地运行时和模型（共约 316 MB，逐文件校验 SHA-256）。走系统 curl 与系统代理，GitHub 直连失败自动走 `gh-proxy.com` 镜像，Hugging Face 优先 `hf-mirror.com`；支持断点续传。
 
@@ -72,14 +74,14 @@ mirasim-publish plugin pack .    # 产出 dist-plugin/
 └── state/                 录音进程状态（崩溃恢复用）
 ```
 
-测试隔离可用环境变量 `PALAVER_DIR` 和 `PALAVER_APP_DIR` 覆盖上述两个目录；下载代理可用 `PALAVER_PROXY` 指定，未设置时依次读环境变量和 `scutil --proxy`。
+测试隔离可用环境变量 `PALAVER_DIR` 和 `PALAVER_APP_DIR` 覆盖上述两个目录，`PALAVER_EXPORT_DIR` 覆盖导出目录（测试里再加 `PALAVER_NO_REVEAL=1` 跳过访达显示）；下载代理可用 `PALAVER_PROXY` 指定，未设置时依次读环境变量和 `scutil --proxy`。
 
 ## 开发与测试
 
 ```sh
 node scripts/build-native.mjs          # 重新编译 native/capture.swift -> pro.mira/bin/palaver-capture
 node tests/service-smoke.mjs           # 服务冒烟：真实录系统声音 → 暂停/继续（校验计时冻结与电平）→ 转写 → 改名/纪要/删除
-python3 tests/test-pages.py            # 无头 Chrome 页面回归：72 项断言，桥接真实 MCP 服务
+python3 tests/test-pages.py            # 无头 Chrome 页面回归：90 项断言，桥接真实 MCP 服务
 ```
 
 - `tests/service-smoke.mjs` 会优先复用 `~/Library/Application Support/Palaver/` 里已下载的运行时与模型；也可以 `--play <wav>` 指定要播放的测试语音（默认 `tests/fixtures/zh.wav`）。

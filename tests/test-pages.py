@@ -276,6 +276,74 @@ SUITE_FLOW = r"""
     assert('deleted meeting is gone from service', gone.ok === false && gone.error && gone.error.code === 'not_found', JSON.stringify(gone).slice(0, 140));
 """
 
+SUITE_HISTORY = r"""
+    await waitFor(() => q('#mlist .plv-mitem-more'), 3000);
+    assert('each meeting has a more button', qa('#mlist .plv-mitem-more').length === 1, qa('#mlist .plv-mitem-more').length);
+
+    // host theme drives page theme (no hard-coded light theme)
+    const rs = document.documentElement.style;
+    rs.setProperty('--background', '#111a18');
+    rs.setProperty('--card', '#16211e');
+    rs.setProperty('--foreground', '#e3ede9');
+    rs.setProperty('--border', '#2a3833');
+    rs.setProperty('--primary', '#66c2ae');
+    rs.setProperty('--muted-foreground', '#8da39b');
+    await waitFor(() => document.documentElement.getAttribute('data-plv-theme') === 'dark', 1500, 50);
+    assert('dark host theme detected', document.documentElement.getAttribute('data-plv-theme') === 'dark', document.documentElement.getAttribute('data-plv-theme'));
+    assert('page background follows host dark background', getComputedStyle(document.body).backgroundColor === 'rgb(17, 26, 24)', getComputedStyle(document.body).backgroundColor);
+    rs.removeProperty('--background');
+    rs.removeProperty('--card');
+    rs.removeProperty('--foreground');
+    rs.removeProperty('--border');
+    rs.removeProperty('--primary');
+    rs.removeProperty('--muted-foreground');
+    await waitFor(() => document.documentElement.getAttribute('data-plv-theme') === 'light', 1500, 50);
+    assert('light host theme restores light palette', document.documentElement.getAttribute('data-plv-theme') === 'light', document.documentElement.getAttribute('data-plv-theme'));
+
+    // three-dot row menu
+    q('#mlist .plv-mitem-more').click();
+    await wait(100);
+    assert('row menu opens with rename / export / delete', !!q('#plv-row-menu') && !!q('#menu-rename') && !!q('#menu-export') && !!q('#menu-delete'));
+    assert('row menu labels are Chinese', q('#menu-rename').textContent.indexOf('重命名') >= 0 && q('#menu-export').textContent.indexOf('导出') >= 0 && q('#menu-delete').textContent.indexOf('删除') >= 0, q('#plv-row-menu').textContent);
+    q('#menu-rename').click();
+    await waitFor(() => !q('#modal').hidden && !q('#modal-input').hidden, 2000);
+    assert('rename modal opens with current title', q('#modal-input').value === '产品周会', q('#modal-input').value);
+    q('#modal-input').value = '周会改名';
+    q('#modal-ok').click();
+    await waitFor(() => q('#mlist .plv-mitem-title') && q('#mlist .plv-mitem-title').textContent === '周会改名', 3000);
+    assert('rename updates list title', q('#mlist .plv-mitem-title').textContent === '周会改名', q('#mlist .plv-mitem-title').textContent);
+    const g = JSON.parse((await call('get_meeting', { id: '20261221-101500' })).content[0].text).data;
+    assert('rename persisted to meta', g.meta.title === '周会改名', g.meta.title);
+
+    // export modal and markdown export
+    const lm = JSON.parse((await call('list_meetings')).content[0].text).data;
+    assert('list reports no transcript before export', lm.meetings.length === 1 && lm.meetings[0].hasTranscript === false, JSON.stringify(lm.meetings[0]));
+    q('#mlist .plv-mitem-more').click();
+    await wait(100);
+    q('#menu-export').click();
+    await waitFor(() => !q('#export-modal').hidden, 1500);
+    assert('export modal lists four formats', !q('#export-modal').hidden && qa('#export-modal .plv-export-opt').length === 4, qa('#export-modal .plv-export-opt').length);
+    assert('srt disabled without transcript', q('#export-opt-srt').disabled && !q('#export-opt-md').disabled, JSON.stringify({ srt: q('#export-opt-srt').disabled, md: q('#export-opt-md').disabled, html: q('#export-opt-srt').outerHTML.slice(0,80) }));
+    q('#export-opt-md').click();
+    const exported = await waitFor(() => sawToast('已导出'), 6000);
+    assert('markdown export reports filename', !!exported && sawToast('.md'), JSON.stringify(window.__tlog));
+    await waitFor(() => q('#export-modal').hidden, 2000);
+    assert('export modal closes after choosing format', q('#export-modal').hidden);
+
+    // delete with confirmation
+    q('#mlist .plv-mitem-more').click();
+    await wait(100);
+    q('#menu-delete').click();
+    await waitFor(() => !q('#modal').hidden, 1500);
+    assert('delete asks for confirmation', q('#modal-title').textContent.indexOf('删除录音') >= 0, q('#modal-title').textContent);
+    q('#modal-ok').click();
+    await waitFor(() => qa('#mlist .plv-mitem').length === 0, 3000);
+    assert('delete removes item from list', qa('#mlist .plv-mitem').length === 0 && !q('#mempty').hidden);
+    assert('delete toast shown', sawToast('已删除'), JSON.stringify(window.__tlog));
+    const g2 = JSON.parse((await call('list_meetings')).content[0].text).data;
+    assert('delete persisted (list empty)', g2.meetings.length === 0, g2.meetings.length);
+"""
+
 SUITE_UNBOUND = r"""
     await wait(500);
     await waitFor(() => q('#mlist .plv-mitem'), 3000);
@@ -480,6 +548,8 @@ def run_suite(httpd, name, app_ready, body, bound=True, listen=False):
         "PLUGIN_ROOT": ROOT,
         "PALAVER_DIR": data_dir,
         "PALAVER_APP_DIR": app_dir,
+        "PALAVER_EXPORT_DIR": os.path.join(base, "exports"),
+        "PALAVER_NO_REVEAL": "1",
     }
     st.rpc = Rpc(env)
     st.sent = []
@@ -555,6 +625,7 @@ def main():
         suites = [
             ("empty-models", False, SUITE_EMPTY_MODELS, True),
             ("flow", True, SUITE_FLOW, True),
+            ("history", True, SUITE_HISTORY, True),
             ("unbound", True, SUITE_UNBOUND, False),
         ]
         for name, ready, body, bound in suites:

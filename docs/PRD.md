@@ -19,14 +19,16 @@
 | 录音（双轨 / 仅系统 / 仅麦克风） | ✅ | Swift helper `palaver-capture`：ScreenCaptureKit 系统音频 + CoreAudio 麦克风，16 kHz 单声道 WAV；界面固定默认双轨（不提供来源选择），服务仍支持 `source` 参数；新录音默认命名 `YYYYMMDD录音文件`；经 `service-smoke` 实测系统声音录制并转写 |
 | 录音中状态与计时 | ✅ | 状态推送 `recording`（含 `paused`、`elapsedSec`、`level`：双轨 RMS 归一化 0..1）；三屏腾讯会议风格 UI：首页「开始录音」按钮与最近录音列表（无来源选择、无标题输入）→ 录制页（标题/日期 + 圆角控制卡：蓝色点状进度线、计时、暂停/继续、红色结束钮 + 纪要/逐字稿 Tab）→ 详情页（返回、可改名大标题、日期/共 N 人、在访达中显示/删除；白底文档式一页到底，无 Tab/分卡片：上半仅「纪要」，细分隔线下为音频控制条 + 「时间轴」完整逐字稿）；`space.ui.status` 同步 |
 | 暂停 / 继续 | ✅ | `pause_recording` / `resume_recording`：向采集 helper 发 SIGSTOP/SIGCONT，暂停期间不计入时长、电平归零；`service-smoke` 实测计时冻结与恢复 |
-| 历史会议列表 | ✅ | 倒序、状态徽标、空态 |
+| 历史会议列表 | ✅ | 倒序、状态徽标、空态；每项 `⋯` 菜单（重命名 / 导出 / 删除，录音中禁删）；数据签名防重绘，无定时闪烁 |
 | 本地转写（时间戳 + 说话人） | ✅ | 任务队列 + 进度推送；输出 `transcript.jsonl` / `transcript.md`；用 `zh.wav` 实测通过 |
-| 说话人改名 / 会议改名 | ✅ | 写入 `meta.json`，转写稿 Markdown 同步 |
+| 说话人改名 / 会议改名 | ✅ | 写入 `meta.json`；有逐字稿时同步刷新 `transcript.md`，无逐字稿不伪造 `transcript.jsonl` |
 | 纪要编辑 / 保存 | ✅ | 手写 `minutes.md`；保存后按钮置灰、提示「已保存」；非空内容按 Markdown 预览（标题/列表/加粗），点击进入编辑 |
 | 发给智能体生成纪要 | ✅ | `space.session.send('make-minutes', selection)`，轮询 `minutesUpdatedAt` 刷新并提示 |
 | 模型 / 运行时一键下载与校验 | ✅ | 系统 curl、代理探测、断点续传、重试、镜像回退、SHA-256 校验；本机实测 38 秒下完全部资产 |
 | 权限检测与跳转系统设置 | ✅ | 麦克风 / 屏幕录制状态；打开系统设置对应页 |
 | 在访达中显示 / 删除到 `.trash` | ✅ | 可恢复删除 |
+| 导出 | ✅ | `export_meeting`：Markdown / Word(.docx) / 纯文本 / SRT（需逐字稿）；默认写到 `~/Downloads/Palaver/`，可在对话框选格式，导出后访达定位 |
+| 跟随宿主主题 | ✅ | 优先读宿主 CSS 变量，监听宿主主题变化；无宿主变量时用 `prefers-color-scheme` 兜底 |
 | 中英双语 | ✅ | `t(zh, en)`，`zh` 前缀跟随宿主语言；中文界面已在无头 Chrome 验证 |
 | 多说话人实测 / 英文与方言效果 | ⚠️ | 仅单人中文样例验证；多人聚类阈值、英文准确度未评测 |
 | AEC 回声消除 | ❌ | 双轨同录时不消除系统声音回灌 |
@@ -39,13 +41,13 @@
 - 云端 STT 或云端同步；模型与会议数据都只在本机。
 - DSH / Obsidian 适配壳（本轮只做 Mira；core 与数据格式已按可迁移设计）。
 - 说话人声纹库跨会议识别固定人名、会议纪要模板自定义。
-- 转录稿全文搜索、导出 PDF/Word。
+- 转录稿全文搜索、导出 PDF、批量导出。
 
 ## 入口形态
 
 | 形态 | 清单位置 | 说明 |
 |---|---|---|
-| 录音笔面板 | `contributes.apps[id=palaver]`，`ui: pro.mira/ui/app.html`，`scope: session`，`surfaces: [desktop, web]`，`status: true` | 三屏：首页（「开始录音」+ 最近录音列表）/ 录制页（标题/日期 + 圆角控制卡：点状进度线、计时、暂停/继续/结束 + 纪要/逐字稿 Tab）/ 详情页（可改名标题、日期/人数、在访达中显示/删除；白底单列文档式：纪要区 + 音频控制条 + 时间轴完整逐字稿，无 Tab/重复预览，试听按钮暂为占位提示）；纪要支持 Markdown 预览与点击编辑；会话内可「发给智能体生成纪要」 |
+| 录音笔面板 | `contributes.apps[id=palaver]`，`ui: pro.mira/ui/app.html`，`scope: session`，`surfaces: [desktop, web]`，`status: true` | 三屏：首页（「开始录音」+ 最近录音列表，每项 `⋯` 菜单含重命名/导出/删除；深色随宿主）/ 录制页（标题/日期 + 圆角控制卡：点状进度线、计时、暂停/继续/结束 + 纪要/逐字稿 Tab）/ 详情页（可改名标题、日期/人数、在访达中显示/删除；白底单列文档式：纪要区 + 音频控制条 + 时间轴完整逐字稿，无 Tab/重复预览，试听按钮暂为占位提示）；纪要支持 Markdown 预览与点击编辑；会话内可「发给智能体生成纪要」 |
 | 服务 | `extensions["pro.mira"].services[id=palaver-core]`，`.mcp.json` 里 `node pro.mira/service/server.mjs` | 页面通过 `space.service.call('palaver-core', tool, args)` 调用，服务 idle 600 秒后由宿主回收 |
 
 清单权限：`host:service`、`session:prompt`；`requires: { host: local, os: [darwin] }`。
@@ -90,13 +92,14 @@
 | `save_minutes` | `{ id, markdown }` | 写 `minutes.md`，更新 `minutesUpdatedAt` |
 | `delete_meeting` | `{ id }` | 移到 `.trash/` |
 | `reveal_meeting` | `{ id }` | 访达中打开会议目录 |
+| `export_meeting` | `{ id, format?: md\|docx\|txt\|srt }` | 导出到 `PALAVER_EXPORT_DIR`（默认 `~/Downloads/Palaver/`），返回 `{ filename, path, format }`；SRT 无逐字稿返回 `no_transcript` |
 | `prepare_models` | — | 后台下载并校验运行时与模型（约 316 MB） |
 | `open_permission_settings` | `{ target: mic\|screen }` | 打开 macOS 隐私设置对应页 |
 
 ## 技术约束
 
 - **零 npm 依赖**：`pro.mira/service/*.mjs` 只用 Node 标准库；页面是自包含单文件 HTML（内联 CSS/JS），无构建步骤、无外链资源。
-- **服务与宿主解耦**：服务只认 `PLUGIN_ROOT`、`PALAVER_DIR`、`PALAVER_APP_DIR`、`PALAVER_PROXY` 四个 env；不读 Mira 路径。日后做 DSH / Obsidian 壳时复用同一服务与数据布局。
+- **服务与宿主解耦**：服务只认 `PLUGIN_ROOT`、`PALAVER_DIR`、`PALAVER_APP_DIR`、`PALAVER_PROXY`、`PALAVER_EXPORT_DIR`、`PALAVER_NO_REVEAL` 这些 env；不读 Mira 路径。日后做 DSH / Obsidian 壳时复用同一服务与数据布局。
 - **页面沙箱**：禁止 `localStorage` / `alert` / 外链 / 直接网络；唯一通道是 `space.service.call('palaver-core', ...)`；推送用 `space.service.onStream('palaver-core', cb)`（事件取 `evt.state || evt.params.state`），失败靠定时轮询兜底；`space.ui.status(short, line)` 只在录音时输出计时。所有 `hidden` 元素依赖全局 `[hidden]{display:none !important}` 保证生效。
 - **状态轮询**：首页历史每 8 秒刷新；详情每 6 秒 `reloadCurrent`（聚焦中的标题输入框不回写；等待智能体写纪要时若 `minutesUpdatedAt` 变化则提示「纪要已更新」）；任务运行中或等待写入时每 1.5 秒拉 `status`。
 - **音频参数**：16 kHz 单声道 16-bit PCM WAV；双轨先混音再转写；pyannote 分割 → 段内 CAM++ 声纹余弦聚类（阈值 0.5）→ 每段 SenseVoice（语言 auto）。
@@ -107,3 +110,4 @@
 ## 变更日志
 
 - **0.1.0**（2026-12-21）：首个版本；中文名「录音笔」，英文名 Palaver；平台 id `palaver`、服务 `palaver-core`、会议目录 `~/Palaver/`、应用支持目录 `~/Library/Application Support/Palaver/`、采集 helper `palaver-capture`。录音（双轨/系统/麦克风）、暂停/继续与真实电平波形、本地转写与说话人区分、说话人改名、纪要编辑保存、发给智能体生成纪要、模型下载与校验、权限检测、访达显示、可恢复删除、中英双语。界面为三屏腾讯会议风格 UI（固定浅灰底白卡 + `plv-` 前缀：首页「开始录音」+ 最近录音列表 → 录制页标题日期 + 圆角控制卡点状进度线/计时/暂停结束 + 纪要/逐字稿 Tab → 详情页可改名标题 + 白底单列纪要区与音频/时间轴完整逐字稿，纪要 Markdown 预览与点击编辑，试听按钮占位）；新录音默认标题 `YYYYMMDD录音文件`；72 项无头 Chrome 页面回归（empty-models / flow / unbound）通过；端到端服务冒烟含暂停计时冻结断言与默认标题断言（本机需授予屏幕录制权限）。
+  - 同日追加：首页历史每项新增 `⋯` 菜单（重命名 / 导出 / 删除并确认）；新增 `export.mjs` 与 `export_meeting`（Markdown / Word .docx / TXT / SRT，默认 `~/Downloads/Palaver/`，支持 `PALAVER_EXPORT_DIR` 与 `PALAVER_NO_REVEAL`）；修复列表每 8 秒重绘闪烁（列表签名 + 移除逐项入场动画）；整页 CSS 改为优先使用宿主主题变量并监听主题变化；修复改标题时对无逐字稿会议误写空 `transcript.jsonl`；页面回归扩到 90 项（新增 history 套件：主题跟随、菜单、改名、导出、删除）。
