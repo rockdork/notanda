@@ -2047,7 +2047,14 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     try {
       var pr = el.play();
       if (pr && typeof pr.catch === 'function') {
-        pr.catch(function () { toast(t('播放失败，请再点一次播放', 'Playback failed — click play again')); });
+        pr.catch(function (e) {
+          if (S.player.ready && e && e.name === 'NotAllowedError') {
+            toast(t('音频已就绪，再点一次播放', 'Audio is ready — press play again'));
+          } else {
+            toast(t('播放失败，请再点一次播放', 'Playback failed — click play again'));
+          }
+          audioPlayIcon();
+        });
       }
     } catch (e) { toast(t('播放失败，请再点一次播放', 'Playback failed — click play again')); }
   }
@@ -2181,29 +2188,27 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     } else {
       setView('home');
     }
-    try {
-      if (window.space && window.space.service && typeof space.service.onStream === 'function') {
-        space.service.onStream(SERVICE, function (evt) {
-          var st = evt && (evt.state || (evt.params && evt.params.state));
-          if (st && st.assets) applyState(st);
-        });
-      }
-    } catch (e) { /* polling still works */ }
     setInterval(function () {
+      if (document.hidden) return;
       var st = S.status;
       var busy = st && ((st.job && st.job.state === 'running') || (st.recording && st.recording.active));
       if (busy || S.waitingMinutesAt) refreshStatus();
     }, 1500);
     setInterval(oneTick, 250);
-    setInterval(refreshList, 8000);
+    setInterval(function () { if (!document.hidden) refreshList(); }, 8000);
     setInterval(syncHostTheme, 5000);
     setInterval(function () {
-      if (!S.current || S.view !== 'detail') return;
+      if (document.hidden || !S.current || S.view !== 'detail') return;
       if (S.minutesEditing || S.minutesSaving) return;
       var st = S.status;
       var jobHere = st && st.job && st.job.state === 'running' && st.job.meetingId === S.current.meta.id;
       if (!jobHere) reloadCurrent(true);
     }, 6000);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) return;
+      refreshStatus();
+      refreshList();
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

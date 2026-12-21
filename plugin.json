@@ -22,7 +22,7 @@
         {
           "id": "palaver-core",
           "mcp": "palaver-core",
-          "idleSec": 600
+          "idleSec": 120
         }
       ],
       "contributes": {
