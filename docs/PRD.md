@@ -47,7 +47,7 @@
 
 | 形态 | 清单位置 | 说明 |
 |---|---|---|
-| 录音笔面板 | `contributes.apps[id=palaver]`，`ui: pro.mira/ui/app.html`，`scope: session`，`surfaces: [desktop, web]`，`status: true` | 三屏：首页（「开始录音」+ 最近录音列表，每项 `⋯` 菜单含重命名/导出/删除；深色随宿主）/ 录制页（标题/日期 + 圆角控制卡：点状进度线、计时、暂停/继续/结束 + 纪要/逐字稿 Tab）/ 详情页（可改名标题、日期/人数、在访达中显示/删除；上方音频控制条，下方「纪要 / 时间轴」互斥 Tab；纪要空态/预览/按需编辑与取消保存，时间轴完整逐字稿且说话人序号使用主题强调色；单滚动条 + 签名防闪烁；试听与倍速暂为占位提示） |
+| 录音笔面板 | `contributes.apps[id=palaver]`，`ui: pro.mira/ui/app.html`，`scope: session`，`surfaces: [desktop, web]`，`status: true` | 三屏：首页（「开始录音」+ 最近录音列表，每项 `⋯` 菜单含重命名/导出/删除；深色随宿主）/ 录制页（标题/日期 + 圆角控制卡：点状进度线、计时、暂停/继续/结束 + 纪要/逐字稿 Tab）/ 详情页（可改名标题、日期/人数、在访达中显示/删除；上方音频控制条支持预加载、播放/暂停、拖动进度、1×/1.25×/1.5×/2× 倍速，下方「纪要 / 时间轴」互斥 Tab；纪要空态/预览/按需编辑与取消保存，时间轴完整逐字稿且说话人序号使用主题强调色；单滚动条 + 签名防闪烁） |
 | 服务 | `extensions["pro.mira"].services[id=palaver-core]`，`.mcp.json` 里 `node pro.mira/service/server.mjs` | 页面通过 `space.service.call('palaver-core', tool, args)` 调用，服务 idle 600 秒后由宿主回收 |
 
 清单权限：`host:service`、`session:prompt`；`requires: { host: local, os: [darwin] }`。
@@ -63,6 +63,7 @@
 │   ├── mic.wav       麦克风轨（按来源存在）
 │   ├── system.wav    系统声音轨（按来源存在）
 │   ├── mixed.wav     双轨混音结果（转写时生成，不进 git）
+│   ├── .playback.m4a 详情试听用 32 kbps AAC 缓存（首次播放时生成）
 │   └── segs/         切给 SenseVoice 的分段 WAV（转写临时产物）
 ├── transcript.md     人读转写稿
 ├── transcript.jsonl  每行 {"start":秒, "end":秒, "speaker":"S1", "text":"..."}
@@ -87,6 +88,8 @@
 | `stop_recording` | — | 结束录制并收敛音频、时长、状态；暂停中停止会先恢复再收尾 |
 | `list_meetings` | — | 会议摘要列表（含 `hasTranscript` / `hasMinutes` / `status` 等） |
 | `get_meeting` | `{ id }` | `{ meta, dir, transcript, transcriptMarkdown, minutes }` |
+| `get_audio` | `{ id }` | 返回试听音频元信息 `{ mime, size, durationSec, chunkSize, format }`；优先复用 `audio/mixed.wav`，否则把已有单轨/双轨转成 32 kbps AAC `.playback.m4a` 缓存（失败回退原始 WAV）；录音进行中返回 `recording_active` |
+| `get_audio_chunk` | `{ id, offset, length? }` | 按字节偏移分块读取试听音频，返回 `{ offset, next, done, size, base64 }`；页面拼成 Blob 交给 `<audio>` 播放 |
 | `transcribe` | `{ id }` | 启动后台任务（分割 → 聚类 → 识别）；进度经 `job` 推送；已有任务在跑时返回冲突 |
 | `update_meeting` | `{ id, title?, speakers? }` | 改标题 / 说话人显示名 |
 | `save_minutes` | `{ id, markdown }` | 写 `minutes.md`，更新 `minutesUpdatedAt` |
@@ -114,3 +117,4 @@
   - 同日再追加：详情页重做为「上方音频条 + 下方纪要 / 时间轴 Tab」，纪要改为清爽的空态引导 / Markdown 文档预览 / 自动增高编辑框，移除旧卡片与蓝点装饰；滚动收敛为整页单容器且细滚动条贴窗口右侧，正文限宽 860px；修复详情每 6 秒轮询重写逐字稿与纪要造成的持续闪烁（`detailSig` / `transcriptSig` / `minutesViewSig` 增量更新，移除逐字稿入场动画，编辑期间暂停轮询，保持滚动位置）；页面回归扩到 104 项（新增 Tab 互斥切换、单滚动容器、6 秒保活无重绘与滚动保持等断言）。
   - 同日再追加：历史列表窄屏适配（≤520px 收紧留白/字号/按钮，≤350px 隐藏装饰图标）；纪要操作重排为空态紧凑引导、阅读态低干扰文字入口、编辑态「取消 / 保存」按需出现，去掉重复入口与常驻置灰保存；时间轴说话人序号移除硬编码六色，改用主题强调色；回归测试更新到 109 项（新增空态无无效入口、取消恢复草稿、阅读态/编辑态按钮切换、头像跟随主题色等断言）。
   - 同日再追加：历史列表窄屏适配——≤520px 收紧页面/列表留白、字号、图标与 `⋯` 按钮，≤350px 隐藏左侧装饰图标，320px 下默认标题与完整日期时长不再截断。
+  - 同日再追加：详情页试听与倍速真正接入——新增 `get_audio` / `get_audio_chunk`，按需用 `afconvert` 生成 32 kbps AAC 缓存并分块传给页面；详情打开自动预加载，播放/暂停、进度拖动、1×/1.25×/1.5×/2× 倍速与当前/总时长全部生效；离开详情/删除/关闭页面时释放对象 URL。回归测试更新到 119 项（新增音频服务转码与分块断言、自动预加载、真实播放/暂停、倍速切换、拖动进度，并让测试 Chrome 启用自动播放策略）。

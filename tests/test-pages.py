@@ -173,6 +173,36 @@ SUITE_FLOW = r"""
     assert('detail has audio above tabbed document', q('#audio-panel').getBoundingClientRect().bottom <= q('#d-tabs').getBoundingClientRect().top + 2 && qa('.plv-dtab').length === 2, [q('#audio-panel').getBoundingClientRect().bottom, q('#d-tabs').getBoundingClientRect().top]);
     assert('no leftover old section wrappers', !q('#pane-minutes .plv-d-sec') && !q('.plv-sec-audio') && !q('.plv-tl-head'));
     assert('audio card shows duration', q('#p-dur').textContent === '00:04', q('#p-dur').textContent);
+
+    // --- audio playback / speed / seek ---
+    const ready = await waitFor(() => !q('#audio-seek').disabled && !!q('#audio-el').getAttribute('src'), 15000, 100);
+    assert('audio preloads automatically on detail open', !!ready && !q('#btn-audio-play').classList.contains('plv-loading'), JSON.stringify({ ready: !!ready, cls: q('#btn-audio-play').className, err: window.__errors }));
+    q('#btn-audio-play').click();
+    const playing = await waitFor(() => !q('#audio-el').paused && q('#audio-el').currentTime > 0.03, 5000, 100);
+    assert('play button starts real playback', !!playing, JSON.stringify({ paused: q('#audio-el').paused, t: q('#audio-el').currentTime, dur: q('#audio-el').duration, readyState: q('#audio-el').readyState, toasts: window.__tlog }));
+    assert('play button switches to pause icon', q('#btn-audio-play use').getAttribute('href') === '#i-pause', q('#btn-audio-play use').getAttribute('href'));
+    q('#audio-speed').click();
+    await wait(100);
+    assert('speed cycles to 1.25x and applies to audio', q('#audio-speed').textContent === '1.25×' && Math.abs(q('#audio-el').playbackRate - 1.25) < 0.001, q('#audio-speed').textContent + ' / ' + q('#audio-el').playbackRate);
+    q('#audio-speed').click();
+    q('#audio-speed').click();
+    await wait(100);
+    assert('speed cycles to 2x', q('#audio-speed').textContent === '2×' && Math.abs(q('#audio-el').playbackRate - 2) < 0.001, q('#audio-speed').textContent + ' / ' + q('#audio-el').playbackRate);
+    const adur = await waitFor(() => isFinite(q('#audio-el').duration) && q('#audio-el').duration > 0 ? q('#audio-el').duration : null, 3000);
+    q('#audio-seek').value = '500';
+    q('#audio-seek').dispatchEvent(new Event('input', { bubbles: true }));
+    q('#audio-seek').dispatchEvent(new Event('change', { bubbles: true }));
+    await wait(120);
+    assert('seek slider moves playback position', !!adur && Math.abs(q('#audio-el').currentTime - adur * 0.5) < 0.8, JSON.stringify({ dur: adur, cur: q('#audio-el').currentTime }));
+    q('#btn-audio-play').click();
+    await wait(120);
+    assert('play button pauses playback', q('#audio-el').paused && q('#btn-audio-play use').getAttribute('href') === '#i-play', q('#audio-el').paused + ' / ' + q('#btn-audio-play use').getAttribute('href'));
+    q('#audio-speed').click();
+    await wait(80);
+    assert('speed cycles back to 1x', q('#audio-speed').textContent === '1×' && Math.abs(q('#audio-el').playbackRate - 1) < 0.001, q('#audio-speed').textContent + ' / ' + q('#audio-el').playbackRate);
+    q('#audio-el').pause();
+    q('#audio-el').currentTime = 0;
+
     assert('timeline empty says no text yet', !q('#tl-empty').hidden && q('#tl-empty-title').textContent === '暂未检测到文字内容', q('#tl-empty-title').textContent);
     assert('transcribe button idle', q('#transcribe-label').textContent === '开始转写' && !q('#btn-transcribe').disabled, q('#transcribe-label').textContent);
     assert('transcribe lives in timeline pane toolbar', q('#btn-transcribe').closest('#pane-transcript') && q('#btn-transcribe').closest('.plv-pane-bar') && !q('#btn-transcribe').hidden);
@@ -334,14 +364,20 @@ SUITE_HISTORY = r"""
     await waitFor(() => document.documentElement.getAttribute('data-plv-theme') === 'dark', 1500, 50);
     assert('dark host theme detected', document.documentElement.getAttribute('data-plv-theme') === 'dark', document.documentElement.getAttribute('data-plv-theme'));
     assert('page background follows host dark background', getComputedStyle(document.body).backgroundColor === 'rgb(17, 26, 24)', getComputedStyle(document.body).backgroundColor);
+    rs.setProperty('--background', '#f5f5f7');
+    rs.setProperty('--card', '#ffffff');
+    rs.setProperty('--foreground', '#16181d');
+    rs.setProperty('--border', '#e6e8ec');
+    rs.setProperty('--primary', '#2563eb');
+    rs.setProperty('--muted-foreground', '#8a919d');
+    await waitFor(() => document.documentElement.getAttribute('data-plv-theme') === 'light', 1500, 50);
+    assert('light host theme restores light palette', document.documentElement.getAttribute('data-plv-theme') === 'light' && getComputedStyle(document.body).backgroundColor === 'rgb(245, 245, 247)', document.documentElement.getAttribute('data-plv-theme') + ' / ' + getComputedStyle(document.body).backgroundColor);
     rs.removeProperty('--background');
     rs.removeProperty('--card');
     rs.removeProperty('--foreground');
     rs.removeProperty('--border');
     rs.removeProperty('--primary');
     rs.removeProperty('--muted-foreground');
-    await waitFor(() => document.documentElement.getAttribute('data-plv-theme') === 'light', 1500, 50);
-    assert('light host theme restores light palette', document.documentElement.getAttribute('data-plv-theme') === 'light', document.documentElement.getAttribute('data-plv-theme'));
 
     // three-dot row menu
     q('#mlist .plv-mitem-more').click();
@@ -361,6 +397,10 @@ SUITE_HISTORY = r"""
     // export modal and markdown export
     const lm = JSON.parse((await call('list_meetings')).content[0].text).data;
     assert('list reports no transcript before export', lm.meetings.length === 1 && lm.meetings[0].hasTranscript === false, JSON.stringify(lm.meetings[0]));
+    const am = JSON.parse((await call('get_audio', { id: '20261221-101500' })).content[0].text);
+    assert('service prepares playback copy', am.ok && am.data.size > 0 && am.data.chunkSize > 0 && /^audio\//.test(am.data.mime), JSON.stringify(am));
+    const ac = JSON.parse((await call('get_audio_chunk', { id: '20261221-101500', offset: 0 })).content[0].text);
+    assert('service returns a base64 playback chunk', ac.ok && ac.data.base64.length > 0 && ac.data.next > 0 && ac.data.done === (ac.data.next >= ac.data.size), JSON.stringify(ac).slice(0, 160));
     q('#mlist .plv-mitem-more').click();
     await wait(100);
     q('#menu-export').click();
@@ -611,9 +651,8 @@ def run_suite(httpd, name, app_ready, body, bound=True, listen=False):
     url = "http://127.0.0.1:%d/app.html" % port
     args = [CHROME, "--headless=new", "--disable-gpu", "--no-sandbox", "--disable-extensions",
             "--no-first-run", "--disable-background-networking", "--mute-audio",
+            "--autoplay-policy=no-user-gesture-required",
             "--user-data-dir=" + profile, "--window-size=520,960"]
-    if listen:
-        args.append("--autoplay-policy=no-user-gesture-required")
     args.append(url)
     log_path = os.path.join(TMP, "chrome-%s.log" % name)
     log_f = open(log_path, "w")

@@ -248,14 +248,23 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 .plv-d-body::-webkit-scrollbar-track { background: transparent; }
 .plv-d-inner { width: 100%; max-width: 860px; margin: 0 auto; padding: 0 28px 56px; }
 .plv-audio-panel { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: var(--plv-panel); border: 1px solid var(--plv-line-soft); border-radius: 14px; margin-bottom: 18px; }
-.plv-audio-play { width: 38px; height: 38px; border-radius: 50%; background: var(--plv-accent-fill); color: var(--plv-on-accent); display: grid; place-items: center; flex: 0 0 auto; box-shadow: 0 4px 12px -6px color-mix(in srgb, var(--plv-blue) 55%, transparent); transition: background .15s, transform .12s; }
+.plv-audio-play { position: relative; width: 38px; height: 38px; border-radius: 50%; background: var(--plv-accent-fill); color: var(--plv-on-accent); display: grid; place-items: center; flex: 0 0 auto; box-shadow: 0 4px 12px -6px color-mix(in srgb, var(--plv-blue) 55%, transparent); transition: background .15s, transform .12s; }
 .plv-audio-play:hover { background: var(--plv-accent-fill-hover); }
 .plv-audio-play:active { transform: scale(.95); }
 .plv-audio-play svg { width: 14px; height: 14px; margin-left: 1px; }
+.plv-audio-play.plv-loading svg { display: none; }
+.plv-audio-play.plv-loading::after { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--plv-on-accent) 32%, transparent); border-top-color: var(--plv-on-accent); animation: plv-spin .8s linear infinite; }
 .plv-audio-main { flex: 1 1 auto; min-width: 0; }
-.plv-audio-slider { position: relative; height: 16px; margin: 0 6px; }
-.plv-audio-slider::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 999px; background: color-mix(in srgb, var(--plv-ink) 12%, transparent); }
-.plv-audio-knob { position: absolute; left: 0; top: 50%; width: 11px; height: 11px; margin-top: -5.5px; border-radius: 50%; background: var(--plv-card); border: 3px solid var(--plv-blue); box-shadow: 0 1px 3px rgba(0, 0, 0, .2); transform: translateX(-50%); }
+.plv-audio-slider { position: relative; height: 16px; margin: 0 6px; display: flex; align-items: center; }
+.plv-audio-range { -webkit-appearance: none; appearance: none; width: 100%; height: 16px; margin: 0; padding: 0; background: transparent; cursor: pointer; outline: none; }
+.plv-audio-range::-webkit-slider-runnable-track { height: 3px; border-radius: 999px; background: linear-gradient(to right, var(--plv-blue) 0, var(--plv-blue) var(--plv-prog, 0%), color-mix(in srgb, var(--plv-ink) 12%, transparent) var(--plv-prog, 0%), color-mix(in srgb, var(--plv-ink) 12%, transparent) 100%); }
+.plv-audio-range::-webkit-slider-thumb { -webkit-appearance: none; width: 11px; height: 11px; margin-top: -4px; border-radius: 50%; background: var(--plv-card); border: 3px solid var(--plv-blue); box-shadow: 0 1px 3px rgba(0, 0, 0, .2); cursor: pointer; }
+.plv-audio-range::-moz-range-track { height: 3px; border-radius: 999px; background: color-mix(in srgb, var(--plv-ink) 12%, transparent); }
+.plv-audio-range::-moz-range-progress { height: 3px; border-radius: 999px; background: var(--plv-blue); }
+.plv-audio-range::-moz-range-thumb { width: 7px; height: 7px; border-radius: 50%; background: var(--plv-card); border: 3px solid var(--plv-blue); box-shadow: 0 1px 3px rgba(0, 0, 0, .2); cursor: pointer; }
+.plv-audio-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--plv-blue-soft), 0 1px 3px rgba(0, 0, 0, .2); }
+.plv-audio-range:disabled { cursor: default; }
+.plv-audio-range:disabled::-webkit-slider-thumb { cursor: default; }
 .plv-audio-meta { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
 .plv-audio-time { font-size: 12px; color: var(--plv-sub); font-variant-numeric: tabular-nums; letter-spacing: .1px; }
 .plv-audio-time b { font-weight: 500; color: var(--plv-text); }
@@ -381,6 +390,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 @keyframes plv-flash { 0% { background: color-mix(in srgb, var(--plv-blue) 15%, transparent); } 100% { background: transparent; } }
 @keyframes plv-box-flash { 0% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--plv-blue) 18%, transparent); } 100% { box-shadow: 0 0 0 0 transparent; } }
 @keyframes plv-dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+@keyframes plv-spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 800px) {
   .plv-home-wrap { padding: 28px 32px 40px; }
@@ -531,14 +541,17 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     </header>
     <div class="plv-d-body" id="d-body">
       <div class="plv-d-inner">
+      <audio id="audio-el" preload="auto"></audio>
       <section class="plv-audio-panel" id="audio-panel" aria-label="音频">
         <button class="plv-audio-play" id="btn-audio-play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
         <div class="plv-audio-main">
-          <div class="plv-audio-slider" aria-hidden="true"><span class="plv-audio-knob"></span></div>
+          <div class="plv-audio-slider">
+            <input class="plv-audio-range" id="audio-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="播放进度" disabled>
+          </div>
           <div class="plv-audio-meta">
             <span class="plv-audio-time"><b id="p-cur">00:00</b> / <span id="p-dur">00:00</span></span>
             <span class="plv-grow"></span>
-            <button class="plv-audio-speed" id="audio-speed">倍速</button>
+            <button class="plv-audio-speed" id="audio-speed" aria-label="倍速 1×" title="倍速 1×">1×</button>
           </div>
         </div>
       </section>
@@ -794,6 +807,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     listSig: '',
     menuId: null,
     exportId: null,
+    player: { id: '', url: '', loading: false, ready: false, error: '', errorCode: '', pendingPlay: false, seeking: false, speed: 1, token: 0, raf: 0 },
   };
 
   function fmtClock(sec) {
@@ -869,7 +883,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     $('tl-empty-sub').textContent = t('点上方「开始转写」，完成后按时间显示在这里', 'Click “Transcribe” above; segments appear here in order');
     $('retranscribe-label').textContent = t('重新转写', 'Transcribe again');
     $('audio-panel').setAttribute('aria-label', t('音频', 'Audio'));
-    $('audio-speed').textContent = t('倍速', 'Speed');
+    updateSpeedUi();
     $('transcribe-label').textContent = t('开始转写', 'Transcribe');
     $('step-diarize').textContent = t('区分说话人', 'Diarize');
     $('step-asr').textContent = t('识别文字', 'Transcribe');
@@ -880,7 +894,8 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     $('btn-back').setAttribute('aria-label', t('返回', 'Back'));
     $('btn-delete').title = t('删除', 'Delete');
     $('btn-reveal').title = t('在访达中显示', 'Reveal in Finder');
-    $('btn-audio-play').setAttribute('aria-label', t('播放', 'Play'));
+    $('audio-seek').setAttribute('aria-label', t('播放进度', 'Playback position'));
+    audioPlayIcon();
     $('mempty').innerHTML = '<b>' + esc(t('还没有录音', 'No recordings yet')) + '</b>' + esc(t('点上面的按钮，记下第一段声音', 'Tap the button above to capture your first one'));
     $('export-title').textContent = t('导出录音', 'Export recording');
     $('export-sub').textContent = t('选择导出格式', 'Choose a format');
@@ -1433,6 +1448,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
         S.detailSig = '';
         $('min-state').textContent = '';
         $('min-state').classList.remove('plv-waiting-dots');
+        resetAudioPlayer();
         var body = $('d-body');
         if (body) body.scrollTop = 0;
       }
@@ -1455,7 +1471,10 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
       }
       if (!silent || !wasDetail) setView('detail');
       renderDetail(false);
-      if (!sameMeeting) setDetailTab(S.detailTab);
+      if (!sameMeeting) {
+        setDetailTab(S.detailTab);
+        preloadAudio(id);
+      }
     } catch (e) {
       if (!silent) toast((e && e.message) || t('打开录音失败', 'Failed to open recording'));
       if (!silent) { S.view = 'home'; setView('home'); }
@@ -1859,6 +1878,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     if (!ok) return;
     try {
       await svc('delete_meeting', { id: S.current.meta.id });
+      resetAudioPlayer();
       S.current = null;
       S.waitingMinutesAt = 0;
       clearTimeout(S.pollTimer);
@@ -1876,6 +1896,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
       $('min-state').classList.remove('plv-waiting-dots');
       $('min-state').textContent = '';
     }
+    resetAudioPlayer();
     S.current = null;
     setView('home');
     await refreshList();
@@ -1886,8 +1907,198 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
       toast(t('已在访达中打开', 'Revealed in Finder'));
     }).catch(function (e) { toast((e && e.message) || ''); });
   });
+  // ---------- audio player ----------
+  var SPEEDS = [1, 1.25, 1.5, 2];
+  function fmtSpeed(v) { return (Math.round(v * 100) / 100) + '×'; }
+  function audioEl() { return $('audio-el'); }
+  function audioPlayIcon() {
+    var el = audioEl();
+    var playing = S.player.ready && !el.paused && !el.ended;
+    var use = $('btn-audio-play').querySelector('use');
+    if (use) use.setAttribute('href', playing ? '#i-pause' : '#i-play');
+    $('btn-audio-play').setAttribute('aria-label', playing ? t('暂停', 'Pause') : t('播放', 'Play'));
+  }
+  function updateSpeedUi() {
+    var sp = S.player.speed;
+    var txt = fmtSpeed(sp);
+    var label = t('倍速 ', 'Speed ') + txt;
+    $('audio-speed').textContent = txt;
+    $('audio-speed').setAttribute('aria-label', label);
+    $('audio-speed').title = label;
+    var el = audioEl();
+    try {
+      el.defaultPlaybackRate = sp;
+      el.playbackRate = sp;
+      el.preservesPitch = true;
+      if ('webkitPreservesPitch' in el) el.webkitPreservesPitch = true;
+    } catch (e) { /* ignore */ }
+  }
+  function setAudioSeek(pct, curText) {
+    pct = Math.max(0, Math.min(100, pct));
+    var seek = $('audio-seek');
+    seek.value = String(Math.round(pct * 10));
+    seek.style.setProperty('--plv-prog', pct.toFixed(1) + '%');
+    if (curText !== undefined) $('p-cur').textContent = curText;
+  }
+  function updateAudioProgress() {
+    var el = audioEl();
+    var p = S.player;
+    if (!p.ready) { setAudioSeek(0, '00:00'); return; }
+    var dur = isFinite(el.duration) && el.duration > 0 ? el.duration : 0;
+    if (!dur) dur = (S.current && S.current.meta.durationSec) || 0;
+    if (p.seeking) return;
+    var cur = Math.max(0, Math.min(dur || 0, el.currentTime || 0));
+    setAudioSeek(dur > 0 ? (cur / dur) * 100 : 0, fmtClock(cur));
+  }
+  function stopAudioTicker() {
+    if (S.player.raf) { cancelAnimationFrame(S.player.raf); S.player.raf = 0; }
+  }
+  function startAudioTicker() {
+    if (S.player.raf) return;
+    function tick() {
+      var el = audioEl();
+      if (el.paused || el.ended) { S.player.raf = 0; return; }
+      updateAudioProgress();
+      S.player.raf = requestAnimationFrame(tick);
+    }
+    S.player.raf = requestAnimationFrame(tick);
+  }
+  function resetAudioPlayer() {
+    var p = S.player;
+    p.token++;
+    stopAudioTicker();
+    var el = audioEl();
+    try { el.pause(); } catch (e) { /* ignore */ }
+    try { el.removeAttribute('src'); el.load(); } catch (e) { /* ignore */ }
+    if (p.url) { try { URL.revokeObjectURL(p.url); } catch (e) { /* ignore */ } }
+    p.id = ''; p.url = ''; p.loading = false; p.ready = false; p.error = ''; p.errorCode = '';
+    p.pendingPlay = false; p.seeking = false;
+    $('btn-audio-play').classList.remove('plv-loading');
+    $('audio-seek').disabled = true;
+    setAudioSeek(0, '00:00');
+    audioPlayIcon();
+  }
+  function preloadAudio(id) {
+    if (!id) return;
+    var p = S.player;
+    if (p.id === id && (p.loading || p.ready)) return;
+    resetAudioPlayer();
+    p.id = id;
+    p.loading = true;
+    p.error = '';
+    p.errorCode = '';
+    var token = ++p.token;
+    $('btn-audio-play').classList.add('plv-loading');
+    (async function () {
+      try {
+        var meta = await svc('get_audio', { id: id });
+        if (token !== S.player.token || !S.current || S.current.meta.id !== id) return;
+        var size = Number(meta.size) || 0;
+        var chunkSize = Number(meta.chunkSize) || 262144;
+        var chunks = [];
+        var offset = 0;
+        while (offset < size) {
+          var part = await svc('get_audio_chunk', { id: id, offset: offset, length: chunkSize });
+          if (token !== S.player.token || !S.current || S.current.meta.id !== id) return;
+          var raw = atob(part.base64 || '');
+          var arr = new Uint8Array(raw.length);
+          for (var i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+          if (arr.length) chunks.push(arr);
+          var next = Number(part.next);
+          if (part.done || !(next > offset)) break;
+          offset = next;
+        }
+        var blob = new Blob(chunks, { type: meta.mime || 'audio/wav' });
+        var url = URL.createObjectURL(blob);
+        if (token !== S.player.token || !S.current || S.current.meta.id !== id) { URL.revokeObjectURL(url); return; }
+        var el = audioEl();
+        p.url = url;
+        p.ready = true;
+        p.loading = false;
+        el.src = url;
+        updateSpeedUi();
+        $('audio-seek').disabled = false;
+        $('btn-audio-play').classList.remove('plv-loading');
+        if (p.pendingPlay) {
+          p.pendingPlay = false;
+          tryPlayAudio();
+        }
+      } catch (e) {
+        if (token !== S.player.token) return;
+        p.loading = false;
+        p.ready = false;
+        p.errorCode = (e && e.code) || '';
+        p.error = (e && e.message) || t('无法加载音频', 'Could not load audio');
+        $('btn-audio-play').classList.remove('plv-loading');
+        if (p.pendingPlay) { p.pendingPlay = false; toast(p.error); }
+      }
+    })();
+  }
+  function tryPlayAudio() {
+    var el = audioEl();
+    if (!S.player.ready) return;
+    if (el.ended || (isFinite(el.duration) && el.duration > 0 && el.currentTime >= el.duration - 0.05)) el.currentTime = 0;
+    try {
+      var pr = el.play();
+      if (pr && typeof pr.catch === 'function') {
+        pr.catch(function () { toast(t('播放失败，请再点一次播放', 'Playback failed — click play again')); });
+      }
+    } catch (e) { toast(t('播放失败，请再点一次播放', 'Playback failed — click play again')); }
+  }
   $('btn-audio-play').addEventListener('click', function () {
-    if (S.current) toast(t('试听暂未接入，可在访达中打开音频文件', 'In-panel playback is not wired yet — open the audio file in Finder'));
+    if (!S.current) return;
+    var p = S.player;
+    var id = S.current.meta.id;
+    if (!p.ready) {
+      if (p.id === id && p.loading) { p.pendingPlay = true; return; }
+      if (p.id === id && p.error && p.errorCode === 'no_audio') { toast(p.error); return; }
+      p.pendingPlay = true;
+      preloadAudio(id);
+      return;
+    }
+    var el = audioEl();
+    if (el.paused || el.ended) tryPlayAudio();
+    else el.pause();
+  });
+  $('audio-el').addEventListener('play', function () { audioPlayIcon(); startAudioTicker(); });
+  $('audio-el').addEventListener('pause', function () { audioPlayIcon(); stopAudioTicker(); updateAudioProgress(); });
+  $('audio-el').addEventListener('ended', function () { audioPlayIcon(); stopAudioTicker(); updateAudioProgress(); });
+  $('audio-el').addEventListener('error', function () {
+    if (!S.player.ready) return;
+    S.player.ready = false;
+    S.player.loading = false;
+    S.player.error = t('音频无法播放', 'Audio cannot be played');
+    $('btn-audio-play').classList.remove('plv-loading');
+    stopAudioTicker();
+    audioPlayIcon();
+    toast(S.player.error);
+  });
+  $('audio-speed').addEventListener('click', function () {
+    var idx = SPEEDS.indexOf(S.player.speed);
+    S.player.speed = SPEEDS[(idx + 1) % SPEEDS.length];
+    updateSpeedUi();
+  });
+  $('audio-seek').addEventListener('pointerdown', function () { S.player.seeking = true; });
+  $('audio-seek').addEventListener('input', function () {
+    var p = S.player;
+    var el = audioEl();
+    var val = Number(this.value) || 0;
+    var pct = Math.max(0, Math.min(100, val / 10));
+    this.style.setProperty('--plv-prog', pct.toFixed(1) + '%');
+    if (!p.ready) return;
+    var dur = isFinite(el.duration) && el.duration > 0 ? el.duration : ((S.current && S.current.meta.durationSec) || 0);
+    if (dur > 0) {
+      el.currentTime = (pct / 100) * dur;
+      $('p-cur').textContent = fmtClock(el.currentTime);
+    }
+  });
+  function finishSeek() { S.player.seeking = false; updateAudioProgress(); }
+  $('audio-seek').addEventListener('change', finishSeek);
+  $('audio-seek').addEventListener('pointerup', finishSeek);
+  $('audio-seek').addEventListener('pointercancel', finishSeek);
+  window.addEventListener('blur', finishSeek);
+  window.addEventListener('beforeunload', function () {
+    if (S.player.url) { try { URL.revokeObjectURL(S.player.url); } catch (e) { /* ignore */ } }
   });
   $('d-title').addEventListener('change', async function () {
     if (!S.current) return;

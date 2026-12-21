@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
 import { transcribeMeeting } from './asr.mjs';
+import { preparePlayback, readPlaybackChunk } from './audio.mjs';
 import { initRecorder, pauseRecording, recordingStatus, resumeRecording, setRecorderNotifier, startRecording, stopRecording } from './capture.mjs';
 import { exportMeeting } from './export.mjs';
 import { assetStatus, ensureAssets } from './models.mjs';
@@ -231,6 +232,24 @@ const TOOLS = [
     },
   },
   {
+    name: 'get_audio',
+    description: 'Prepare a local playback copy of a meeting recording and return its size, duration and MIME type.',
+    inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
+  },
+  {
+    name: 'get_audio_chunk',
+    description: 'Read one base64 chunk of a prepared meeting playback file.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string' },
+        offset: { type: 'number' },
+        length: { type: 'number' },
+      },
+      required: ['id', 'offset'],
+    },
+  },
+  {
     name: 'export_meeting',
     description: 'Export a meeting to a file (md, docx, txt, srt) under ~/Downloads/Palaver and reveal it in Finder.',
     inputSchema: {
@@ -334,6 +353,22 @@ async function callTool(name, args = {}) {
     case 'save_minutes': {
       const meta = writeMinutes(args.id, args.markdown ?? '');
       return ok({ meta });
+    }
+    case 'get_audio': {
+      const rec = recordingStatus();
+      if (rec.active && rec.meetingId === args.id) return fail('recording_active', '正在录音，结束后才能试听');
+      try {
+        return ok(await preparePlayback(args.id));
+      } catch (err) {
+        return fail(err.code || 'audio_failed', err.message || String(err));
+      }
+    }
+    case 'get_audio_chunk': {
+      try {
+        return ok(await readPlaybackChunk(args.id, args.offset, args.length));
+      } catch (err) {
+        return fail(err.code || 'audio_failed', err.message || String(err));
+      }
     }
     case 'export_meeting': {
       try {
