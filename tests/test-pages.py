@@ -176,9 +176,11 @@ SUITE_FLOW = r"""
     assert('audio card shows duration', q('#p-dur').textContent === '00:04', q('#p-dur').textContent);
 
     // --- audio playback / speed / seek ---
-    const ready = await waitFor(() => !q('#audio-seek').disabled && !!q('#audio-el').getAttribute('src'), 15000, 100);
-    assert('audio preloads automatically on detail open', !!ready && !q('#btn-audio-play').classList.contains('plv-loading'), JSON.stringify({ ready: !!ready, cls: q('#btn-audio-play').className, err: window.__errors }));
+    await wait(400);
+    assert('audio does not load or ask permission on detail open', !q('#audio-el').getAttribute('src') && q('#audio-seek').disabled && !q('#btn-audio-play').classList.contains('plv-loading'), JSON.stringify({ src: q('#audio-el').getAttribute('src'), seekDisabled: q('#audio-seek').disabled, cls: q('#btn-audio-play').className }));
     q('#btn-audio-play').click();
+    const ready = await waitFor(() => !q('#audio-seek').disabled && !!q('#audio-el').getAttribute('src'), 15000, 100);
+    assert('audio loads after play click', !!ready && !q('#btn-audio-play').classList.contains('plv-loading'), JSON.stringify({ ready: !!ready, cls: q('#btn-audio-play').className, err: window.__errors }));
     const playing = await waitFor(() => !q('#audio-el').paused && q('#audio-el').currentTime > 0.03, 5000, 100);
     assert('play button starts real playback', !!playing, JSON.stringify({ paused: q('#audio-el').paused, t: q('#audio-el').currentTime, dur: q('#audio-el').duration, readyState: q('#audio-el').readyState, toasts: window.__tlog }));
     assert('play button switches to pause icon', q('#btn-audio-play use').getAttribute('href') === '#i-pause', q('#btn-audio-play use').getAttribute('href'));

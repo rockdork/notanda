@@ -48,7 +48,7 @@
 
 | 形态 | 清单位置 | 说明 |
 |---|---|---|
-| 录音笔面板 | `contributes.apps[id=notanda]`，`ui: pro.mira/ui/app.html`，`scope: session`，`surfaces: [desktop, web]`，`status: true` | 三屏：首页（「开始录音」+ 最近录音列表，每项 `⋯` 菜单含重命名/导出/删除；深色随宿主）/ 录制页（标题/日期 + 圆角控制卡：点状进度线、计时、暂停/继续/结束 + 纪要/逐字稿 Tab）/ 详情页（可改名标题、日期/人数、在访达中显示/删除；上方音频控制条支持预加载、播放/暂停、拖动进度、1×/1.25×/1.5×/2× 倍速，下方「纪要 / 时间轴」互斥 Tab；纪要空态/预览/按需编辑与取消保存，时间轴完整逐字稿且说话人序号使用主题强调色；单滚动条 + 签名防闪烁） |
+| 录音笔面板 | `contributes.apps[id=notanda]`，`ui: pro.mira/ui/app.html`，`scope: session`，`surfaces: [desktop, web]`，`status: true` | 三屏：首页（「开始录音」+ 最近录音列表，每项 `⋯` 菜单含重命名/导出/删除；深色随宿主）/ 录制页（标题/日期 + 圆角控制卡：点状进度线、计时、暂停/继续/结束 + 纪要/逐字稿 Tab）/ 详情页（可改名标题、日期/人数、在访达中显示/删除；上方音频控制条在点击播放时才加载，支持播放/暂停、拖动进度、1×/1.25×/1.5×/2× 倍速，下方「纪要 / 时间轴」互斥 Tab；纪要空态/预览/按需编辑与取消保存，时间轴完整逐字稿且说话人序号使用主题强调色；单滚动条 + 签名防闪烁） |
 | 服务 | `extensions["pro.mira"].services[id=notanda-core]`，`.mcp.json` 里 `node pro.mira/service/server.mjs` | 页面通过 `space.service.call('notanda-core', tool, args)` 调用，服务 idle 120 秒后由宿主回收 |
 
 清单权限：`host:service`、`session:prompt`；`requires: { host: local, os: [darwin] }`。
@@ -132,6 +132,8 @@
   - 同日再追加：详情页页签行右侧收纳「重新转写」（小号描边胶囊，仅已有逐字稿时出现，不再单独占一行）；时间轴空态「开始转写」与纪要空态「手动写纪要」统一为同款小号描边按钮；回归断言同步更新（总数仍为 127 项）。
 
 - **2026-12-22**：恢复插件可用（Mira 上午重启导致 `plugin dev` 挂载丢失，重新 `plugin dev .`）；新增「导入音频转写」（首页按钮 + 分块上传 + 进度条 + `afconvert` 转换 + 自动转写，WAV/M4A 实测转写通过）；导出升级为按「纪要 / 逐字稿 / 全部」分组选择，详情页新增导出按钮，缺内容时选项置灰，文件名带 `-纪要` / `-逐字稿` 后缀；`wavInfo` 兼容 `WAVE_FORMAT_EXTENSIBLE` 并在导入时规范化标准 PCM 头；页面回归扩到 146 项（新增 import 套件 18 项、导出分组断言；empty-models 16 / flow 83 / history 21 / switch 6 / unbound 2）。
+
+- **2026-12-22（试听按需加载）**：进入详情页不再自动调用 `get_audio`，避免未点击播放就弹出 Mira 写权限授权；音频仅在点击播放时由播放入口按需加载，首次加载仍按 `get_audio` 的写工具属性请求授权。页面回归更新为 147 项（新增「进详情不加载、不请求授权，点击播放后再加载并播放」断言）。
 
 - **2026-12-22（命名迁移）**：英文名定为 **Notanda**（曾用名 Palaver），中文名「录音笔」不变；平台 id `palaver` → `notanda`，MCP 服务 `palaver-core` → `notanda-core`，会议目录 `~/Palaver` → `~/Notanda`，应用支持与模型目录 `~/Library/Application Support/Palaver` → `.../Notanda`，导出目录 `~/Downloads/Palaver` → `~/Downloads/Notanda`，采集 helper `palaver-capture` → `notanda-capture`，项目目录 `notanda-mira`。旧目录数据与模型已原样复制到新路径并校验一致，旧目录已移入废纸篓；测试与页面调用同步改用 `NOTANDA_*` 环境变量和 `notanda-core`。另修复插件打包后 `notanda-capture` 丢失可执行位导致权限检测 `EACCES` 的问题（服务启动时自动恢复 755）。
 

@@ -1623,7 +1623,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
       renderDetail(false);
       if (!sameMeeting) {
         setDetailTab(S.detailTab);
-        preloadAudio(id);
       }
     } catch (e) {
       if (req !== S.openReq) return;
@@ -2217,8 +2216,8 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     if (!p.ready) {
       if (p.id === id && p.loading) { p.pendingPlay = true; return; }
       if (p.id === id && p.error && p.errorCode === 'no_audio') { toast(p.error); return; }
-      p.pendingPlay = true;
       preloadAudio(id);
+      p.pendingPlay = true;
       return;
     }
     var el = audioEl();
