@@ -21,7 +21,7 @@ import {
   writeMinutes, writeTranscript,
 } from './store.mjs';
 
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 
 function log(...args) {
   process.stderr.write(`[notanda-core] ${args.map(String).join(' ')}\n`);

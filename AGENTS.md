@@ -1,22 +1,9 @@
-> 🔴 **本仓只是工作区的一部分——公共内容在上一层 `~/Projects/`，不在这里。**
->
-> **每次对话开始，先读 `~/Projects/AGENTS.md`（工作区红线）。** 其余按场景往上找：
->
-> | 我正在做 | 去上层 `~/Projects/` 找 |
-> |---|---|
-> | commit / push / 发版 / 双推 | `infra/remotes.md` + `scripts/publish.sh` |
-> | 部署 / nginx / systemd / 换服务器 | `infra/server.md`（另见 `AGENTS.md` 部署红线） |
-> | 建仓 / token / SSH key / 远端地址 | `infra/remotes.md` |
-> | 新建项目 / 接入新仓 / 换机器 | `AGENTS.md` §九 |
-> | 拿不准某个做法是否被禁止 | `AGENTS.md` |
-> | 跨产品规划 / 动到别处 | `docs/` |
-> | 做插件 / 插件命名·版本·发版 | `docs/plugin-standard.md` |
-> | 建新项目 / 自研项目命名·版本·发布·部署 / 新项目接入 | `docs/app-standard.md` |
+> 本仓是一个本地多项目工作区的一部分；通用规则在上层工作区，本文件只写本仓专属约束。
 
 # AGENTS.md · notanda-mira（录音笔）
 
 > Mira 插件「录音笔」：本机录制（麦克风 + 系统声音）→ 本地转写（SenseVoice + 说话人分离）→ 会话智能体写纪要。
-> 产品规格 [docs/PRD.md](docs/PRD.md)，使用说明 [README.md](README.md)，通用插件规则见 [plugin-standard](../docs/plugin-standard.md)。
+> 产品规格 [docs/PRD.md](docs/PRD.md)，使用说明 [README.md](README.md)，插件通用规则遵循上层工作区的插件规范。
 
 ## 布局
 
@@ -26,7 +13,7 @@ plugin.json                 插件清单：name=notanda，版本真源；app not
 package.json                版本同步 + 脚本（build:native / check / dev / dev:off / pack / smoke）
 native/capture.swift        macOS 采集 helper 源码（ScreenCaptureKit 系统音频 + CoreAudio 麦克风，双轨 WAV）
 scripts/build-native.mjs    编译 native/capture.swift -> pro.mira/bin/notanda-capture
-pro.mira/icon.png           插件图标 256×256
+pro.mira/icon.png           插件图标 512×512
 pro.mira/service/           宿主无关的 Node 服务（零 npm 依赖）
   server.mjs                MCP stdio 服务：工具注册、状态推送、任务队列
   paths.mjs                 路径真源（会议目录 / 应用支持目录 / env 覆盖）

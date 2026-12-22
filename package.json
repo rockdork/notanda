@@ -1,6 +1,6 @@
 {
   "name": "notanda-plugin",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Notanda (录音笔) — local recording, speaker-labeled transcription and minutes drafting for Mira.",
   "license": "MIT",
