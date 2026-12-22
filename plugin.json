@@ -8,6 +8,7 @@
       "displayName": "Notanda",
       "displayNameZh": "录音笔",
       "icon": "pro.mira/icon.png",
+      "cover": "pro.mira/cover.png",
       "requires": {
         "host": "local",
         "os": [
