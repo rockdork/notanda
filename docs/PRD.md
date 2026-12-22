@@ -137,3 +137,5 @@
 
 - **2026-12-22（命名迁移）**：英文名定为 **Notanda**（曾用名 Palaver），中文名「录音笔」不变；平台 id `palaver` → `notanda`，MCP 服务 `palaver-core` → `notanda-core`，会议目录 `~/Palaver` → `~/Notanda`，应用支持与模型目录 `~/Library/Application Support/Palaver` → `.../Notanda`，导出目录 `~/Downloads/Palaver` → `~/Downloads/Notanda`，采集 helper `palaver-capture` → `notanda-capture`，项目目录 `notanda-mira`。旧目录数据与模型已原样复制到新路径并校验一致，旧目录已移入废纸篓；测试与页面调用同步改用 `NOTANDA_*` 环境变量和 `notanda-core`。另修复插件打包后 `notanda-capture` 丢失可执行位导致权限检测 `EACCES` 的问题（服务启动时自动恢复 755）。
 
+- **2026-12-22（市场封面与界面细节）**：新增 Mira 市场封面 `pro.mira/cover.png`（1200×675，暖米底 + 深松绿 + 琥珀金点 + 宋体标题）并在 `plugin.json` 的 `extensions["pro.mira"].cover` 引用；界面细节统一封面视觉语言：首页顶栏改为透明底 N 字声波线性标记 + 「录音笔 / NOTANDA」副标，空态加入 N 标记与宋体标题，最近录音状态改为浅染胶囊，列表音波图标与详情/录制关键标题统一主题色与宋体；详情页音频控制条改为轻量白卡、播放按钮与进度条描边收细，顶部次级操作从黑底胶囊降为描边胶囊，说话人序号保留主题色并加柔光环；弹窗、导出面板、菜单与滚动条同步收敛圆角、留白与阴影。页面回归 147 项全部通过（`npm run check` 页面 hash `43f86645882040c5`）。
+
