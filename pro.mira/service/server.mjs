@@ -1,4 +1,4 @@
-// palaver-core — local MCP service for the Palaver (录音笔) Mira plugin.
+// notanda-core — local MCP service for the Notanda (录音笔) Mira plugin.
 //
 // Mira starts this process on demand (extensions["pro.mira"].services) and talks
 // MCP over stdio: newline-delimited JSON-RPC. Long work (downloads, transcription)
@@ -24,7 +24,7 @@ import {
 const VERSION = '0.1.0';
 
 function log(...args) {
-  process.stderr.write(`[palaver-core] ${args.map(String).join(' ')}\n`);
+  process.stderr.write(`[notanda-core] ${args.map(String).join(' ')}\n`);
 }
 
 // ---------------------------------------------------------------- JSON-RPC I/O
@@ -305,7 +305,7 @@ const TOOLS = [
   },
   {
     name: 'export_meeting',
-    description: 'Export a meeting (all, minutes only, or transcript only) to a file (md, docx, txt, srt) under ~/Downloads/Palaver and reveal it in Finder.',
+    description: 'Export a meeting (all, minutes only, or transcript only) to a file (md, docx, txt, srt) under ~/Downloads/Notanda and reveal it in Finder.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -449,7 +449,7 @@ async function callTool(name, args = {}) {
     case 'export_meeting': {
       try {
         const res = exportMeeting(args.id, args.format || 'md', args.scope || 'all');
-        if (!process.env.PALAVER_NO_REVEAL) {
+        if (!process.env.NOTANDA_NO_REVEAL) {
           spawn('/usr/bin/open', ['-R', res.path], { stdio: 'ignore', detached: true }).unref();
         }
         return ok(res);
@@ -500,7 +500,7 @@ async function handle(msg) {
     return {
       protocolVersion,
       capabilities: { tools: { listChanged: false } },
-      serverInfo: { name: 'palaver', version: VERSION },
+      serverInfo: { name: 'notanda', version: VERSION },
     };
   }
   if (method === 'notifications/initialized' || method === 'notifications/cancelled') return undefined;

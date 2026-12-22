@@ -1,4 +1,4 @@
-// Meeting storage: plain folders and files under ~/Palaver, so the data
+// Meeting storage: plain folders and files under ~/Notanda, so the data
 // stays readable and portable outside Mira.
 //
 //   <MEETINGS_DIR>/<id>/

@@ -9,6 +9,11 @@ import { CAPTURE_BIN, STATE_DIR, ensureDir } from './paths.mjs';
 import { createMeeting, meetingDir, patchMeta, readMeta } from './store.mjs';
 import { wavInfo } from './wav.mjs';
 
+// Plugin packs don't always preserve the executable bit; restore it before spawning.
+try {
+  if (fs.existsSync(CAPTURE_BIN) && !(fs.statSync(CAPTURE_BIN).mode & 0o111)) fs.chmodSync(CAPTURE_BIN, 0o755);
+} catch { /* the permission check reports a missing helper later */ }
+
 const STATE_FILE = path.join(STATE_DIR, 'recording.json');
 
 let active = null; // { meetingId, proc, startedAt, tracks, source, paused, pausedAt, pausedTotal, levels }

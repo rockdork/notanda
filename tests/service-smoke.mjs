@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// End-to-end smoke test for the palaver-core service, without Mira.
+// End-to-end smoke test for the notanda-core service, without Mira.
 // Spawns the service over stdio, walks record -> transcribe -> read back.
 //
 // Usage: node tests/service-smoke.mjs [--play <wav>]
-// Env: PALAVER_DIR / PALAVER_APP_DIR (defaults to .tmp inside the repo)
+// Env: NOTANDA_DIR / NOTANDA_APP_DIR (defaults to .tmp inside the repo)
 
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
@@ -32,7 +32,7 @@ function seed(src, dest) {
   }
 }
 // Prefer the already-installed real app-support assets; fall back to a cache under ../.tmp.
-const installed = path.join(os.homedir(), 'Library', 'Application Support', 'Palaver');
+const installed = path.join(os.homedir(), 'Library', 'Application Support', 'Notanda');
 seed(path.join(installed, 'runtime', 'bin'), path.join(appDir, 'runtime', 'bin'));
 seed(path.join(installed, 'runtime', 'lib'), path.join(appDir, 'runtime', 'lib'));
 for (const rel of ['model.int8.onnx', 'tokens.txt', 'campplus.onnx', 'pyannote/model.int8.onnx']) {
@@ -54,8 +54,8 @@ const server = spawn(process.execPath, [path.join(root, 'pro.mira', 'service', '
   env: {
     ...process.env,
     PLUGIN_ROOT: root,
-    PALAVER_DIR: meetingsDir,
-    PALAVER_APP_DIR: appDir,
+    NOTANDA_DIR: meetingsDir,
+    NOTANDA_APP_DIR: appDir,
   },
   stdio: ['pipe', 'pipe', 'pipe'],
 });
@@ -111,7 +111,7 @@ async function waitJob() {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const init = await rpc('initialize', { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'smoke', version: '1' } });
-assert.equal(init.serverInfo.name, 'palaver');
+assert.equal(init.serverInfo.name, 'notanda');
 const tools = await rpc('tools/list', {});
 assert.ok(tools.tools.length >= 10);
 

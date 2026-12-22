@@ -1,4 +1,4 @@
-// Meeting export: plain files in ~/Downloads/Palaver (or PALAVER_EXPORT_DIR).
+// Meeting export: plain files in ~/Downloads/Notanda (or NOTANDA_EXPORT_DIR).
 // Zero npm dependencies: Markdown, text, SRT, and a minimal OOXML .docx zip.
 
 import fs from 'node:fs';

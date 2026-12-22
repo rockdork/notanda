@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Palaver</title>
+<title>Notanda</title>
 <style>
 :root {
   color-scheme: light dark;
@@ -674,7 +674,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 (function () {
   'use strict';
 
-  var SERVICE = 'palaver-core';
+  var SERVICE = 'notanda-core';
 
   // ---------- i18n ----------
   function isZh() {
@@ -896,8 +896,8 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 
   // ---------- static language ----------
   function applyStaticLang() {
-    $('brand-name').textContent = t('录音笔', 'Palaver');
-    $('rec-brand').textContent = t('录音笔', 'Palaver');
+    $('brand-name').textContent = t('录音笔', 'Notanda');
+    $('rec-brand').textContent = t('录音笔', 'Notanda');
     $('hero-tip').textContent = t('开始录音', 'Start recording');
     $('import-label').textContent = t('导入音频', 'Import audio');
     $('btn-import').title = t('导入音频转写', 'Import audio for transcription');
@@ -1952,7 +1952,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
   async function doSendToAgent() {
     if (!S.current) return;
     if (!S.bound) {
-      toast(t('请先在会话里打开「录音笔」，再从会话右侧栏进入', 'Open Palaver from a session first'));
+      toast(t('请先在会话里打开「录音笔」，再从会话右侧栏进入', 'Open Notanda from a session first'));
       return;
     }
     if (S.minutesDirty) await saveMinutes(false);
@@ -2023,7 +2023,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     if (!S.current) return;
     var ok = await openModal({
       title: t('删除这段录音？', 'Delete this recording?'),
-      text: t('会移到 ~/Palaver/.trash，之后还能找回。', 'It moves to ~/Palaver/.trash and can still be recovered.'),
+      text: t('会移到 ~/Notanda/.trash，之后还能找回。', 'It moves to ~/Notanda/.trash and can still be recovered.'),
       okText: t('删除', 'Delete'),
       danger: true,
     });
@@ -2295,7 +2295,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
       if (rec && rec.active) {
         var elapsed = rec.elapsedSec + (rec.paused ? 0 : (Date.now() - S.statusFetchedAt) / 1000);
         var txt = (rec.paused ? '⏸ ' : '● ') + fmtClock(elapsed);
-        space.ui.status(txt, t('录音笔录音中 · ', 'Palaver recording · ') + txt);
+        space.ui.status(txt, t('录音笔录音中 · ', 'Notanda recording · ') + txt);
       } else {
         space.ui.status('', '');
       }
@@ -2315,7 +2315,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     watchHostTheme();
     applyStaticLang();
     S.bound = isSessionBound();
-    try { if (window.space && space.ui && space.ui.title) space.ui.title(t('录音笔', 'Palaver')); } catch (e) {}
+    try { if (window.space && space.ui && space.ui.title) space.ui.title(t('录音笔', 'Notanda')); } catch (e) {}
     startWaveLoop();
     await refreshStatus();
     await refreshList();

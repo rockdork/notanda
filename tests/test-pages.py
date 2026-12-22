@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Headless Chrome regression for the Palaver page, wired to the real
+"""Headless Chrome regression for the Notanda page, wired to the real
 MCP service process (pro.mira/service/server.mjs) through a small HTTP bridge.
 
 The page runs in headless Chrome; `window.space` is stubbed to mirror Mira's
@@ -8,7 +8,7 @@ records what the page tried to send). Every service call goes to the real
 service with throwaway data dirs under .tmp/page-test.
 
 Usage: python3 tests/test-pages.py       (needs Google Chrome + models under
-~/Library/Application Support/Palaver, or previously downloaded ones)
+~/Library/Application Support/Notanda, or previously downloaded ones)
 """
 import http.server
 import json
@@ -33,8 +33,8 @@ CHROME = os.environ.get(
 )
 TMP = os.path.join(ROOT, ".tmp", "page-test")
 HOME = os.path.expanduser("~")
-REAL_APP = os.path.join(HOME, "Library", "Application Support", "Palaver")
-TEST_WAV = os.environ.get("PALAVER_TEST_WAV") or os.path.join(ROOT, "tests", "fixtures", "zh.wav")
+REAL_APP = os.path.join(HOME, "Library", "Application Support", "Notanda")
+TEST_WAV = os.environ.get("NOTANDA_TEST_WAV") or os.path.join(ROOT, "tests", "fixtures", "zh.wav")
 
 STUB = r"""
 <script>
@@ -94,7 +94,7 @@ window.addEventListener('load', async function(){
     }
   }
   function typeInto(el, text){ el.value = text; el.dispatchEvent(new Event('input', { bubbles: true })); }
-  const call = (tool, args) => window.space.service.call('palaver-core', tool, args || {});
+  const call = (tool, args) => window.space.service.call('notanda-core', tool, args || {});
   window.__tlog = [];
   const toastEl = q('#toast');
   if (toastEl) {
@@ -643,7 +643,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
-        if os.environ.get("PALAVER_TEST_DEBUG"):
+        if os.environ.get("NOTANDA_TEST_DEBUG"):
             print("GET", self.path, flush=True)
         if self.path.startswith("/app.html"):
             self._send(200, self.server.state.suite_html, "text/html")
@@ -659,7 +659,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if self.path == "/call":
             try:
                 req = json.loads(raw)
-                if req.get("service") != "palaver-core":
+                if req.get("service") != "notanda-core":
                     self._send(200, json.dumps({"content": [{"type": "text", "text": json.dumps({"ok": False, "error": {"code": "service_not_found", "message": "unknown service"}})}]}))
                     return
                 res = st.rpc.call(req.get("tool"), req.get("args") or {})
@@ -760,10 +760,10 @@ def run_suite(httpd, name, app_ready, body, bound=True, listen=False, seed_fn=No
         "HOME": HOME,
         "TMPDIR": tempfile.gettempdir(),
         "PLUGIN_ROOT": ROOT,
-        "PALAVER_DIR": data_dir,
-        "PALAVER_APP_DIR": app_dir,
-        "PALAVER_EXPORT_DIR": os.path.join(base, "exports"),
-        "PALAVER_NO_REVEAL": "1",
+        "NOTANDA_DIR": data_dir,
+        "NOTANDA_APP_DIR": app_dir,
+        "NOTANDA_EXPORT_DIR": os.path.join(base, "exports"),
+        "NOTANDA_NO_REVEAL": "1",
     }
     st.rpc = Rpc(env)
     st.sent = []
@@ -788,7 +788,7 @@ def run_suite(httpd, name, app_ready, body, bound=True, listen=False, seed_fn=No
     log_path = os.path.join(TMP, "chrome-%s.log" % name)
     log_f = open(log_path, "w")
     proc = subprocess.Popen(args, stdout=log_f, stderr=log_f)
-    ok = st.result_evt.wait(int(os.environ.get("PALAVER_TEST_TIMEOUT", "150")))
+    ok = st.result_evt.wait(int(os.environ.get("NOTANDA_TEST_TIMEOUT", "150")))
     log_f.close()
     proc.terminate()
     try:
