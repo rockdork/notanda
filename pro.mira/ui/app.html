@@ -14,7 +14,6 @@
   --plv-default-sub: #7c8781;
   --plv-default-line: #e6e4dc;
   --plv-default-blue: #2563eb;
-  --plv-serif: "Songti SC", "STSong", "Source Han Serif SC", "Noto Serif SC", "SimSun", serif;
   --plv-bg: var(--background, var(--plv-default-bg));
   --plv-card: var(--card, var(--plv-default-card));
   --plv-ink: var(--foreground, var(--plv-default-ink));
@@ -86,7 +85,7 @@
 :root[data-plv-theme="light"] { color-scheme: light; }
 
 html, body { height: 100%; margin: 0; overflow: hidden; background: var(--plv-bg); }
-body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif; font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; color: var(--plv-ink); }
+body { font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif); font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; color: var(--plv-ink); }
 ::selection { background: color-mix(in srgb, var(--plv-blue) 22%, transparent); }
 .plv-app, .plv-app *, .plv-app *::before, .plv-app *::after { box-sizing: border-box; }
 .plv-app { position: absolute; inset: 0; background: radial-gradient(820px 340px at 88% -90px, color-mix(in srgb, var(--plv-blue) 6%, var(--plv-bg)), var(--plv-bg) 72%); color: var(--plv-text); font-size: 14px; overflow: hidden; }
@@ -185,7 +184,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 .plv-mempty { text-align: center; padding: 46px 16px; color: var(--plv-sub); font-size: 12.5px; display: flex; flex-direction: column; align-items: center; gap: 6px; border: 1px dashed var(--plv-line); border-radius: 18px; background: color-mix(in srgb, var(--plv-card) 55%, transparent); }
 .plv-empty-mark { width: 34px; height: 34px; border-radius: 11px; background: var(--plv-panel); display: grid; place-items: center; color: var(--plv-sub); margin-bottom: 4px; }
 .plv-empty-mark svg { width: 18px; height: 18px; }
-.plv-mempty b { font-family: var(--plv-serif); color: var(--plv-ink); font-size: 18px; font-weight: 700; letter-spacing: -.1px; }
+.plv-mempty b { color: var(--plv-ink); font-size: 18px; font-weight: 700; letter-spacing: -.1px; }
 
 /* ---------- recording ---------- */
 .plv-v-rec { align-items: center; overflow-y: auto; padding: 0 30px 40px; }
@@ -200,7 +199,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 .plv-v-rec.plv-paused .plv-rec-eq i { animation-play-state: paused; opacity: .35; transform: scaleY(.45); }
 .plv-rec-wrap { width: 100%; max-width: 720px; padding: 8px 0 48px; }
 .plv-rec-head { margin-top: 8px; }
-.plv-rec-title { margin: 0; font-family: var(--plv-serif); font-size: 34px; line-height: 1.24; font-weight: 700; letter-spacing: -.3px; color: var(--plv-ink); word-break: break-word; }
+.plv-rec-title { margin: 0; font-size: 34px; line-height: 1.24; font-weight: 700; letter-spacing: -.3px; color: var(--plv-ink); word-break: break-word; }
 .plv-rec-date { margin-top: 9px; font-size: 12.5px; color: var(--plv-sub); font-variant-numeric: tabular-nums; letter-spacing: .15px; }
 .plv-rec-card { margin-top: 26px; background: linear-gradient(180deg, color-mix(in srgb, var(--plv-card) 94%, var(--plv-bg)), var(--plv-card)); border-radius: 20px; border: 1px solid var(--plv-line-soft); box-shadow: var(--plv-shadow-card); padding: 0 18px 0 24px; display: flex; align-items: center; gap: 15px; min-height: 88px; }
 .plv-rec-dots { flex: 1 1 auto; min-width: 30px; height: 9px; color: var(--plv-blue); background-image: radial-gradient(circle, currentColor 1.35px, transparent 1.65px); background-size: 7px 7px; background-position: 0 50%; background-repeat: repeat-x; animation: plv-march 1.15s linear infinite; opacity: calc(.62 + var(--plv-lvl) * .38); transition: opacity .12s linear; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%); }
@@ -243,7 +242,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 .plv-circle-btn svg { width: 15px; height: 15px; }
 .plv-circle-btn.plv-danger:hover { background: var(--plv-red-soft); color: var(--plv-red); border-color: var(--plv-red-line); }
 .plv-d-headmain { flex: 1 1 auto; min-width: 0; padding-top: 0; }
-.plv-d-title { display: block; width: 100%; border: 0; outline: none; background: transparent; padding: 3px 6px; margin-left: -6px; border-radius: 9px; font-family: var(--plv-serif); font-size: 26px; line-height: 1.26; font-weight: 700; letter-spacing: -.2px; color: var(--plv-ink); transition: background .15s, box-shadow .15s; }
+.plv-d-title { display: block; width: 100%; border: 0; outline: none; background: transparent; padding: 3px 6px; margin-left: -6px; border-radius: 9px; font-size: 26px; line-height: 1.26; font-weight: 700; letter-spacing: -.2px; color: var(--plv-ink); transition: background .15s, box-shadow .15s; }
 .plv-d-title:hover { background: var(--plv-hover); }
 .plv-d-title:focus { background: var(--plv-hover); box-shadow: 0 0 0 2px color-mix(in srgb, var(--plv-blue) 18%, transparent); }
 .plv-d-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 7px; padding-left: 1px; font-size: 12px; color: var(--plv-sub); font-variant-numeric: tabular-nums; }
@@ -308,7 +307,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 .plv-min-empty-ic { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 12px; background: var(--plv-blue-soft); color: var(--plv-blue); display: grid; place-items: center; margin-top: 1px; box-shadow: inset 0 0 0 1px var(--plv-blue-line); }
 .plv-min-empty-ic svg { width: 16px; height: 16px; }
 .plv-min-empty-main { flex: 1 1 auto; min-width: 0; }
-.plv-min-empty-title { font-family: var(--plv-serif); font-size: 19px; line-height: 1.35; font-weight: 700; letter-spacing: -.15px; color: var(--plv-ink); }
+.plv-min-empty-title { font-size: 19px; line-height: 1.35; font-weight: 700; letter-spacing: -.15px; color: var(--plv-ink); }
 .plv-min-empty-sub { margin-top: 6px; max-width: 460px; font-size: 12.5px; line-height: 1.75; color: var(--plv-sub); }
 .plv-min-empty-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
 .plv-min-box.plv-waiting .plv-min-empty-actions { display: none; }
@@ -324,7 +323,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 .plv-min-view { display: none; padding: 2px 0 12px; font-size: 14.5px; line-height: 1.85; letter-spacing: .05px; color: var(--plv-text); cursor: text; }
 .plv-min-view > :first-child { margin-top: 0; }
 .plv-min-view > :last-child { margin-bottom: 0; }
-.plv-min-view h1 { margin: 0 0 14px; font-family: var(--plv-serif); font-size: 21px; line-height: 1.4; font-weight: 700; letter-spacing: -.1px; color: var(--plv-ink); }
+.plv-min-view h1 { margin: 0 0 14px; font-size: 21px; line-height: 1.4; font-weight: 700; letter-spacing: -.1px; color: var(--plv-ink); }
 .plv-min-view h2 { display: flex; align-items: center; gap: 8px; margin: 22px 0 8px; font-size: 14.5px; line-height: 1.5; font-weight: 650; color: var(--plv-ink); }
 .plv-min-view h2::before { content: ""; width: 3px; height: 12px; border-radius: 2px; background: var(--plv-blue); flex: 0 0 auto; }
 .plv-min-view h3 { margin: 16px 0 5px; font-size: 13.5px; font-weight: 600; color: var(--plv-ink); }
