@@ -22,7 +22,135 @@
         {
           "id": "notanda-core",
           "mcp": "notanda-core",
-          "idleSec": 120
+          "idleSec": 120,
+          "tools": [
+            {
+              "name": "status",
+              "title": "Check status",
+              "titleZh": "\u67e5\u770b\u72b6\u6001",
+              "writes": false
+            },
+            {
+              "name": "start_recording",
+              "title": "Start recording",
+              "titleZh": "\u5f00\u59cb\u5f55\u97f3",
+              "writes": true
+            },
+            {
+              "name": "pause_recording",
+              "title": "Pause recording",
+              "titleZh": "\u6682\u505c\u5f55\u97f3",
+              "writes": true
+            },
+            {
+              "name": "resume_recording",
+              "title": "Resume recording",
+              "titleZh": "\u7ee7\u7eed\u5f55\u97f3",
+              "writes": true
+            },
+            {
+              "name": "stop_recording",
+              "title": "Stop recording",
+              "titleZh": "\u7ed3\u675f\u5f55\u97f3",
+              "writes": true
+            },
+            {
+              "name": "list_meetings",
+              "title": "List recordings",
+              "titleZh": "\u5217\u51fa\u5f55\u97f3",
+              "writes": false
+            },
+            {
+              "name": "get_meeting",
+              "title": "Read meeting",
+              "titleZh": "\u8bfb\u53d6\u4f1a\u8bae\u5185\u5bb9",
+              "writes": false
+            },
+            {
+              "name": "transcribe",
+              "title": "Transcribe audio",
+              "titleZh": "\u5f00\u59cb\u8f6c\u5199",
+              "writes": true
+            },
+            {
+              "name": "update_meeting",
+              "title": "Update meeting",
+              "titleZh": "\u4fee\u6539\u4f1a\u8bae\u4fe1\u606f",
+              "writes": true
+            },
+            {
+              "name": "save_minutes",
+              "title": "Save minutes",
+              "titleZh": "\u4fdd\u5b58\u7eaa\u8981",
+              "writes": true
+            },
+            {
+              "name": "import_audio_begin",
+              "title": "Begin audio import",
+              "titleZh": "\u5f00\u59cb\u5bfc\u5165\u97f3\u9891",
+              "writes": true
+            },
+            {
+              "name": "import_audio_chunk",
+              "title": "Upload audio chunk",
+              "titleZh": "\u4e0a\u4f20\u97f3\u9891\u5206\u7247",
+              "writes": true
+            },
+            {
+              "name": "import_audio_finish",
+              "title": "Finish audio import",
+              "titleZh": "\u5b8c\u6210\u5bfc\u5165\u97f3\u9891",
+              "writes": true
+            },
+            {
+              "name": "cancel_import",
+              "title": "Cancel import",
+              "titleZh": "\u53d6\u6d88\u5bfc\u5165",
+              "writes": true
+            },
+            {
+              "name": "get_audio",
+              "title": "Prepare audio preview",
+              "titleZh": "\u51c6\u5907\u8bd5\u542c\u97f3\u9891",
+              "writes": true
+            },
+            {
+              "name": "get_audio_chunk",
+              "title": "Read audio chunk",
+              "titleZh": "\u8bfb\u53d6\u8bd5\u542c\u97f3\u9891",
+              "writes": false
+            },
+            {
+              "name": "export_meeting",
+              "title": "Export meeting",
+              "titleZh": "\u5bfc\u51fa\u4f1a\u8bae\u6587\u4ef6",
+              "writes": true
+            },
+            {
+              "name": "delete_meeting",
+              "title": "Delete recording",
+              "titleZh": "\u5220\u9664\u5f55\u97f3",
+              "writes": true
+            },
+            {
+              "name": "reveal_meeting",
+              "title": "Reveal recording in Finder",
+              "titleZh": "\u5728\u8bbf\u8fbe\u4e2d\u663e\u793a\u5f55\u97f3",
+              "writes": true
+            },
+            {
+              "name": "prepare_models",
+              "title": "Download local models",
+              "titleZh": "\u4e0b\u8f7d\u672c\u5730\u8bed\u97f3\u6a21\u578b",
+              "writes": true
+            },
+            {
+              "name": "open_permission_settings",
+              "title": "Open permission settings",
+              "titleZh": "\u6253\u5f00\u6743\u9650\u8bbe\u7f6e",
+              "writes": true
+            }
+          ]
         }
       ],
       "contributes": {

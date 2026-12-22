@@ -483,7 +483,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     <header class="plv-topbar">
       <div class="plv-brand"><span class="plv-brand-ic"><svg><use href="#i-mic"/></svg></span><span id="brand-name">录音笔</span></div>
       <div class="plv-grow"></div>
-      <button class="plv-pill-ghost" id="btn-model-status" title="本地模型状态"><span class="plv-sdot plv-ok" id="model-dot"></span><span id="model-text">本地模型就绪</span></button>
+      <button class="plv-pill-ghost" id="btn-model-status" title="本地模型状态"><span class="plv-sdot" id="model-dot"></span><span id="model-text">正在连接…</span></button>
     </header>
     <main class="plv-home-wrap">
       <section class="plv-home-main">
@@ -1034,7 +1034,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     var a = S.status && S.status.assets;
     var dot = $('model-dot');
     var txt = $('model-text');
-    if (!a) { dot.className = 'plv-sdot plv-warn'; txt.textContent = t('模型未下载', 'Models missing'); return; }
+    if (!a) { dot.className = 'plv-sdot'; txt.textContent = t('正在连接…', 'Connecting…'); return; }
     var job = S.status.job;
     var preparing = job && job.kind === 'prepare' && job.state === 'running';
     if (preparing) {
