@@ -148,11 +148,11 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 .plv-home-main { flex: 0 0 auto; }
 .plv-home-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 .plv-file-input { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; opacity: 0; pointer-events: none; }
-.plv-home-import { height: 46px; padding: 0 16px; border-radius: 13px; background: var(--plv-card); border: 1px solid var(--plv-line); color: var(--plv-text); display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 550; box-shadow: 0 1px 2px var(--plv-shadow-card); transition: background .15s, border-color .15s, transform .12s, opacity .2s; }
-.plv-home-import:hover { background: var(--plv-hover); border-color: var(--plv-line); transform: translateY(-1px); }
-.plv-home-import:active { transform: translateY(0) scale(.985); }
+.plv-home-import { height: 34px; padding: 0 9px; border-radius: 8px; background: transparent; border: 0; color: var(--plv-sub); display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 500; box-shadow: none; transition: background .15s, color .15s, opacity .2s; }
+.plv-home-import:hover { background: var(--plv-hover); color: var(--plv-text); }
+.plv-home-import:active { transform: scale(.98); }
 .plv-home-import:disabled, .plv-home-rec:disabled { opacity: .5; pointer-events: none; }
-.plv-home-import svg { width: 16px; height: 16px; color: var(--plv-sub); }
+.plv-home-import svg { width: 14px; height: 14px; color: currentColor; }
 .plv-import-banner { background: var(--plv-blue-soft); border-color: var(--plv-blue-line); color: var(--plv-blue); }
 .plv-import-banner b { word-break: break-word; }
 .plv-import-banner .plv-job-bar { background: color-mix(in srgb, var(--plv-blue) 16%, transparent); }
