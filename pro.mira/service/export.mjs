@@ -7,6 +7,7 @@ import { EXPORT_DIR, ensureDir } from './paths.mjs';
 import { formatClock, formatDuration, getMeeting, localDateStamp, speakerLabel } from './store.mjs';
 
 export const EXPORT_FORMATS = ['md', 'docx', 'txt', 'srt'];
+export const EXPORT_SCOPES = ['all', 'minutes', 'transcript'];
 
 function cleanTitle(title) {
   const s = String(title || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
@@ -42,7 +43,7 @@ function markdownToPlain(md) {
   return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
-export function buildMarkdown(meeting, exportedAt = Date.now()) {
+export function buildMarkdown(meeting, exportedAt = Date.now(), scope = 'all') {
   const meta = meeting.meta;
   const stamp = localDateStamp(meta.createdAt || Date.now());
   const ex = localDateStamp(exportedAt);
@@ -53,25 +54,25 @@ export function buildMarkdown(meeting, exportedAt = Date.now()) {
     `- 时长：${formatDuration(meta.durationSec)}`,
     `- 导出时间：${ex.date} ${ex.time}`,
     '',
-    '## 纪要',
-    '',
-    minutesWithoutTitle(meeting.minutes, meta.title) || '（暂无纪要）',
-    '',
-    '## 逐字稿',
-    '',
   ];
-  if (!meeting.transcript.length) {
-    lines.push('（暂无逐字稿）');
-  } else {
-    for (const row of meeting.transcript) {
-      lines.push(`[${formatClock(row.start)}] ${speakerLabel(meta, row.speaker)}：${row.text}`);
-    }
+  if (scope !== 'transcript') {
+    lines.push('## 纪要', '', minutesWithoutTitle(meeting.minutes, meta.title) || '（暂无纪要）', '');
   }
-  lines.push('');
-  return lines.join('\n');
+  if (scope !== 'minutes') {
+    lines.push('## 逐字稿', '');
+    if (!meeting.transcript.length) {
+      lines.push('（暂无逐字稿）');
+    } else {
+      for (const row of meeting.transcript) {
+        lines.push(`[${formatClock(row.start)}] ${speakerLabel(meta, row.speaker)}：${row.text}`);
+      }
+    }
+    lines.push('');
+  }
+  return lines.join('\n').replace(/\n+$/, '\n');
 }
 
-export function buildText(meeting, exportedAt = Date.now()) {
+export function buildText(meeting, exportedAt = Date.now(), scope = 'all') {
   const meta = meeting.meta;
   const stamp = localDateStamp(meta.createdAt || Date.now());
   const ex = localDateStamp(exportedAt);
@@ -81,22 +82,22 @@ export function buildText(meeting, exportedAt = Date.now()) {
     `时长：${formatDuration(meta.durationSec)}`,
     `导出时间：${ex.date} ${ex.time}`,
     '',
-    '【纪要】',
-    '',
-    markdownToPlain(minutesWithoutTitle(meeting.minutes, meta.title)) || '（暂无纪要）',
-    '',
-    '【逐字稿】',
-    '',
   ];
-  if (!meeting.transcript.length) {
-    lines.push('（暂无逐字稿）');
-  } else {
-    for (const row of meeting.transcript) {
-      lines.push(`[${formatClock(row.start)}] ${speakerLabel(meta, row.speaker)}：${row.text}`);
-    }
+  if (scope !== 'transcript') {
+    lines.push('【纪要】', '', markdownToPlain(minutesWithoutTitle(meeting.minutes, meta.title)) || '（暂无纪要）', '');
   }
-  lines.push('');
-  return lines.join('\n');
+  if (scope !== 'minutes') {
+    lines.push('【逐字稿】', '');
+    if (!meeting.transcript.length) {
+      lines.push('（暂无逐字稿）');
+    } else {
+      for (const row of meeting.transcript) {
+        lines.push(`[${formatClock(row.start)}] ${speakerLabel(meta, row.speaker)}：${row.text}`);
+      }
+    }
+    lines.push('');
+  }
+  return lines.join('\n').replace(/\n+$/, '\n');
 }
 
 function srtClock(sec) {
@@ -183,27 +184,31 @@ function docxMinutes(markdown) {
   return out;
 }
 
-export function buildDocx(meeting, exportedAt = Date.now()) {
+export function buildDocx(meeting, exportedAt = Date.now(), scope = 'all') {
   const meta = meeting.meta;
   const stamp = localDateStamp(meta.createdAt || Date.now());
   const ex = localDateStamp(exportedAt);
   const body = [];
   body.push(docxPara(meta.title || meta.id, { bold: true, size: 40, after: 140 }));
   body.push(docxPara(`日期：${stamp.date} ${stamp.time}    时长：${formatDuration(meta.durationSec)}    导出：${ex.date} ${ex.time}`, { size: 18, color: '6B7280', after: 260 }));
-  body.push(docxPara('纪要', { bold: true, size: 30, before: 100, after: 130 }));
-  const minParas = docxMinutes(minutesWithoutTitle(meeting.minutes, meta.title));
-  if (minParas.length) body.push(...minParas);
-  else body.push(docxPara('（暂无纪要）', { size: 21, color: '6B7280' }));
-  body.push(docxPara('逐字稿', { bold: true, size: 30, before: 320, after: 130 }));
-  if (!meeting.transcript.length) {
-    body.push(docxPara('（暂无逐字稿）', { size: 21, color: '6B7280' }));
-  } else {
-    for (const row of meeting.transcript) {
-      body.push(docxPara([
-        docxRun(`${formatClock(row.start)}  `, { size: 19, bold: true, color: '6B7280' }),
-        docxRun(`${speakerLabel(meta, row.speaker)}：`, { size: 21, bold: true }),
-        docxRun(row.text || '', { size: 21 }),
-      ], { after: 100 }));
+  if (scope !== 'transcript') {
+    body.push(docxPara('纪要', { bold: true, size: 30, before: 100, after: 130 }));
+    const minParas = docxMinutes(minutesWithoutTitle(meeting.minutes, meta.title));
+    if (minParas.length) body.push(...minParas);
+    else body.push(docxPara('（暂无纪要）', { size: 21, color: '6B7280' }));
+  }
+  if (scope !== 'minutes') {
+    body.push(docxPara('逐字稿', { bold: true, size: 30, before: scope === 'transcript' ? 100 : 320, after: 130 }));
+    if (!meeting.transcript.length) {
+      body.push(docxPara('（暂无逐字稿）', { size: 21, color: '6B7280' }));
+    } else {
+      for (const row of meeting.transcript) {
+        body.push(docxPara([
+          docxRun(`${formatClock(row.start)}  `, { size: 19, bold: true, color: '6B7280' }),
+          docxRun(`${speakerLabel(meta, row.speaker)}：`, { size: 21, bold: true }),
+          docxRun(row.text || '', { size: 21 }),
+        ], { after: 100 }));
+      }
     }
   }
   const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -299,21 +304,34 @@ function uniquePath(dir, base, ext) {
   return file;
 }
 
-export function exportMeeting(id, format = 'md') {
+export function exportMeeting(id, format = 'md', scope = 'all') {
   if (!EXPORT_FORMATS.includes(format)) {
     throw Object.assign(new Error(`不支持的导出格式：${format}`), { code: 'bad_format' });
   }
+  if (!EXPORT_SCOPES.includes(scope)) {
+    throw Object.assign(new Error(`不支持的导出内容：${scope}`), { code: 'bad_scope' });
+  }
+  if (scope === 'minutes' && format === 'srt') {
+    throw Object.assign(new Error('纪要不能导出为 SRT 字幕'), { code: 'bad_format' });
+  }
   const meeting = getMeeting(id);
   const meta = meeting.meta;
+  if (scope === 'minutes' && !String(meeting.minutes || '').trim()) {
+    throw Object.assign(new Error('还没有纪要，先写一份或让智能体生成纪要'), { code: 'no_minutes' });
+  }
+  if (scope === 'transcript' && !meeting.transcript.length) {
+    throw Object.assign(new Error('还没有逐字稿，请先完成转写'), { code: 'no_transcript' });
+  }
   const exportedAt = Date.now();
   let data;
-  if (format === 'md') data = Buffer.from(buildMarkdown(meeting, exportedAt), 'utf8');
-  else if (format === 'txt') data = Buffer.from(buildText(meeting, exportedAt), 'utf8');
+  if (format === 'md') data = Buffer.from(buildMarkdown(meeting, exportedAt, scope), 'utf8');
+  else if (format === 'txt') data = Buffer.from(buildText(meeting, exportedAt, scope), 'utf8');
   else if (format === 'srt') data = Buffer.from(buildSrt(meeting), 'utf8');
-  else data = buildDocx(meeting, exportedAt);
+  else data = buildDocx(meeting, exportedAt, scope);
   ensureDir(EXPORT_DIR);
-  const base = `${cleanTitle(meta.title)}-${meta.id}`;
+  const suffix = scope === 'minutes' ? '-纪要' : scope === 'transcript' ? '-逐字稿' : '';
+  const base = `${cleanTitle(meta.title)}-${meta.id}${suffix}`;
   const file = uniquePath(EXPORT_DIR, base, format);
   fs.writeFileSync(file, data);
-  return { path: file, filename: path.basename(file), format, bytes: data.length, dir: EXPORT_DIR };
+  return { path: file, filename: path.basename(file), format, scope, bytes: data.length, dir: EXPORT_DIR };
 }

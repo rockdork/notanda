@@ -351,6 +351,65 @@ SUITE_FLOW = r"""
     assert('deleted meeting is gone from service', gone.ok === false && gone.error && gone.error.code === 'not_found', JSON.stringify(gone).slice(0, 140));
 """
 
+SUITE_IMPORT = r"""
+    await waitFor(() => q('#btn-import'), 3000);
+    assert('home offers import next to record', !!q('#btn-import') && q('#import-label').textContent === '导入音频' && q('#btn-record') && q('#import-input').type === 'file', q('#import-label') && q('#import-label').textContent);
+    const buf = await (await fetch('/fixture.wav')).arrayBuffer();
+    const file = new File([buf], '客户访谈.wav', { type: 'audio/wav' });
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    q('#import-input').files = dt.files;
+    q('#import-input').dispatchEvent(new Event('change', { bubbles: true }));
+    const sawBanner = await waitFor(() => !q('#import-banner').hidden && q('#import-banner').textContent.indexOf('客户访谈') >= 0, 6000, 50);
+    assert('import shows upload/prepare banner', !!sawBanner, q('#import-banner') && q('#import-banner').textContent);
+    const opened = await waitFor(() => q('#v-detail').classList.contains('plv-on') && q('#d-title').value === '客户访谈', 30000, 150);
+    assert('import creates meeting titled from filename and opens detail', !!opened, q('#d-title') && q('#d-title').value);
+    const sawWork = await waitFor(() => !q('#job-card').hidden || q('.plv-turn'), 10000, 100);
+    assert('import converts audio and starts transcription automatically', !!sawWork, JSON.stringify({ jobHidden: q('#job-card').hidden, phase: q('#job-phase').textContent }));
+    const turn = await waitFor(() => q('.plv-turn'), 90000, 300);
+    assert('imported audio is transcribed by the local model', !!turn && q('.plv-turn-text').textContent.length > 0, JSON.stringify({ text: q('.plv-turn-text') && q('.plv-turn-text').textContent, toast: window.__tlog }));
+    const lm = JSON.parse((await call('list_meetings')).content[0].text).data.meetings;
+    const im = lm.find(m => m.title === '客户访谈');
+    assert('imported meeting persists with import source and transcript', !!(im && im.hasTranscript && im.source === 'import' && im.durationSec > 1), JSON.stringify(im));
+    if (!im) throw new Error('imported meeting not found');
+
+    // detail export button and scoped availability
+    q('#btn-export').click();
+    await waitFor(() => !q('#export-modal').hidden, 2000);
+    assert('detail export button opens grouped modal', !q('#export-modal').hidden && qa('#export-modal .plv-export-group').length === 3);
+    assert('transcript exports enabled, minutes exports disabled before minutes exist', !q('#export-tr-md').disabled && !q('#export-tr-srt').disabled && q('#export-min-md').disabled && q('#export-min-docx').disabled && !q('#export-all-md').disabled, JSON.stringify({ tr: q('#export-tr-md').disabled, min: q('#export-min-md').disabled }));
+    q('#export-cancel').click();
+    await wait(80);
+
+    const noMin = JSON.parse((await call('export_meeting', { id: im.id, format: 'md', scope: 'minutes' })).content[0].text);
+    assert('minutes export without minutes returns no_minutes', noMin.ok === false && noMin.error && noMin.error.code === 'no_minutes', JSON.stringify(noMin).slice(0, 180));
+    const trMd = JSON.parse((await call('export_meeting', { id: im.id, format: 'md', scope: 'transcript' })).content[0].text);
+    assert('transcript markdown export writes a file', trMd.ok && /逐字稿\.md$/.test(trMd.data.filename) && trMd.data.bytes > 100, JSON.stringify(trMd).slice(0, 200));
+    const trTxt = JSON.parse((await call('export_meeting', { id: im.id, format: 'txt', scope: 'transcript' })).content[0].text);
+    assert('transcript plain text export writes a file', trTxt.ok && /逐字稿\.txt$/.test(trTxt.data.filename) && trTxt.data.bytes > 100, JSON.stringify(trTxt).slice(0, 200));
+    const trSrt = JSON.parse((await call('export_meeting', { id: im.id, format: 'srt', scope: 'transcript' })).content[0].text);
+    assert('transcript SRT export writes a file', trSrt.ok && /逐字稿\.srt$/.test(trSrt.data.filename) && trSrt.data.bytes > 50, JSON.stringify(trSrt).slice(0, 200));
+
+    // save minutes and export through the detail modal
+    await call('save_minutes', { id: im.id, markdown: '## 摘要\n导入后的纪要。\n\n## 待办事项\n- 整理访谈结论\n' });
+    const minLoaded = await waitFor(() => q('#min-view').textContent.indexOf('导入后的纪要') >= 0, 10000, 200);
+    assert('saved minutes refresh in detail state', !!minLoaded, q('#min-view').textContent.slice(0, 80));
+    q('#btn-export').click();
+    await waitFor(() => !q('#export-modal').hidden, 2000);
+    assert('minutes exports enabled after saving minutes', !q('#export-min-md').disabled && !q('#export-min-docx').disabled && !q('#export-min-txt').disabled, JSON.stringify({ md: q('#export-min-md').disabled, docx: q('#export-min-docx').disabled }));
+    q('#export-min-docx').click();
+    const docxToast = await waitFor(() => window.__tlog.some(x => x.indexOf('-纪要.docx') >= 0), 6000, 100);
+    assert('detail modal exports minutes as Word document', !!docxToast, JSON.stringify(window.__tlog));
+    const minTxtRes = JSON.parse((await call('export_meeting', { id: im.id, format: 'txt', scope: 'minutes' })).content[0].text);
+    assert('minutes plain text export writes a file', minTxtRes.ok && /纪要\.txt$/.test(minTxtRes.data.filename) && minTxtRes.data.bytes > 30, JSON.stringify(minTxtRes).slice(0, 200));
+    q('#btn-export').click();
+    await waitFor(() => !q('#export-modal').hidden, 2000);
+    q('#export-tr-md').click();
+    const trToast = await waitFor(() => window.__tlog.some(x => x.indexOf('逐字稿') >= 0 && x.indexOf('.md') >= 0), 6000, 100);
+    assert('detail modal exports transcript as Markdown', !!trToast, JSON.stringify(window.__tlog));
+    assert('no page errors during import and export', window.__errors.length === 0, JSON.stringify(window.__errors));
+"""
+
 SUITE_SWITCH = r"""
     await waitFor(() => qa('#mlist .plv-mitem').length === 2, 3000);
     function itemByTitle(title){ return qa('#mlist .plv-mitem').find(el => el.querySelector('.plv-mitem-title').textContent === title); }
@@ -448,9 +507,10 @@ SUITE_HISTORY = r"""
     await wait(100);
     q('#menu-export').click();
     await waitFor(() => !q('#export-modal').hidden, 1500);
-    assert('export modal lists four formats', !q('#export-modal').hidden && qa('#export-modal .plv-export-opt').length === 4, qa('#export-modal .plv-export-opt').length);
-    assert('srt disabled without transcript', q('#export-opt-srt').disabled && !q('#export-opt-md').disabled, JSON.stringify({ srt: q('#export-opt-srt').disabled, md: q('#export-opt-md').disabled, html: q('#export-opt-srt').outerHTML.slice(0,80) }));
-    q('#export-opt-md').click();
+    assert('export modal lists grouped options', !q('#export-modal').hidden && qa('#export-modal .plv-export-opt').length === 7 && qa('#export-modal .plv-export-group').length === 3, qa('#export-modal .plv-export-opt').length + ' / ' + qa('#export-modal .plv-export-group').length);
+    assert('empty meeting disables minutes and transcript exports', q('#export-min-md').disabled && q('#export-min-docx').disabled && q('#export-tr-md').disabled && q('#export-tr-srt').disabled && !q('#export-all-md').disabled, JSON.stringify({ min: q('#export-min-md').disabled, tr: q('#export-tr-srt').disabled, all: q('#export-all-md').disabled }));
+    assert('export groups labelled in Chinese', q('#export-group-minutes').textContent === '纪要' && q('#export-group-transcript').textContent === '逐字稿' && q('#export-group-all').textContent === '全部', q('#export-modal .plv-export-opts').textContent.slice(0, 80));
+    q('#export-all-md').click();
     const exported = await waitFor(() => sawToast('已导出'), 6000);
     assert('markdown export reports filename', !!exported && sawToast('.md'), JSON.stringify(window.__tlog));
     await waitFor(() => q('#export-modal').hidden, 2000);
@@ -587,6 +647,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             print("GET", self.path, flush=True)
         if self.path.startswith("/app.html"):
             self._send(200, self.server.state.suite_html, "text/html")
+        elif self.path == "/fixture.wav":
+            with open(TEST_WAV, "rb") as f:
+                self._send(200, f.read(), "audio/wav")
         else:
             self._send(404, "{}")
 
@@ -652,6 +715,10 @@ def seed_meeting(data_dir, mid, title):
     with open(os.path.join(mdir, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)
     return mdir
+
+
+def seed_nothing(data_dir):
+    os.makedirs(data_dir, exist_ok=True)
 
 
 def seed_switch_meetings(data_dir):
@@ -772,6 +839,7 @@ def main():
             ("empty-models", False, SUITE_EMPTY_MODELS, True, None),
             ("flow", True, SUITE_FLOW, True, None),
             ("history", True, SUITE_HISTORY, True, None),
+            ("import", True, SUITE_IMPORT, True, seed_nothing),
             ("switch", True, SUITE_SWITCH, True, seed_switch_meetings),
             ("unbound", True, SUITE_UNBOUND, False, None),
         ]

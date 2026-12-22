@@ -55,6 +55,12 @@ function runTool(bin, args, { onLine } = {}) {
 
 function prepareMixed(id) {
   const audioDir = path.join(meetingDir(id), 'audio');
+  // Imported audio is converted straight to mixed.wav; recordings keep mic/system tracks.
+  const existing = path.join(audioDir, 'mixed.wav');
+  try {
+    const info = wavInfo(existing);
+    if (info.durationSec > 0.2) return { mixed: existing, info };
+  } catch { /* fall through to mic/system tracks */ }
   const candidates = ['mic', 'system']
     .map((t) => path.join(audioDir, `${t}.wav`))
     .filter((f) => {

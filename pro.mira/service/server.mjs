@@ -13,6 +13,7 @@ import { transcribeMeeting } from './asr.mjs';
 import { preparePlayback, readPlaybackChunk } from './audio.mjs';
 import { initRecorder, pauseRecording, recordingStatus, resumeRecording, setRecorderNotifier, startRecording, stopRecording } from './capture.mjs';
 import { exportMeeting } from './export.mjs';
+import { beginImport, cancelImport, finishImport, writeImportChunk } from './importer.mjs';
 import { assetStatus, ensureAssets } from './models.mjs';
 import { APP_SUPPORT, CAPTURE_BIN, MEETINGS_DIR } from './paths.mjs';
 import {
@@ -131,6 +132,14 @@ function startJob(kind, meetingId, runner) {
   return { jobId: job.id };
 }
 
+function launchTranscribeJob(id) {
+  const { jobId } = startJob('transcribe', id, async (onProgress) => {
+    const res = await transcribeMeeting(id, onProgress);
+    return { message: res.message || `转写完成，共 ${res.rows} 段` };
+  });
+  return jobId;
+}
+
 // ---------------------------------------------------------------- permissions
 
 function checkPermissions() {
@@ -232,6 +241,51 @@ const TOOLS = [
     },
   },
   {
+    name: 'import_audio_begin',
+    description: 'Start importing an existing audio file as a new meeting. Returns the meeting id and upload chunk size; follow with import_audio_chunk calls, then import_audio_finish.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        filename: { type: 'string' },
+        size: { type: 'number' },
+        mime: { type: 'string' },
+        title: { type: 'string' },
+      },
+      required: ['filename', 'size'],
+    },
+  },
+  {
+    name: 'import_audio_chunk',
+    description: 'Append one base64 chunk of the file being imported (offset must equal the bytes received so far).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string' },
+        offset: { type: 'number' },
+        base64: { type: 'string' },
+      },
+      required: ['id', 'offset', 'base64'],
+    },
+  },
+  {
+    name: 'import_audio_finish',
+    description: 'Finish an audio import: convert the uploaded file to the local transcription format, save the meeting, and start transcription when models are ready.',
+    inputSchema: {
+      type: 'object',
+      properties: { id: { type: 'string' } },
+      required: ['id'],
+    },
+  },
+  {
+    name: 'cancel_import',
+    description: 'Cancel an unfinished import and move the temporary meeting folder to the trash.',
+    inputSchema: {
+      type: 'object',
+      properties: { id: { type: 'string' } },
+      required: ['id'],
+    },
+  },
+  {
     name: 'get_audio',
     description: 'Prepare a local playback copy of a meeting recording and return its size, duration and MIME type.',
     inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
@@ -251,12 +305,13 @@ const TOOLS = [
   },
   {
     name: 'export_meeting',
-    description: 'Export a meeting to a file (md, docx, txt, srt) under ~/Downloads/Palaver and reveal it in Finder.',
+    description: 'Export a meeting (all, minutes only, or transcript only) to a file (md, docx, txt, srt) under ~/Downloads/Palaver and reveal it in Finder.',
     inputSchema: {
       type: 'object',
       properties: {
         id: { type: 'string' },
         format: { type: 'string', enum: ['md', 'docx', 'txt', 'srt'] },
+        scope: { type: 'string', enum: ['all', 'minutes', 'transcript'] },
       },
       required: ['id'],
     },
@@ -329,12 +384,33 @@ async function callTool(name, args = {}) {
       const meta = readMeta(args.id);
       const rec = recordingStatus();
       if (rec.active && rec.meetingId === args.id) return fail('recording_active', '这场会议还在录音，先停止录音再转写');
-      const { jobId } = startJob('transcribe', args.id, async (onProgress) => {
-        const res = await transcribeMeeting(args.id, onProgress);
-        return { message: res.message || `转写完成，共 ${res.rows} 段` };
-      });
+      const jobId = launchTranscribeJob(args.id);
       return ok({ started: true, jobId, title: meta.title });
     }
+    case 'import_audio_begin':
+      return ok(beginImport(args));
+    case 'import_audio_chunk':
+      return ok(writeImportChunk(args));
+    case 'import_audio_finish': {
+      const res = await finishImport(args);
+      let started = false;
+      let jobId = null;
+      let reason = null;
+      if (!assetStatus().ready) reason = 'models_missing';
+      else if (state.job && state.job.state === 'running') reason = 'job_running';
+      else {
+        try {
+          jobId = launchTranscribeJob(res.id);
+          started = true;
+        } catch (err) {
+          reason = err?.code || 'job_running';
+        }
+      }
+      pushState(true);
+      return ok({ ...res, started, jobId, reason });
+    }
+    case 'cancel_import':
+      return ok(cancelImport(args));
     case 'update_meeting': {
       const patch = {};
       if (typeof args.title === 'string') patch.title = args.title.trim().slice(0, 120) || '未命名会议';
@@ -372,7 +448,7 @@ async function callTool(name, args = {}) {
     }
     case 'export_meeting': {
       try {
-        const res = exportMeeting(args.id, args.format || 'md');
+        const res = exportMeeting(args.id, args.format || 'md', args.scope || 'all');
         if (!process.env.PALAVER_NO_REVEAL) {
           spawn('/usr/bin/open', ['-R', res.path], { stdio: 'ignore', detached: true }).unref();
         }

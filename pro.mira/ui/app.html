@@ -146,6 +146,17 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 .plv-v-home { align-items: stretch; }
 .plv-home-wrap { width: 100%; max-width: 760px; margin: 0 auto; padding: 28px 32px 48px; flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: flex-start; }
 .plv-home-main { flex: 0 0 auto; }
+.plv-home-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.plv-file-input { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; opacity: 0; pointer-events: none; }
+.plv-home-import { height: 46px; padding: 0 16px; border-radius: 13px; background: var(--plv-card); border: 1px solid var(--plv-line); color: var(--plv-text); display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 550; box-shadow: 0 1px 2px var(--plv-shadow-card); transition: background .15s, border-color .15s, transform .12s, opacity .2s; }
+.plv-home-import:hover { background: var(--plv-hover); border-color: var(--plv-line); transform: translateY(-1px); }
+.plv-home-import:active { transform: translateY(0) scale(.985); }
+.plv-home-import:disabled, .plv-home-rec:disabled { opacity: .5; pointer-events: none; }
+.plv-home-import svg { width: 16px; height: 16px; color: var(--plv-sub); }
+.plv-import-banner { background: var(--plv-blue-soft); border-color: var(--plv-blue-line); color: var(--plv-blue); }
+.plv-import-banner b { word-break: break-word; }
+.plv-import-banner .plv-job-bar { background: color-mix(in srgb, var(--plv-blue) 16%, transparent); }
+.plv-import-banner .plv-job-bar i { background: var(--plv-blue); }
 .plv-home-rec { height: 46px; padding: 0 18px 0 8px; border-radius: 13px; background: var(--plv-accent-fill); color: var(--plv-on-accent); display: inline-flex; align-items: center; gap: 11px; font-size: 14px; font-weight: 600; letter-spacing: .1px; box-shadow: 0 1px 2px color-mix(in srgb, var(--plv-blue) 22%, transparent), inset 0 1px 0 rgba(255, 255, 255, .16); transition: background .15s, transform .12s, box-shadow .18s; }
 .plv-home-rec:hover { background: var(--plv-accent-fill-hover); transform: translateY(-1px); box-shadow: 0 2px 4px color-mix(in srgb, var(--plv-blue) 24%, transparent), inset 0 1px 0 rgba(255, 255, 255, .16); }
 .plv-home-rec:active { transform: translateY(0) scale(.985); }
@@ -354,13 +365,16 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 .plv-menu-danger svg { color: var(--plv-red); }
 .plv-menu-danger:hover { background: var(--plv-red-soft); color: var(--plv-red); }
 #export-modal { z-index: 55; }
-.plv-export-card { max-width: 420px; }
-.plv-export-card .plv-modal-actions { margin-top: 12px; }
-.plv-export-sub { margin: 0 0 12px !important; color: var(--plv-sub); font-size: 12.5px !important; }
-.plv-export-opts { display: flex; flex-direction: column; gap: 6px; }
-.plv-export-opt { width: 100%; display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 10px; border: 1px solid transparent; text-align: left; transition: background .14s, border-color .14s; }
+.plv-export-card { max-width: 440px; max-height: calc(100% - 32px); display: flex; flex-direction: column; }
+.plv-export-card .plv-modal-actions { margin-top: 10px; flex: 0 0 auto; }
+.plv-export-sub { margin: 0 0 10px !important; color: var(--plv-sub); font-size: 12.5px !important; flex: 0 0 auto; }
+.plv-export-opts { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-height: 0; padding-right: 2px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--plv-ink) 18%, transparent) transparent; }
+.plv-export-group { display: flex; flex-direction: column; gap: 1px; }
+.plv-export-group-label { font-size: 11.5px; font-weight: 600; color: var(--plv-sub); padding: 0 2px 4px; letter-spacing: .2px; }
+.plv-export-opt { width: 100%; display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 9px; border: 1px solid transparent; text-align: left; transition: background .14s, border-color .14s; }
 .plv-export-opt:hover { background: var(--plv-hover); border-color: var(--plv-line-soft); }
-.plv-fmt { width: 38px; height: 34px; border-radius: 8px; background: var(--plv-tile); color: var(--plv-sub); font-size: 10px; font-weight: 700; letter-spacing: .4px; display: grid; place-items: center; flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+.plv-export-opt:disabled { opacity: .38; pointer-events: none; }
+.plv-fmt { width: 36px; height: 30px; border-radius: 8px; background: var(--plv-tile); color: var(--plv-sub); font-size: 10px; font-weight: 700; letter-spacing: .4px; display: grid; place-items: center; flex: 0 0 auto; font-variant-numeric: tabular-nums; }
 .plv-export-opt:hover .plv-fmt { background: var(--plv-blue-soft); color: var(--plv-blue); }
 .plv-export-opt-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .plv-export-opt-main b { font-size: 13px; font-weight: 600; color: var(--plv-ink); }
@@ -457,6 +471,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
   <symbol id="i-more" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.55"/><circle cx="12" cy="12" r="1.55"/><circle cx="18.5" cy="12" r="1.55"/></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5h4l10-10a2.1 2.1 0 0 0-3-3l-10 10zM14 8l3 3"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10M8 10.5l4 4 4-4M5 19.5h14"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 7.5L12 4l4 3.5M5 14.5v3.5c0 .8.7 1.5 1.5 1.5h11c.8 0 1.5-.7 1.5-1.5v-3.5"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4 4L18.5 8"/></symbol>
   <symbol id="i-wave" viewBox="0 0 24 24" fill="currentColor"><rect x="3.2" y="9.5" width="2.2" height="5" rx="1.1"/><rect x="7.4" y="6.2" width="2.2" height="11.6" rx="1.1"/><rect x="11.6" y="3.8" width="2.2" height="16.4" rx="1.1"/><rect x="15.8" y="7.2" width="2.2" height="9.6" rx="1.1"/><rect x="20" y="9.8" width="1.8" height="4.4" rx=".9"/></symbol>
 </svg>
@@ -472,10 +487,18 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     </header>
     <main class="plv-home-wrap">
       <section class="plv-home-main">
-        <button class="plv-home-rec" id="btn-record" aria-label="开始录音">
-          <span class="plv-home-rec-ic"><svg><use href="#i-mic"/></svg></span>
-          <span id="hero-tip">开始录音</span>
-        </button>
+        <div class="plv-home-actions">
+          <button class="plv-home-rec" id="btn-record" aria-label="开始录音">
+            <span class="plv-home-rec-ic"><svg><use href="#i-mic"/></svg></span>
+            <span id="hero-tip">开始录音</span>
+          </button>
+          <button class="plv-home-import" id="btn-import" type="button" aria-label="导入音频转写" title="导入音频转写">
+            <svg><use href="#i-upload"/></svg>
+            <span id="import-label">导入音频</span>
+          </button>
+          <input class="plv-file-input" id="import-input" type="file" accept=".wav,.m4a,.mp3,.aac,.aiff,.aif,.caf,.flac,.alac,.mp4,.mov,.m4v,audio/*" aria-label="选择要导入的音频文件">
+        </div>
+        <div class="plv-banner plv-import-banner" id="import-banner" hidden></div>
         <div class="plv-banner" id="model-banner" hidden></div>
       </section>
       <section class="plv-home-recent">
@@ -532,6 +555,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
         </div>
       </div>
       <div class="plv-d-actions">
+        <button class="plv-circle-btn" id="btn-export" type="button" title="导出"><svg><use href="#i-download"/></svg></button>
         <button class="plv-black-pill" id="btn-reveal" title="在访达中显示"><svg><use href="#i-folder"/></svg><span id="reveal-label">在访达中显示</span></button>
         <button class="plv-circle-btn plv-danger" id="btn-delete" title="删除"><svg><use href="#i-trash"/></svg></button>
       </div>
@@ -608,16 +632,28 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
   </section>
 
   <div class="plv-modal-mask" id="export-modal" hidden>
-    <div class="plv-modal-card plv-export-card" role="dialog" aria-modal="true">
-      <h3 id="export-title">导出录音</h3>
-      <p class="plv-export-sub" id="export-sub">选择导出格式</p>
+    <div class="plv-modal-card plv-export-card" role="dialog" aria-modal="true" aria-labelledby="export-title">
+      <h3 id="export-title">导出</h3>
+      <p class="plv-export-sub" id="export-sub">选择要导出的内容与格式</p>
       <div class="plv-export-opts">
-        <button class="plv-export-opt" id="export-opt-md" data-format="md"><span class="plv-fmt">MD</span><span class="plv-export-opt-main"><b id="export-md-title">Markdown</b><i id="export-md-desc">纪要 + 逐字稿，适合笔记与知识库</i></span></button>
-        <button class="plv-export-opt" id="export-opt-docx" data-format="docx"><span class="plv-fmt">DOC</span><span class="plv-export-opt-main"><b id="export-docx-title">Word 文档</b><i id="export-docx-desc">带排版的纪要，适合发送与打印</i></span></button>
-        <button class="plv-export-opt" id="export-opt-txt" data-format="txt"><span class="plv-fmt">TXT</span><span class="plv-export-opt-main"><b id="export-txt-title">纯文本</b><i id="export-txt-desc">无格式文字，方便直接粘贴</i></span></button>
-        <button class="plv-export-opt" id="export-opt-srt" data-format="srt"><span class="plv-fmt">SRT</span><span class="plv-export-opt-main"><b id="export-srt-title">SRT 字幕</b><i id="export-srt-desc">带时间码的逐字稿，可导入剪辑软件</i></span></button>
+        <div class="plv-export-group">
+          <div class="plv-export-group-label" id="export-group-minutes">纪要</div>
+          <button class="plv-export-opt" id="export-min-md" type="button" data-scope="minutes" data-format="md"><span class="plv-fmt">MD</span><span class="plv-export-opt-main"><b id="export-min-md-title">Markdown</b><i id="export-min-md-desc">带标题与列表的纪要</i></span></button>
+          <button class="plv-export-opt" id="export-min-docx" type="button" data-scope="minutes" data-format="docx"><span class="plv-fmt">DOC</span><span class="plv-export-opt-main"><b id="export-min-docx-title">Word 文档</b><i id="export-min-docx-desc">带排版的纪要，适合发送与打印</i></span></button>
+          <button class="plv-export-opt" id="export-min-txt" type="button" data-scope="minutes" data-format="txt"><span class="plv-fmt">TXT</span><span class="plv-export-opt-main"><b id="export-min-txt-title">纯文本</b><i id="export-min-txt-desc">无格式纪要，方便直接粘贴</i></span></button>
+        </div>
+        <div class="plv-export-group">
+          <div class="plv-export-group-label" id="export-group-transcript">逐字稿</div>
+          <button class="plv-export-opt" id="export-tr-md" type="button" data-scope="transcript" data-format="md"><span class="plv-fmt">MD</span><span class="plv-export-opt-main"><b id="export-tr-md-title">Markdown</b><i id="export-tr-md-desc">按时间与说话人整理的逐字稿</i></span></button>
+          <button class="plv-export-opt" id="export-tr-txt" type="button" data-scope="transcript" data-format="txt"><span class="plv-fmt">TXT</span><span class="plv-export-opt-main"><b id="export-tr-txt-title">纯文本</b><i id="export-tr-txt-desc">带时间与说话人的逐字稿</i></span></button>
+          <button class="plv-export-opt" id="export-tr-srt" type="button" data-scope="transcript" data-format="srt"><span class="plv-fmt">SRT</span><span class="plv-export-opt-main"><b id="export-tr-srt-title">SRT 字幕</b><i id="export-tr-srt-desc">带时间码，可导入剪辑软件</i></span></button>
+        </div>
+        <div class="plv-export-group">
+          <div class="plv-export-group-label" id="export-group-all">全部</div>
+          <button class="plv-export-opt" id="export-all-md" type="button" data-scope="all" data-format="md"><span class="plv-fmt">MD</span><span class="plv-export-opt-main"><b id="export-all-md-title">Markdown</b><i id="export-all-md-desc">纪要 + 逐字稿，适合笔记与知识库</i></span></button>
+        </div>
       </div>
-      <div class="plv-modal-actions"><button class="plv-ghost" id="export-cancel"><span id="export-cancel-label">取消</span></button></div>
+      <div class="plv-modal-actions"><button class="plv-ghost" id="export-cancel" type="button"><span id="export-cancel-label">取消</span></button></div>
     </div>
   </div>
 
@@ -803,6 +839,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     recTitle: '',
     recStartedAt: 0,
     listSig: '',
+    importing: false,
     menuId: null,
     exportId: null,
     player: { id: '', url: '', loading: false, ready: false, error: '', errorCode: '', pendingPlay: false, seeking: false, speed: 1, token: 0, raf: 0 },
@@ -862,6 +899,9 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     $('brand-name').textContent = t('录音笔', 'Palaver');
     $('rec-brand').textContent = t('录音笔', 'Palaver');
     $('hero-tip').textContent = t('开始录音', 'Start recording');
+    $('import-label').textContent = t('导入音频', 'Import audio');
+    $('btn-import').title = t('导入音频转写', 'Import audio for transcription');
+    $('btn-import').setAttribute('aria-label', t('导入音频转写', 'Import audio for transcription'));
     $('recent-label').textContent = t('最近录音', 'Recent recordings');
     $('rec-tab-minutes-label').textContent = t('纪要', 'Minutes');
     $('rec-tab-transcript-label').textContent = t('逐字稿', 'Transcript');
@@ -893,20 +933,30 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     $('btn-record').setAttribute('aria-label', t('开始录音', 'Start recording'));
     $('btn-back').setAttribute('aria-label', t('返回', 'Back'));
     $('btn-delete').title = t('删除', 'Delete');
+    $('btn-export').title = t('导出', 'Export');
     $('btn-reveal').title = t('在访达中显示', 'Reveal in Finder');
     $('audio-seek').setAttribute('aria-label', t('播放进度', 'Playback position'));
     audioPlayIcon();
     $('mempty').innerHTML = '<b>' + esc(t('还没有录音', 'No recordings yet')) + '</b>' + esc(t('点上面的按钮，记下第一段声音', 'Tap the button above to capture your first one'));
-    $('export-title').textContent = t('导出录音', 'Export recording');
-    $('export-sub').textContent = t('选择导出格式', 'Choose a format');
-    $('export-md-title').textContent = 'Markdown';
-    $('export-md-desc').textContent = t('纪要 + 逐字稿，适合笔记与知识库', 'Minutes + transcript for notes and knowledge bases');
-    $('export-docx-title').textContent = t('Word 文档', 'Word document');
-    $('export-docx-desc').textContent = t('带排版的纪要，适合发送与打印', 'Formatted minutes for sharing and printing');
-    $('export-txt-title').textContent = t('纯文本', 'Plain text');
-    $('export-txt-desc').textContent = t('无格式文字，方便直接粘贴', 'Unformatted text, easy to paste');
-    $('export-srt-title').textContent = t('SRT 字幕', 'SRT subtitles');
-    $('export-srt-desc').textContent = t('带时间码的逐字稿，可导入剪辑软件', 'Timestamped transcript for video editors');
+    $('export-title').textContent = t('导出', 'Export');
+    $('export-sub').textContent = t('选择要导出的内容与格式', 'Choose what to export and its format');
+    $('export-group-minutes').textContent = t('纪要', 'Minutes');
+    $('export-group-transcript').textContent = t('逐字稿', 'Transcript');
+    $('export-group-all').textContent = t('全部', 'Everything');
+    $('export-min-md-title').textContent = 'Markdown';
+    $('export-min-md-desc').textContent = t('带标题与列表的纪要', 'Minutes with headings and lists');
+    $('export-min-docx-title').textContent = t('Word 文档', 'Word document');
+    $('export-min-docx-desc').textContent = t('带排版的纪要，适合发送与打印', 'Formatted minutes for sharing and printing');
+    $('export-min-txt-title').textContent = t('纯文本', 'Plain text');
+    $('export-min-txt-desc').textContent = t('无格式纪要，方便直接粘贴', 'Unformatted minutes, easy to paste');
+    $('export-tr-md-title').textContent = 'Markdown';
+    $('export-tr-md-desc').textContent = t('按时间与说话人整理的逐字稿', 'Timestamped transcript with speakers');
+    $('export-tr-txt-title').textContent = t('纯文本', 'Plain text');
+    $('export-tr-txt-desc').textContent = t('带时间与说话人的逐字稿', 'Plain transcript with time and speaker');
+    $('export-tr-srt-title').textContent = t('SRT 字幕', 'SRT subtitles');
+    $('export-tr-srt-desc').textContent = t('带时间码，可导入剪辑软件', 'Timestamped transcript for video editors');
+    $('export-all-md-title').textContent = 'Markdown';
+    $('export-all-md-desc').textContent = t('纪要 + 逐字稿，适合笔记与知识库', 'Minutes + transcript for notes and knowledge bases');
     $('export-cancel-label').textContent = t('取消', 'Cancel');
 
   }
@@ -1170,26 +1220,38 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
       toast((e && e.message) || t('删除失败', 'Delete failed'));
     }
   }
-  function openExportModal(id) {
+  function exportAvailability(id) {
+    if (S.current && S.current.meta.id === id) {
+      return {
+        hasMinutes: !!(S.current.minutes || '').trim(),
+        hasTranscript: !!(S.current.transcript && S.current.transcript.length),
+      };
+    }
     var m = meetingById(id);
-    if (!m) return;
+    return { hasMinutes: !!(m && m.hasMinutes), hasTranscript: !!(m && m.hasTranscript) };
+  }
+  function openExportModal(id) {
+    if (!meetingById(id) && !(S.current && S.current.meta.id === id)) return;
     S.exportId = id;
-    $('export-sub').textContent = t('选择导出格式', 'Choose a format');
-    var srt = $('export-opt-srt');
-    srt.disabled = !m.hasTranscript;
-    srt.title = m.hasTranscript ? '' : t('需要先完成转写', 'Transcribe first');
+    var flags = exportAvailability(id);
+    Array.prototype.forEach.call($('export-modal').querySelectorAll('.plv-export-opt'), function (opt) {
+      var scope = opt.dataset.scope;
+      var disabled = (scope === 'minutes' && !flags.hasMinutes) || (scope === 'transcript' && !flags.hasTranscript);
+      opt.disabled = disabled;
+      opt.title = disabled ? (scope === 'minutes' ? t('需要先写纪要', 'Write minutes first') : t('需要先完成转写', 'Transcribe first')) : '';
+    });
     $('export-modal').hidden = false;
   }
   function closeExportModal() {
     $('export-modal').hidden = true;
     S.exportId = null;
   }
-  async function doExport(fmt) {
+  async function doExport(fmt, scope) {
     var id = S.exportId;
     if (!id) return;
     closeExportModal();
     try {
-      var r = await svc('export_meeting', { id: id, format: fmt });
+      var r = await svc('export_meeting', { id: id, format: fmt, scope: scope || 'all' });
       toast(t('已导出：' + r.filename, 'Exported: ' + r.filename));
     } catch (e) {
       toast((e && e.message) || t('导出失败', 'Export failed'));
@@ -1199,7 +1261,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
   $('export-modal').addEventListener('mousedown', function (e) { if (e.target === $('export-modal')) closeExportModal(); });
   $('export-modal').addEventListener('click', function (e) {
     var opt = e.target.closest('.plv-export-opt');
-    if (opt && !opt.disabled) doExport(opt.dataset.format);
+    if (opt && !opt.disabled) doExport(opt.dataset.format, opt.dataset.scope);
   });
   document.addEventListener('mousedown', function (e) {
     if ($('plv-row-menu') && !e.target.closest('#plv-row-menu') && !e.target.closest('.plv-mitem-more')) closeItemMenu();
@@ -1308,7 +1370,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
   async function doStartRecording() {
     var rec = S.status && S.status.recording;
     if (rec && rec.active) { setView('rec'); updateRecordingUI(); return; }
-    if (S.starting) return;
+    if (S.starting || S.importing) return;
     S.starting = true;
     try {
       var res = await svc('start_recording', {});
@@ -1346,6 +1408,92 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
       toast((e && e.message) || t('停止失败', 'Stop failed'));
     }
   }
+
+  // ---------- import audio ----------
+  var IMPORT_EXTS = /\.(wav|m4a|mp3|aac|aiff|aif|caf|flac|alac|mp4|mov|m4v)$/i;
+  var IMPORT_MAX = 2 * 1024 * 1024 * 1024;
+  function showImportBanner(title, sub, pct, isError) {
+    var el = $('import-banner');
+    el.hidden = false;
+    el.className = 'plv-banner plv-import-banner' + (isError ? ' plv-err' : '');
+    el.innerHTML = '<div class="plv-grow"><b>' + esc(title) + '</b><i>' + esc(sub) + '</i>' +
+      (typeof pct === 'number' ? '<div class="plv-job-bar"><i style="width:' + Math.max(0, Math.min(100, pct)) + '%"></i></div>' : '') +
+      '</div>';
+  }
+  function hideImportBanner() {
+    var el = $('import-banner');
+    el.hidden = true;
+    el.innerHTML = '';
+  }
+  function readBlobBase64(blob) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () {
+        var str = String(fr.result || '');
+        var i = str.indexOf('base64,');
+        resolve(i >= 0 ? str.slice(i + 7) : '');
+      };
+      fr.onerror = function () { reject(new Error(t('读取文件失败', 'Could not read the file'))); };
+      fr.readAsDataURL(blob);
+    });
+  }
+  async function doImportFile(file) {
+    if (!file || S.importing) return;
+    var name = file.name || '';
+    if (!IMPORT_EXTS.test(name)) {
+      toast(t('不支持的音频格式，请选择 WAV、M4A、MP3、AAC、FLAC 等音频文件', 'Unsupported audio format — choose WAV, M4A, MP3, AAC, FLAC, etc.'));
+      return;
+    }
+    if (!file.size) { toast(t('音频文件是空的', 'The audio file is empty')); return; }
+    if (file.size > IMPORT_MAX) { toast(t('音频文件不能超过 2 GB', 'Audio files must be under 2 GB')); return; }
+    S.importing = true;
+    $('btn-import').disabled = true;
+    $('btn-record').disabled = true;
+    var id = null;
+    try {
+      showImportBanner(t('正在导入「' + name + '」', 'Importing “' + name + '”'), t('准备上传', 'Preparing upload'), 0);
+      var r = await svc('import_audio_begin', { filename: name, size: file.size, mime: file.type || '' });
+      id = r.id;
+      var chunk = Number(r.chunkSize) || 262144;
+      var offset = 0;
+      while (offset < file.size) {
+        var len = Math.min(chunk, file.size - offset);
+        var b64 = await readBlobBase64(file.slice(offset, offset + len));
+        if (!b64) throw new Error(t('读取文件失败', 'Could not read the file'));
+        await svc('import_audio_chunk', { id: id, offset: offset, base64: b64 });
+        offset += len;
+        var pct = Math.min(99, Math.round((offset / file.size) * 100));
+        showImportBanner(t('正在导入「' + name + '」', 'Importing “' + name + '”'), t('上传音频 · ' + pct + '%', 'Uploading audio · ' + pct + '%'), pct);
+      }
+      showImportBanner(t('正在处理「' + name + '」', 'Preparing “' + name + '”'), t('转换为可转写的音频格式…', 'Converting to a transcribable format…'), 100);
+      var fin = await svc('import_audio_finish', { id: id });
+      id = null;
+      hideImportBanner();
+      await refreshStatus();
+      await refreshList();
+      await openMeeting(fin.id);
+      if (fin.started) toast(t('已导入，正在转写', 'Imported — transcribing'));
+      else if (fin.reason === 'models_missing') toast(t('已导入，下载模型后可开始转写', 'Imported — download models to transcribe'));
+      else if (fin.reason === 'job_running') toast(t('已导入，当前任务结束后可转写', 'Imported — transcribe after the current task finishes'));
+      else toast(t('已导入', 'Imported'));
+    } catch (e) {
+      if (id) { try { await svc('cancel_import', { id: id }); } catch (x) { /* ignore */ } }
+      showImportBanner(t('导入失败', 'Import failed'), (e && e.message) || t('请换一个音频文件再试', 'Try another audio file'), undefined, true);
+    } finally {
+      S.importing = false;
+      $('btn-import').disabled = false;
+      $('btn-record').disabled = false;
+      $('import-input').value = '';
+    }
+  }
+  $('btn-import').addEventListener('click', function () {
+    if (S.importing) return;
+    $('import-input').click();
+  });
+  $('import-input').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (f) doImportFile(f);
+  });
 
   $('btn-record').addEventListener('click', doStartRecording);
   $('btn-stop').addEventListener('click', doStopRecording);
@@ -1893,6 +2041,10 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     } catch (e) { toast((e && e.message) || t('删除失败', 'Delete failed')); }
   }
   $('btn-delete').addEventListener('click', doDelete);
+  $('btn-export').addEventListener('click', function () {
+    if (!S.current) return;
+    openExportModal(S.current.meta.id);
+  });
 
   $('btn-back').addEventListener('click', async function () {
     if (S.waitingMinutesAt) {

@@ -19,6 +19,7 @@
 | 录音（双轨 / 仅系统 / 仅麦克风） | ✅ | Swift helper `palaver-capture`：ScreenCaptureKit 系统音频 + CoreAudio 麦克风，16 kHz 单声道 WAV；界面固定默认双轨（不提供来源选择），服务仍支持 `source` 参数；新录音默认命名 `YYYYMMDD录音文件`；经 `service-smoke` 实测系统声音录制并转写 |
 | 录音中状态与计时 | ✅ | 状态推送 `recording`（含 `paused`、`elapsedSec`、`level`：双轨 RMS 归一化 0..1）；三屏腾讯会议风格 UI：首页「开始录音」按钮与最近录音列表（无来源选择、无标题输入）→ 录制页（标题/日期 + 圆角控制卡：蓝色点状进度线、计时、暂停/继续、红色结束钮 + 纪要/逐字稿 Tab；逐字稿页只显示「录音中」与结束后转写提示，不做实时识别）→ 详情页（返回、可改名大标题、日期/共 N 人、在访达中显示/删除；正文上方音频控制条含播放/进度/时长/倍速入口，下方为「纪要 / 时间轴」两个互斥 Tab；有纪要默认纪要，否则默认时间轴；纪要空态紧凑引导、Markdown 预览与按需编辑（空态只有生成/手写动作，阅读态右上角为文字操作，编辑态才出现取消/保存），时间轴显示进度与完整逐字稿且说话人序号跟随主题色；整页单滚动容器，数据签名静默刷新不闪烁）；`space.ui.status` 同步 |
 | 暂停 / 继续 | ✅ | `pause_recording` / `resume_recording`：向采集 helper 发 SIGSTOP/SIGCONT，暂停期间不计入时长、电平归零；`service-smoke` 实测计时冻结与恢复 |
+| 导入已有音频转写 | ✅ | 首页「导入音频」按钮（与「开始录音」并排）选择本机音频文件：页面分块上传并显示进度条；服务端校验格式/大小（≤2 GB）、保存原始文件 `audio/source.<ext>`、用 `afconvert` 转成 16 kHz 单声道标准 PCM WAV `audio/mixed.wav`（兼容 `WAVE_FORMAT_EXTENSIBLE` 并规范化头），默认以文件名去扩展名作标题；完成后自动进入详情，本地模型就绪则自动启动转写，否则提示先下载模型。实测 WAV 与 M4A 导入后均可完成本地转写；取消或转换失败会移入 `.trash`。 |
 | 历史会议列表 | ✅ | 倒序、状态徽标、空态；每项 `⋯` 菜单（重命名 / 导出 / 删除，录音中禁删）；数据签名防重绘，无定时闪烁；窄屏紧凑布局（收紧留白与字号、缩小菜单按钮，≤350px 隐藏左侧图标） |
 | 本地转写（时间戳 + 说话人） | ✅ | 任务队列 + 进度推送；输出 `transcript.jsonl` / `transcript.md`；用 `zh.wav` 实测通过 |
 | 说话人改名 / 会议改名 | ✅ | 写入 `meta.json`；有逐字稿时同步刷新 `transcript.md`，无逐字稿不伪造 `transcript.jsonl` |
@@ -27,7 +28,7 @@
 | 模型 / 运行时一键下载与校验 | ✅ | 系统 curl、代理探测、断点续传、重试、镜像回退、SHA-256 校验；本机实测 38 秒下完全部资产 |
 | 权限检测与跳转系统设置 | ✅ | 麦克风 / 屏幕录制状态；打开系统设置对应页 |
 | 在访达中显示 / 删除到 `.trash` | ✅ | 可恢复删除 |
-| 导出 | ✅ | `export_meeting`：Markdown / Word(.docx) / 纯文本 / SRT（需逐字稿）；默认写到 `~/Downloads/Palaver/`，可在对话框选格式，导出后访达定位 |
+| 导出 | ✅ | `export_meeting` 支持 `scope`：`minutes`（纪要）/ `transcript`（逐字稿）/ `all`（纪要 + 逐字稿），格式 Markdown / Word(.docx) / 纯文本，SRT 仅用于逐字稿；历史列表 `⋯` 菜单和详情页右上角导出按钮都可打开分组导出面板，缺少纪要或逐字稿时对应选项自动置灰；默认写到 `~/Downloads/Palaver/`，文件名区分 `-纪要` / `-逐字稿`，导出后访达定位 |
 | 跟随宿主主题 | ✅ | 优先读宿主 CSS 变量，监听宿主主题变化；无宿主变量时用 `prefers-color-scheme` 兜底 |
 | 中英双语 | ✅ | `t(zh, en)`，`zh` 前缀跟随宿主语言；中文界面已在无头 Chrome 验证 |
 | 多说话人实测 / 英文与方言效果 | ⚠️ | 仅单人中文样例验证；多人聚类阈值、英文准确度未评测 |
@@ -48,7 +49,7 @@
 | 形态 | 清单位置 | 说明 |
 |---|---|---|
 | 录音笔面板 | `contributes.apps[id=palaver]`，`ui: pro.mira/ui/app.html`，`scope: session`，`surfaces: [desktop, web]`，`status: true` | 三屏：首页（「开始录音」+ 最近录音列表，每项 `⋯` 菜单含重命名/导出/删除；深色随宿主）/ 录制页（标题/日期 + 圆角控制卡：点状进度线、计时、暂停/继续/结束 + 纪要/逐字稿 Tab）/ 详情页（可改名标题、日期/人数、在访达中显示/删除；上方音频控制条支持预加载、播放/暂停、拖动进度、1×/1.25×/1.5×/2× 倍速，下方「纪要 / 时间轴」互斥 Tab；纪要空态/预览/按需编辑与取消保存，时间轴完整逐字稿且说话人序号使用主题强调色；单滚动条 + 签名防闪烁） |
-| 服务 | `extensions["pro.mira"].services[id=palaver-core]`，`.mcp.json` 里 `node pro.mira/service/server.mjs` | 页面通过 `space.service.call('palaver-core', tool, args)` 调用，服务 idle 600 秒后由宿主回收 |
+| 服务 | `extensions["pro.mira"].services[id=palaver-core]`，`.mcp.json` 里 `node pro.mira/service/server.mjs` | 页面通过 `space.service.call('palaver-core', tool, args)` 调用，服务 idle 120 秒后由宿主回收 |
 
 清单权限：`host:service`、`session:prompt`；`requires: { host: local, os: [darwin] }`。
 
@@ -60,6 +61,7 @@
 <id>/
 ├── meta.json         { id, title, createdAt, durationSec, source, tracks, status, error, speakers, transcribedAt, minutesUpdatedAt }
 ├── audio/
+│   ├── source.<ext>  导入音频的原始文件（source=import 时存在）
 │   ├── mic.wav       麦克风轨（按来源存在）
 │   ├── system.wav    系统声音轨（按来源存在）
 │   ├── mixed.wav     双轨混音结果（转写时生成，不进 git）
@@ -70,7 +72,7 @@
 └── minutes.md        纪要（用户或智能体写入）
 ```
 
-- `meta.status`：`recording` → `recorded` → `transcribed`（失败为 `failed` + `error`）。
+- `meta.status`：`recording` → `recorded` → `transcribed`（导入中为 `importing`，失败为 `failed` + `error`）；导入会议的 `source` 为 `import`，`meta.originalName` 记录原文件名。
 - `meta.speakers`：`{"S1": "张三"}` 显示名映射；改名不改 `transcript.jsonl` 里的稳定标签，仅影响展示与 `transcript.md`。
 - 删除：整个会议目录移到 `~/Palaver/.trash/`。
 - 应用支持目录 `~/Library/Application Support/Palaver/`（env `PALAVER_APP_DIR` 可覆盖）：`runtime/`（sherpa-onnx bin/lib）、`models/`（`model.int8.onnx`、`tokens.txt`、`pyannote/model.int8.onnx`、`campplus.onnx`）、`downloads/`（.part 与归档缓存）、`state/`（录音进程状态）。
@@ -91,11 +93,15 @@
 | `get_audio` | `{ id }` | 返回试听音频元信息 `{ mime, size, durationSec, chunkSize, format }`；优先复用 `audio/mixed.wav`，否则把已有单轨/双轨转成 32 kbps AAC `.playback.m4a` 缓存（失败回退原始 WAV）；录音进行中返回 `recording_active` |
 | `get_audio_chunk` | `{ id, offset, length? }` | 按字节偏移分块读取试听音频，返回 `{ offset, next, done, size, base64 }`；页面拼成 Blob 交给 `<audio>` 播放 |
 | `transcribe` | `{ id }` | 启动后台任务（分割 → 聚类 → 识别）；进度经 `job` 推送；已有任务在跑时返回冲突 |
+| `import_audio_begin` | `{ filename, size, mime?, title? }` | 创建导入会议（`status=importing`），返回 `{ id, title, chunkSize, size }`；格式白名单与 2 GB 上限在此校验 |
+| `import_audio_chunk` | `{ id, offset, base64 }` | 按顺序追加分块（`offset` 必须等于已接收字节数），返回 `{ received, size, done }` |
+| `import_audio_finish` | `{ id }` | 校验上传完整，`afconvert` 转 16 kHz 单声道 PCM WAV 并规范化头，更新 `meta`；模型就绪且无其他任务时自动启动转写，返回 `{ id, meta, durationSec, started, jobId, reason? }`；转换失败会清理并移入 `.trash` |
+| `cancel_import` | `{ id }` | 取消未完成的导入，会议目录移入 `.trash` |
 | `update_meeting` | `{ id, title?, speakers? }` | 改标题 / 说话人显示名 |
 | `save_minutes` | `{ id, markdown }` | 写 `minutes.md`，更新 `minutesUpdatedAt` |
 | `delete_meeting` | `{ id }` | 移到 `.trash/` |
 | `reveal_meeting` | `{ id }` | 访达中打开会议目录 |
-| `export_meeting` | `{ id, format?: md\|docx\|txt\|srt }` | 导出到 `PALAVER_EXPORT_DIR`（默认 `~/Downloads/Palaver/`），返回 `{ filename, path, format }`；SRT 无逐字稿返回 `no_transcript` |
+| `export_meeting` | `{ id, format?: md\|docx\|txt\|srt, scope?: all\|minutes\|transcript }` | 按范围导出到 `PALAVER_EXPORT_DIR`（默认 `~/Downloads/Palaver/`），返回 `{ filename, path, format, scope }`；缺纪要返回 `no_minutes`，缺逐字稿返回 `no_transcript`，纪要不能导出 SRT（`bad_format`）；`scope` 缺省 `all` |
 | `prepare_models` | — | 后台下载并校验运行时与模型（约 316 MB） |
 | `open_permission_settings` | `{ target: mic\|screen }` | 打开 macOS 隐私设置对应页 |
 
@@ -103,7 +109,7 @@
 
 - **零 npm 依赖**：`pro.mira/service/*.mjs` 只用 Node 标准库；页面是自包含单文件 HTML（内联 CSS/JS），无构建步骤、无外链资源。
 - **服务与宿主解耦**：服务只认 `PLUGIN_ROOT`、`PALAVER_DIR`、`PALAVER_APP_DIR`、`PALAVER_PROXY`、`PALAVER_EXPORT_DIR`、`PALAVER_NO_REVEAL` 这些 env；不读 Mira 路径。日后做 DSH / Obsidian 壳时复用同一服务与数据布局。
-- **页面沙箱**：禁止 `localStorage` / `alert` / 外链 / 直接网络；唯一通道是 `space.service.call('palaver-core', ...)`；推送用 `space.service.onStream('palaver-core', cb)`（事件取 `evt.state || evt.params.state`），失败靠定时轮询兜底；`space.ui.status(short, line)` 只在录音时输出计时。所有 `hidden` 元素依赖全局 `[hidden]{display:none !important}` 保证生效。
+- **页面沙箱**：禁止 `localStorage` / `alert` / 外链 / 直接网络；唯一通道是 `space.service.call('palaver-core', ...)`；推送用 `space.service.onStream('palaver-core', cb)`（事件取 `evt.state || evt.params.state`），失败靠定时轮询兜底；音频导入使用页面内隐藏 `<input type="file">` + `FileReader` 分块（256 KB base64）上传；`space.ui.status(short, line)` 只在录音时输出计时。所有 `hidden` 元素依赖全局 `[hidden]{display:none !important}` 保证生效。
 - **状态轮询**：首页历史每 8 秒刷新；详情每 6 秒静默拉 `get_meeting` 并比对内容签名，只有标题/转写/纪要/说话人变化才更新对应区域，未变化不重绘、不重置滚动；编辑或保存纪要期间暂停轮询；转写/纪要 DOM 按各自签名增量更新，逐字稿无入场动画；任务运行中或等待写入时每 1.5 秒拉 `status`。
 - **音频参数**：16 kHz 单声道 16-bit PCM WAV；双轨先混音再转写；pyannote 分割 → 段内 CAM++ 声纹余弦聚类（阈值 0.5）→ 每段 SenseVoice（语言 auto）。
 - **模型下载**：`curl -f -L --connect-timeout 20 --speed-limit 2000 --speed-time 30`，有 `.part` 时 `-C -` 续传；每个 URL 最多试 2 次；先校验大小与 SHA-256 再原子改名；归档用 `tar -xjf` 解出目标文件并二次校验。代理优先级：`PALAVER_PROXY` → 环境变量 → `scutil --proxy`。资产清单与固定校验值在 `assets.mjs`（sherpa-onnx v1.12.14 universal2、SenseVoice 2024-07-17 int8、pyannote segmentation 3.0、CAM++ zh-cn 16k）。
@@ -124,3 +130,5 @@
   - 同日再追加：纪要空态恢复「交给智能体」入口——未转写时显示「交给智能体转写并整理」，selection 带会议编号与转写状态，prompt 让智能体先调 palaver-core `transcribe` 再写纪要；已有逐字稿时仍显示「发给智能体生成纪要」；回归测试扩到 127 项。
   - 同日再追加：修复试听不可用——移除页面常驻的服务流订阅，页面隐藏时暂停轮询，让 `palaver-core` 服务按 `idleSec`（改为 120 秒）空闲回收，避免热更新后继续调用旧服务进程；播放被浏览器拦截时提示「音频已就绪，再点一次播放」。
   - 同日再追加：详情页页签行右侧收纳「重新转写」（小号描边胶囊，仅已有逐字稿时出现，不再单独占一行）；时间轴空态「开始转写」与纪要空态「手动写纪要」统一为同款小号描边按钮；回归断言同步更新（总数仍为 127 项）。
+
+- **2026-12-22**：恢复插件可用（Mira 上午重启导致 `plugin dev` 挂载丢失，重新 `plugin dev .`）；新增「导入音频转写」（首页按钮 + 分块上传 + 进度条 + `afconvert` 转换 + 自动转写，WAV/M4A 实测转写通过）；导出升级为按「纪要 / 逐字稿 / 全部」分组选择，详情页新增导出按钮，缺内容时选项置灰，文件名带 `-纪要` / `-逐字稿` 后缀；`wavInfo` 兼容 `WAVE_FORMAT_EXTENSIBLE` 并在导入时规范化标准 PCM 头；页面回归扩到 146 项（新增 import 套件 18 项、导出分组断言；empty-models 16 / flow 83 / history 21 / switch 6 / unbound 2）。

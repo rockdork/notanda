@@ -20,8 +20,15 @@ export function wavInfo(file) {
       const id = head.toString('ascii', pos, pos + 4);
       const len = head.readUInt32LE(pos + 4);
       if (id === 'fmt ') {
+        const tag = head.readUInt16LE(pos + 8);
+        // WAVE_FORMAT_EXTENSIBLE (afconvert's default for WAVE output): the real
+        // format is the first 2 bytes of the SubFormat GUID at offset 24.
+        const effective = tag === 0xfffe && len >= 40 && pos + 34 <= head.length
+          ? head.readUInt16LE(pos + 32)
+          : tag;
         fmt = {
-          format: head.readUInt16LE(pos + 8),
+          format: tag,
+          effective,
           channels: head.readUInt16LE(pos + 10),
           sampleRate: head.readUInt32LE(pos + 12),
           bits: head.readUInt16LE(pos + 22),
@@ -34,7 +41,7 @@ export function wavInfo(file) {
       pos += 8 + len + (len % 2);
     }
     if (!fmt || dataOffset < 0) throw new Error(`WAV 文件缺少 fmt/data 块：${file}`);
-    if (fmt.format !== 1 || fmt.bits !== 16) throw new Error(`只支持 16-bit PCM WAV：${file}`);
+    if (fmt.effective !== 1 || fmt.bits !== 16) throw new Error(`只支持 16-bit PCM WAV：${file}`);
     return {
       file,
       sampleRate: fmt.sampleRate,
@@ -67,6 +74,30 @@ function header(dataBytes, sampleRate = 16000, channels = 1) {
   b.write('data', 36, 'ascii');
   b.writeUInt32LE(dataBytes, 40);
   return b;
+}
+
+// Rewrite a 16-bit PCM WAV (including WAVE_FORMAT_EXTENSIBLE) with the plain
+// 44-byte PCM header that sherpa-onnx and the rest of the pipeline expect.
+export function rewrapPcm16(srcInfo, outFile) {
+  const inFd = fs.openSync(srcInfo.file, 'r');
+  const outFd = fs.openSync(outFile, 'w');
+  try {
+    fs.writeSync(outFd, header(srcInfo.dataBytes, srcInfo.sampleRate, srcInfo.channels));
+    const buf = Buffer.alloc(262144);
+    let copied = 0;
+    while (copied < srcInfo.dataBytes) {
+      const want = Math.min(buf.length, srcInfo.dataBytes - copied);
+      const got = fs.readSync(inFd, buf, 0, want, srcInfo.dataOffset + copied);
+      if (got <= 0) break;
+      fs.writeSync(outFd, buf, 0, got);
+      copied += got;
+    }
+    if (copied !== srcInfo.dataBytes) throw new Error(`WAV 数据不完整：${srcInfo.file}`);
+  } finally {
+    fs.closeSync(inFd);
+    fs.closeSync(outFd);
+  }
+  return wavInfo(outFile);
 }
 
 // Mix one or more 16 kHz mono PCM16 tracks into one file (sample-wise sum, clamped).
