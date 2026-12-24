@@ -1,6 +1,6 @@
 {
   "name": "notanda",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Record meetings from the microphone and system audio or import existing audio, transcribe locally with SenseVoice, separate speakers, draft minutes with your agent, and export minutes or transcripts. Recordings and notes stay on this computer as plain files.",
   "extensions": {
     "pro.mira": {

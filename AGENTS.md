@@ -12,7 +12,8 @@ plugin.json                 插件清单：name=notanda，版本真源；app not
 .mcp.json                   notanda-core 服务：node pro.mira/service/server.mjs（stdio）
 package.json                版本同步 + 脚本（build:native / check / dev / dev:off / pack / smoke）
 native/capture.swift        macOS 采集 helper 源码（ScreenCaptureKit 系统音频 + CoreAudio 麦克风，双轨 WAV）
-scripts/build-native.mjs    编译 native/capture.swift -> pro.mira/bin/notanda-capture
+native/embed.c              CAM++ 声纹提取 helper 源码（读 stdin 的段起止秒，输出 192 维向量 JSON 行）
+scripts/build-native.mjs    编译 native/capture.swift -> pro.mira/bin/notanda-capture、native/embed.c -> pro.mira/bin/notanda-embed
 pro.mira/icon.png           插件图标 512×512
 pro.mira/service/           宿主无关的 Node 服务（零 npm 依赖）
   server.mjs                MCP stdio 服务：工具注册、状态推送、任务队列
@@ -26,6 +27,7 @@ pro.mira/service/           宿主无关的 Node 服务（零 npm 依赖）
   export.mjs                导出（Markdown / TXT / SRT / 最小 OOXML .docx，零依赖）
 pro.mira/ui/app.html        面板页（自包含 HTML，内联 CSS/JS；源码真源，无构建）
 pro.mira/bin/notanda-capture     已编译采集 helper（需与 capture.swift 一致）
+pro.mira/bin/notanda-embed       已编译声纹 helper（需与 embed.c 一致；依赖运行时 include/lib 编译）
 docs/PRD.md                 需求、数据模型、非目标、技术约束、变更日志
 tests/service-smoke.mjs     服务冒烟（不经过 Mira：录制 → 转写 → 改名/纪要/删除）
 tests/test-pages.py         无头 Chrome 页面回归（本地 HTTP 桥接真实 MCP 服务）
@@ -39,7 +41,7 @@ tests/fixtures/zh.wav       测试音频（178 KB，取自 sherpa-onnx 示例语
 - **页面沙箱**：`app.html` 里禁止 `localStorage` / `alert` / 外链 / 网络请求；所有数据走 `space.service.call('notanda-core', tool, args)`；用户可见文字走 `t(zh, en)`；CSS 类名统一 `plv-` 前缀；`[hidden]` 全局强制隐藏。
 - **前后端契约**：`server.mjs` 工具的入参 / 返回结构与状态推送字段（`assets` / `job` / `recording` / `permissions`）改动时，必须同步改 `app.html` 与 `tests/service-smoke.mjs`、`tests/test-pages.py`。
 - **模型下载只用系统 curl**（`models.mjs`）：Node `fetch` 直连 GitHub 在本机超时；代理顺序 `NOTANDA_PROXY` → 环境变量 → `scutil --proxy`。每个文件必须校验大小与 SHA-256 才落正式路径。
-- **原生采集仅 macOS**：改 `native/capture.swift` 后跑 `npm run build:native`，并确认 `pro.mira/bin/notanda-capture` 已更新；采集权限由用户在系统设置里授予（麦克风 + 屏幕录制）。
+- **原生组件仅 macOS**：改 `native/capture.swift` / `native/embed.c` 后跑 `npm run build:native`，并确认 `pro.mira/bin/notanda-capture` / `notanda-embed` 已更新；采集权限由用户在系统设置里授予（麦克风 + 屏幕录制）。
 - **版本**：真源 `plugin.json` 的 `version`（同步 `package.json`）；未收到「发布 / 打包」口令不 bump、不打 tag、不 pack 上架。
 
 ## 常用命令
@@ -49,7 +51,7 @@ P=~/.mirasim/bin/mirasim-publish
 $P plugin check .                          # 清单校验 + 页面打包
 $P plugin dev .                            # 热挂载到本机 Mira（重启 Mira 失效）
 $P plugin dev --off                        # 卸载
-node scripts/build-native.mjs              # 重新编译 notanda-capture
+node scripts/build-native.mjs              # 重新编译 notanda-capture 与 notanda-embed
 node tests/service-smoke.mjs               # 服务冒烟（需已下载模型，或 ../.tmp 缓存）
-python3 tests/test-pages.py                # 无头 Chrome 页面回归（61 项断言，需 Chrome + 已下载模型）
+python3 tests/test-pages.py                # 无头 Chrome 页面回归（147 项断言，需 Chrome + 已下载模型）
 ```

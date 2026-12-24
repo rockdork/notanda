@@ -111,9 +111,9 @@
 - **服务与宿主解耦**：服务只认 `PLUGIN_ROOT`、`NOTANDA_DIR`、`NOTANDA_APP_DIR`、`NOTANDA_PROXY`、`NOTANDA_EXPORT_DIR`、`NOTANDA_NO_REVEAL` 这些 env；不读 Mira 路径。日后做 DSH / Obsidian 壳时复用同一服务与数据布局。
 - **页面沙箱**：禁止 `localStorage` / `alert` / 外链 / 直接网络；唯一通道是 `space.service.call('notanda-core', ...)`；推送用 `space.service.onStream('notanda-core', cb)`（事件取 `evt.state || evt.params.state`），失败靠定时轮询兜底；音频导入使用页面内隐藏 `<input type="file">` + `FileReader` 分块（256 KB base64）上传；`space.ui.status(short, line)` 只在录音时输出计时。所有 `hidden` 元素依赖全局 `[hidden]{display:none !important}` 保证生效。
 - **状态轮询**：首页历史每 8 秒刷新；详情每 6 秒静默拉 `get_meeting` 并比对内容签名，只有标题/转写/纪要/说话人变化才更新对应区域，未变化不重绘、不重置滚动；编辑或保存纪要期间暂停轮询；转写/纪要 DOM 按各自签名增量更新，逐字稿无入场动画；任务运行中或等待写入时每 1.5 秒拉 `status`。
-- **音频参数**：16 kHz 单声道 16-bit PCM WAV；双轨先混音再转写；pyannote 分割 → 段内 CAM++ 声纹余弦聚类（阈值 0.5）→ 每段 SenseVoice（语言 auto）。
+- **音频参数**：16 kHz 单声道 16-bit PCM WAV；双轨录音的麦克风轨与系统轨**分别**做说话人区分（外放时串入麦克风的系统声音按双轨能量比过滤掉，系统轨一侧负责远端语音），导入/单轨走同一条链路：pyannote 分割 → `notanda-embed`（CAM++ 声纹，192 维）→ 本地层次聚类（时长加权质心余弦，相似度阈值 0.6；碎片簇并到最接近的主说话人或时间最近的主说话人）→ 每段 SenseVoice（语言 auto）。
 - **模型下载**：`curl -f -L --connect-timeout 20 --speed-limit 2000 --speed-time 30`，有 `.part` 时 `-C -` 续传；每个 URL 最多试 2 次；先校验大小与 SHA-256 再原子改名；归档用 `tar -xjf` 解出目标文件并二次校验。代理优先级：`NOTANDA_PROXY` → 环境变量 → `scutil --proxy`。资产清单与固定校验值在 `assets.mjs`（sherpa-onnx v1.12.14 universal2、SenseVoice 2024-07-17 int8、pyannote segmentation 3.0、CAM++ zh-cn 16k）。
-- **原生采集**：`native/capture.swift` 由 `scripts/build-native.mjs` 编译为 `pro.mira/bin/notanda-capture`；`--check` 返回麦克风授权状态与屏幕录制是否开启，`--out` + `--tracks` + `--watch-stdin` 录音，stdin 关闭即收敛文件退出。
+- **原生采集**：`native/capture.swift` 由 `scripts/build-native.mjs` 编译为 `pro.mira/bin/notanda-capture`；`--check` 返回麦克风授权状态与屏幕录制是否开启，`--out` + `--tracks` + `--watch-stdin` 录音，stdin 关闭即收敛文件退出。`native/embed.c` 由同一脚本编译为 `pro.mira/bin/notanda-embed`（依赖已下载运行时里的 `include/` 与 `lib/libsherpa-onnx-c-api.dylib`），从 stdin 读 `start end` 秒数、按段输出 CAM++ 声纹向量（JSON 行）；缺失或失败时 `asr.mjs` 退回 CLI 自带聚类标签。
 - **模型下载代理/网络限制**：本机实测 Node `fetch` 直连 GitHub 超时，因此下载统一走系统 curl；Mira 启动服务的 env 里没有代理变量，所以必须自己解析系统代理。
 
 ## 变更日志
@@ -144,3 +144,6 @@
 
 
 
+- **2026-12-23（长录音转写内存上限）**：90 分钟以上录音转写失败（`exit null`）——`sherpa-onnx-offline` 每多一个输入文件约多吃 60 MB 不释放，上千段一次性传入撑爆 16 GB 内存被系统杀掉。改为每批 20 段起一次进程（峰值 ≤ 2.6 GB），进度按已完成段数合并；`runTool` 记录子进程 `signal`，报错显示 `killed SIGKILL` 之类的原因而非 `exit null`。97 分钟会议实测 26 分钟转写完成。
+- **2026-12-23（说话人过度分裂）**：97 分钟会议被 CLI 默认阈值（0.5）分成 371 个说话人。原因：阈值过严 + 混音里本地/远端重叠语音互相污染声纹 + 长录音聚类不稳定。改法：双轨分别做 pyannote 分割（并行，阈值 0.9 只取分段边界）；新增 `native/embed.c` → `pro.mira/bin/notanda-embed` 输出每段 CAM++ 声纹；`asr.mjs` 自己按「时长加权质心余弦 ≥ 0.6」层次聚类，碎片簇并到最接近的主说话人（或时间最近者）；麦克风轨里系统轨更响的串音段丢弃交由系统轨；每段从各自音轨切片送 SenseVoice。同一场会议重跑：4 个说话人（本地 1 + 远端 3），全程 26 分钟。
+- **0.1.2**（2026-12-24）：上架 Mira 市场前的修复版本，版本号 0.1.1 → 0.1.2（`plugin.json` / `package.json` / `server.mjs`）。包含 2026-12-23 的两项修复：长录音转写分批识别（`ASR_BATCH_SIZE = 20`）与说话人声纹重聚类（`native/embed.c`、`notanda-embed`、双轨分离 + 串音过滤）。验证：97 分钟双轨会议声纹重跑 4 个说话人（S1 本地 1 人 458 段 / S2 远端 394 段 / S4 305 秒 / S3 101 秒，共 976 段、0 空行，耗时 1383 秒）；10 分钟双轨片段 2 个说话人；`node scripts/build-native.mjs` 重编译产物与仓库内 `notanda-capture` / `notanda-embed` 字节一致；`node tests/service-smoke.mjs` 通过；`python3 tests/test-pages.py` 147 项全部通过；`npm run check` 通过（1 个 UI 页面打包成功，页面 hash `f3d9650a209706b0`）。另修复打包后 `notanda-embed` 丢失可执行位导致声纹聚类静默退回 CLI 标签的问题（`asr.mjs` 首次调用前恢复 755，同 `notanda-capture`）。
